@@ -8,16 +8,18 @@ msgstr ""
 "Project-Id-Version: Field-TM VERSION\n"
 "Report-Msgid-Bugs-To: tech@hotosm.org\n"
 "POT-Creation-Date: 2026-11-05 16:09+0000\n"
-"PO-Revision-Date: 2026-04-09 21:09+0000\n"
-"Last-Translator: Jiří Podhorecký <j.podhorecky@volny.cz>\n"
+"PO-Revision-Date: 2026-11-30 22:51+0000\n"
+"Last-Translator: Jiří Podhorecký "
+"<trendspotter@users.noreply.hosted.weblate.org>\n"
 "Language: cs\n"
-"Language-Team: cs <LL@li.org>\n"
-"Plural-Forms: nplurals=3; plural=(n == 1) ? 0 : (n >= 2 && n <= 4) ? 1 : "
-"2;\n"
+"Language-Team: Czech <https://hosted.weblate.org/projects/hotosm/field-tm/"
+"cs/>\n"
+"Plural-Forms: nplurals=3; plural=((n==1) ? 0 : (n>=2 && n<=4) ? 1 : 2);\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=utf-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Generated-By: Babel 2.18.0\n"
+"X-Generator: Weblate 2026.12.dev0\n"
 
 #: app/main.py:159
 msgid "Validation failed"
@@ -61,7 +63,7 @@ msgstr "Nepodařilo se nahrát formulář do ODK Central: %(error)s"
 #: app/central/central_crud.py:239
 #, python-format
 msgid "Failed to update form in ODK Central: %(error)s"
-msgstr ""
+msgstr "Nepodařilo se aktualizovat formulář v ODK Central: %(error)s"
 
 #: app/central/central_crud.py:287
 #, python-format
@@ -193,15 +195,15 @@ msgstr "Tento projekt může smazat pouze správce projektu."
 
 #: app/htmx/project_detail_routes.py:222
 msgid "Only the project creator can update the form."
-msgstr ""
+msgstr "Pouze projektový tvůrce může aktualizovat formulář."
 
 #: app/htmx/project_detail_routes.py:230
 msgid "Only published ODK projects can update their form."
-msgstr ""
+msgstr "Pouze publikované projekty ODK mohou aktualizovat jejich formulář."
 
 #: app/htmx/project_detail_routes.py:245
 msgid "Could not update the form. Please check the file and try again."
-msgstr ""
+msgstr "Nelze aktualizovat formulář. Zkontrolujte soubor a zkuste to znovu."
 
 #: app/htmx/project_detail_routes.py:250
 msgid "Survey form updated in ODK Central."
@@ -219,7 +221,7 @@ msgstr "Chyba: %(error_msg)s"
 
 #: app/htmx/project_detail_routes.py:355
 msgid "This project is not yet linked to ODK Central or QFieldCloud."
-msgstr ""
+msgstr "Tento projekt není propojen s ODK Central nebo QFieldCloud."
 
 #: app/htmx/project_detail_routes.py:366
 #, python-format
@@ -392,7 +394,7 @@ msgstr "Neplatný typ souboru. Nahrajte soubor .geojson nebo .json."
 
 #: app/htmx/setup_steps/setup_step_extract_handlers.py:126
 msgid "The file could not be read as GeoJSON."
-msgstr ""
+msgstr "Soubor nelze číst jako GeoJSON."
 
 #: app/htmx/setup_steps/setup_step_extract_handlers.py:145
 #, python-format
@@ -499,6 +501,7 @@ msgstr "Tasking Manager vrátil neplatnou odpověď."
 #: app/htmx/setup_steps/setup_step_validate_routes.py:101
 msgid "The project area contains invalid geometry. Please fix it and retry."
 msgstr ""
+"Projektová plocha obsahuje neplatnou geometrii. Opravte a zkuste to znovu."
 
 #: app/htmx/setup_steps/setup_step_validate_routes.py:118
 #, python-format
@@ -711,11 +714,11 @@ msgstr "{location} OSM Buildings"
 
 #: app/projects/project_services.py:662
 msgid "No submissions found yet."
-msgstr ""
+msgstr "Nebyly nalezeny žádné podání."
 
 #: app/projects/project_services.py:666
 msgid "Export is only available for ODK and QField projects."
-msgstr ""
+msgstr "Export je k dispozici pouze pro projekty ODK a QField."
 
 #: app/projects/task_plan.py:32
 #, python-format
@@ -1244,7 +1247,7 @@ msgstr "Nastavte projekty QFieldCloud a mobilní workflow pro offline mapování
 
 #: app/templates/landing.html:648 app/templates/landing.html:661
 msgid "Join the Community"
-msgstr ""
+msgstr "Připojte se k komunitě"
 
 #: app/templates/landing.html:650
 msgid ""
@@ -1689,6 +1692,8 @@ msgid ""
 "Download all submissions as a single GeoJSON file, for QGIS, uMap and "
 "other tools."
 msgstr ""
+"Stáhněte si všechny příspěvky jako jeden soubor GeoJSON, pro QGIS, uMap a "
+"další nástroje."
 
 #: app/templates/project_details.html:38
 msgid "Export Data"
@@ -2945,4 +2950,3 @@ msgstr "Otestovat přihlašovací údaje"
 #: app/templates/partials/project_details/setup_steps/step5_finalize.html:163
 msgid "Save & Continue"
 msgstr "Uložit a pokračovat"
-
