@@ -3,7 +3,8 @@
   import type { Planner } from '../lib/planner.svelte';
   import type { Tool } from './MapView.svelte';
   import { areaM2, squareAround, toArea } from '../lib/geo';
-  import { readJsonFile } from '../lib/io/files';
+  import { aoiGeoJSON } from '../lib/exports';
+  import { download, readJsonFile } from '../lib/io/files';
   import { isTaskPlan, parse } from '../lib/taskPlan';
 
   let { planner, map, tool = $bindable(), onplan }: { planner: Planner; map?: Map; tool: Tool; onplan?: () => void } = $props();
@@ -75,6 +76,7 @@
   <p><strong>Area:</strong> {km2 < 1 ? `${Math.round(km2 * 100) / 100}` : Math.round(km2 * 10) / 10} km²</p>
   <div class="row">
     <wa-button size="s" appearance="outlined" disabled={planner.aoi.type !== 'Polygon'} onclick={() => (tool = 'edit')}>Edit shape</wa-button>
+    <wa-button size="s" appearance="outlined" onclick={() => planner.aoi && download('area.geojson', aoiGeoJSON(planner.aoi))}>Export AOI (GeoJSON)</wa-button>
     <wa-button size="s" variant="danger" appearance="outlined" onclick={() => planner.commit({ aoi: null, tasks: [] }, [])}>Clear area</wa-button>
   </div>
 {/if}
