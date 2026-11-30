@@ -60,11 +60,3 @@ export function aoiGeoJSON(aoi: Area): string {
     2,
   );
 }
-
-/** GPX with each ring of the area (outer and holes) as a closed track segment. */
-export function aoiGPX(aoi: Area): string {
-  return gpxTrack(
-    "Area of interest",
-    aoi.type === "Polygon" ? aoi.coordinates : aoi.coordinates.flat(),
-  );
-}
