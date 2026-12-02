@@ -289,6 +289,13 @@ async function routeSplit(db: Db, routeLength: number): Promise<Task[]> {
   return rows.map((r, i) => ({ type: "Feature", geometry: r.g, properties: { task_id: i + 1 } }));
 }
 
+export const AREA_TOO_LARGE =
+  "This area is too big and has too many features to create tasks for. Please explore other options.";
+
+/** PGlite panics with these when a dense area exhausts its memory or error stack. */
+export const isEngineOverload = (e: unknown) =>
+  /ERRORDATA_STACK_SIZE|out of memory/i.test(e instanceof Error ? e.message : String(e));
+
 async function sqlSplit(
   db: Db,
   algorithm: "SPLIT_BY_ROADS" | "AVG_BUILDING_VORONOI" | "AVG_BUILDING_SKELETON",
@@ -345,7 +352,11 @@ async function sqlSplit(
       : [...SQL_FILES[algorithm]];
   for (const [i, step] of steps.entries()) {
     progress(`Running step ${i + 1} of ${steps.length}`);
-    last = typeof step === "string" ? await db.exec(substitute(step, params)) : await step();
+    try {
+      last = typeof step === "string" ? await db.exec(substitute(step, params)) : await step();
+    } catch (e) {
+      throw isEngineOverload(e) ? new Error(AREA_TOO_LARGE) : e;
+    }
   }
   const row = last.at(-1)?.rows[0];
   const fc = (row ? Object.values(row)[0] : null) as FeatureCollection | null;
