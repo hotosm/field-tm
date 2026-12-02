@@ -2,7 +2,14 @@ import { readFileSync } from "node:fs";
 import { beforeAll, describe, expect, it } from "vitest";
 import type { FeatureCollection, MultiLineString, Polygon } from "geojson";
 import { createDb } from "../src/lib/engine/db";
-import { classify, isEngineOverload, merge, split, splitByLine, type Db } from "../src/lib/engine/splitter";
+import {
+  classify,
+  isEngineOverload,
+  merge,
+  split,
+  splitByLine,
+  type Db,
+} from "../src/lib/engine/splitter";
 import { areaM2, featurePoint, lengthM, toArea } from "../src/lib/geo";
 import { validate, makePlan, type Task } from "../src/lib/taskPlan";
 import { SKELETON_ANCHORS, VORONOI_UNION_ANCHOR } from "../src/lib/engine/sql";
