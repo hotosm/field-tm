@@ -2,7 +2,14 @@ import { readFileSync } from "node:fs";
 import { beforeAll, describe, expect, it } from "vitest";
 import type { FeatureCollection, MultiLineString, Polygon } from "geojson";
 import { createDb } from "../src/lib/engine/db";
-import { classify, merge, split, splitByLine, type Db } from "../src/lib/engine/splitter";
+import {
+  classify,
+  isEngineOverload,
+  merge,
+  split,
+  splitByLine,
+  type Db,
+} from "../src/lib/engine/splitter";
 import { areaM2, featurePoint, lengthM, toArea } from "../src/lib/geo";
 import { validate, makePlan, type Task } from "../src/lib/taskPlan";
 import { SKELETON_ANCHORS, VORONOI_UNION_ANCHOR } from "../src/lib/engine/sql";
@@ -493,5 +500,13 @@ describe("edit operations", () => {
         ],
       }),
     ).rejects.toThrow();
+  });
+});
+
+describe("engine overload message", () => {
+  it("recognises PGlite memory and error-stack panics", () => {
+    expect(isEngineOverload(new Error("ERRORDATA_STACK_SIZE exceeded"))).toBe(true);
+    expect(isEngineOverload("Out of memory")).toBe(true);
+    expect(isEngineOverload(new Error("syntax error"))).toBe(false);
   });
 });
