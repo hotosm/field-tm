@@ -201,8 +201,8 @@ QFieldCloud first, then provide the credentials in `.env`.
   QFieldCloud projects
 - `QFIELDCLOUD_QGIS_URL` (default: `http://qfield-qgis:8080`): URL of the QGIS
   wrapper service
-- `QFIELDCLOUD_TAG` (default: `26.3`): Image tag for the QGIS wrapper
-  container
+- `QFIELDCLOUD_TAG` (default: `26.31`): Image tag for QFieldCloud and
+  the QGIS wrapper container
 - `QGIS_LOG_LEVEL` (default: `INFO`): Log level for the QGIS wrapper
 
 ### Monitoring options

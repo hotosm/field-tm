@@ -1,4 +1,4 @@
-ARG QFIELDCLOUD_TAG=26.3
+ARG QFIELDCLOUD_TAG=26.31
 FROM ghcr.io/opengisch/qfieldcloud-qgis:${QFIELDCLOUD_TAG} AS build
 USER root
 RUN apt-get update --quiet \
@@ -10,9 +10,8 @@ RUN apt-get update --quiet \
     && rm -rf /var/lib/apt/lists/*
 RUN pip install --no-warn-script-location --break-system-packages \
       --no-cache-dir \
-      # Pinned to master SHAs (the old `#use_tabs_imp` fragment was ignored by pip)
+      # Not on PyPI, so pinned to a SHA
       git+https://github.com/opengisch/xlsform2qgis.git@f7fdecc1a0c0249aa56b2258158bd234f7e85010 \
-      git+https://github.com/opengisch/libqfieldsync.git@aad2ea69b21b72209db1df5be54c25138a32048f \
       psycopg[c]
 
 
