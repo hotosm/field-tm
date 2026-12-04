@@ -100,12 +100,6 @@ auth:
   # custom: login app URL.
   loginUrl: ""
 
-# Sentry monitoring. Enabled when dsn or existingSecret is set.
-sentry:
-  dsn: ""
-  # Name of a secret with key SENTRY_DSN (preferred over dsn).
-  existingSecret: ""
-
 # Nightly pg_dump of the bundled database (db.enabled=true only). An external
 # database (e.g. CloudNativePG) handles its own backups. Uploads to S3 when
 # s3.bucket is set, otherwise keeps retentionDays of dumps on a PVC.

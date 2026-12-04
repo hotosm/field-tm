@@ -67,8 +67,13 @@ cookie domain from it. `custom` also needs `auth.loginUrl`.
 
 ## Monitoring
 
-Set `sentry.existingSecret` (a secret with key `SENTRY_DSN`) or `sentry.dsn`
-to enable Sentry (`MONITORING=sentry`). Unset means monitoring is off.
+Sentry needs two env vars:
+
+- `MONITORING=sentry`, e.g. in `env`
+- `SENTRY_DSN`, e.g. in the secret named in `existingSecret`
+
+Monitoring is off when `MONITORING` is unset. If `MONITORING=sentry` but
+`SENTRY_DSN` is missing, the backend fails to start.
 
 ## Backups
 

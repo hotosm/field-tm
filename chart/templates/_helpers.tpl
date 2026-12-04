@@ -93,7 +93,7 @@ With an external db these come from existingSecret instead.
 {{- end }}
 
 {{/*
-Auth and monitoring env for the backend container.
+Auth env for the backend container.
 */}}
 {{- define "field-tm.authEnv" -}}
 {{- $provider := .Values.auth.provider | default "hotosm" -}}
@@ -109,18 +109,5 @@ Auth and monitoring env for the backend container.
 {{- if eq $provider "custom" }}
 - name: LOGIN_URL
   value: {{ required "auth.loginUrl is required when auth.provider=custom" .Values.auth.loginUrl | quote }}
-{{- end }}
-{{- if or .Values.sentry.dsn .Values.sentry.existingSecret }}
-- name: MONITORING
-  value: sentry
-- name: SENTRY_DSN
-  {{- if .Values.sentry.existingSecret }}
-  valueFrom:
-    secretKeyRef:
-      name: {{ .Values.sentry.existingSecret | quote }}
-      key: SENTRY_DSN
-  {{- else }}
-  value: {{ .Values.sentry.dsn | quote }}
-  {{- end }}
 {{- end }}
 {{- end }}

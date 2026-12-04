@@ -57,8 +57,13 @@ static files anywhere (e.g. GitHub Pages).
 
 ### Monitoring
 
-Create a secret with key `SENTRY_DSN` and set `sentry.existingSecret` to its
-name. This sets `MONITORING=sentry`. Leave it unset to disable monitoring.
+Sentry needs two env vars:
+
+- `MONITORING=sentry`, e.g. in `env`
+- `SENTRY_DSN`, e.g. in the secret named in `existingSecret`
+
+Monitoring is off when `MONITORING` is unset. If `MONITORING=sentry` but
+`SENTRY_DSN` is missing, the backend fails to start.
 
 ## Backup & restore
 
