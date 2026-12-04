@@ -25,6 +25,7 @@ from types import SimpleNamespace
 from unittest.mock import AsyncMock
 
 import pytest
+from qfieldcloud_sdk.sdk import ProjectCollaboratorRole
 
 from app.qfield import qfield_crud
 from app.qfield.qfield_crud import (
@@ -577,6 +578,9 @@ def _fake_upload_client(calls: dict):
                 calls["create_project"] = {"name": name, **kwargs}
                 return {"id": "qfc-9", "owner": kwargs["owner"]}
 
+            def _request(self, method, path, data):
+                calls["request"] = (method, path, data)
+
             def upload_files(self, **kwargs):
                 calls["upload_project_id"] = kwargs["project_id"]
 
@@ -614,9 +618,7 @@ async def _run_upload(monkeypatch, custom_creds):
 
 
 async def test_upload_creates_public_project_with_editor_role(monkeypatch):
-    """Anyone on QFieldCloud can sync as editor; nothing is stored for defaults."""
-    from qfieldcloud_sdk.sdk import ProjectCollaboratorRole
-
+    """Anyone can sync as editor, only managers change project files."""
     _url, calls, update = await _run_upload(monkeypatch, None)
 
     assert calls["create_project"]["owner"] == "HOTOSM"
@@ -624,6 +626,11 @@ async def test_upload_creates_public_project_with_editor_role(monkeypatch):
     assert (
         calls["create_project"]["public_collaborator_role"]
         == ProjectCollaboratorRole.EDITOR
+    )
+    assert calls["request"] == (
+        "PATCH",
+        "projects/qfc-9",
+        {"has_restricted_projectfiles": True},
     )
     assert calls["upload_project_id"] == "qfc-9"
     assert update.external_project_id == "qfc-9"

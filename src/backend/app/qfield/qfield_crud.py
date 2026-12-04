@@ -862,6 +862,17 @@ async def _upload_to_qfieldcloud(
         api_project_id = qfield_project.get("id")
 
         try:
+            # Only managers may replace project files. The SDK has no argument for this.
+            await loop.run_in_executor(
+                None,
+                partial(
+                    client._request,
+                    "PATCH",
+                    f"projects/{api_project_id}",
+                    {"has_restricted_projectfiles": True},
+                ),
+            )
+
             log.info(f"Uploading files to QFieldCloud project {qfc_project_name}")
             upload_info = await loop.run_in_executor(
                 None,
