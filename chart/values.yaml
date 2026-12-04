@@ -227,4 +227,4 @@ affinity: {}
 
 qfieldCloud:
   enabled: false
-  tag: "26.3"
+  tag: "26.31"

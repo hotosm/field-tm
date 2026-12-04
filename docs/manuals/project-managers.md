@@ -272,6 +272,11 @@ If you selected **QField** as the field app:
    or open the shared link to download the project.
 3. Submissions sync back to QField Cloud; you can review them from the
    Field-TM submissions page.
+4. To change the form, layers or styling, open **Edit project in QGIS**
+   on the project page and add your QField Cloud username (or a trusted
+   colleague's) as a manager. Managers can open the project in QGIS with
+   the QFieldSync plugin, and can also delete it. Only the project creator
+   sees this option.
 
 ### After creation - ODK Collect projects
 
@@ -515,22 +520,6 @@ dashboards. ODK also has dedicated documentation on this workflow:
    manage button to edit basic details and XLS form.
 
    ![image](https://github.com/user-attachments/assets/a3225885-c6cd-4fa9-9352-ccd4a8709eff)
-
-### Invite Users
-
-You can invite users (mappers and project managers to your project).
-If the user already exists in Field-TM, they will be directly assigned role.
-
-If they are not registered on Field-TM,, the email invitation will
-be sent, following which users can get necessary permission to that project.
-You can invite users either through osm username or gmail.
-
-1. Choose the mode of invitation, either through osm or gmail.
-2. Provide respective osm username or email address. You can invite
-   multiple users at a time.
-3. Assign the role to users and click on invite.
-4. In case of gmail invitation, copy the link and share to that user
-   through other media.
 
 ## Help and Support
 

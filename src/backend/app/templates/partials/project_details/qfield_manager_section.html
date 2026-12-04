@@ -1,0 +1,21 @@
+<wa-details summary="{{ _('Edit project in QGIS') }}">
+  <form
+    hx-post="/projects/{{ project.id }}/qfield-manager"
+    hx-target="#qfield-manager-status"
+    hx-confirm="{{ _('Managers can change or delete the QFieldCloud project. Add this account?') }}"
+    class="wa-stack"
+  >
+    <p class="ftm-hint">
+      {{ _("Mappers don't need this. To change the form, layers or styling, add your own or a
+      trusted colleague's QFieldCloud username as a project manager, then open the project in QGIS
+      with the QFieldSync plugin.") }}
+    </p>
+    <wa-input name="qfield_username" label="{{ _('QFieldCloud username') }}" required></wa-input>
+    <div>
+      <wa-button type="submit" variant="neutral" appearance="outlined">
+        {{ _("Add manager") }}
+      </wa-button>
+    </div>
+    <div id="qfield-manager-status"></div>
+  </form>
+</wa-details>

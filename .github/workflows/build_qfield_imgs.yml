@@ -17,10 +17,9 @@ jobs:
     with:
       context: src/qfield
       image_tags: |
-        "ghcr.io/hotosm/qfield-project-packager:26.3"
+        "ghcr.io/hotosm/qfield-project-packager:26.31"
         "ghcr.io/hotosm/qfield-project-packager:latest"
       extra_build_args: |
-        QFIELDCLOUD_TAG=26.3
-      # FIXME once PR merged:
-      # https://github.com/opengisch/QFieldCloud/pull/1507
+        QFIELDCLOUD_TAG=26.31
+      # Upstream qfieldcloud-qgis images are still published for amd64 only
       # multi_arch: true

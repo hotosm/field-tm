@@ -22,10 +22,13 @@ from contextlib import asynccontextmanager
 from io import BytesIO
 from pathlib import Path
 from types import SimpleNamespace
-from unittest.mock import AsyncMock
+from unittest.mock import AsyncMock, Mock
 
 import pytest
+from qfieldcloud_sdk.interfaces import QfcRequestException
+from qfieldcloud_sdk.sdk import ProjectCollaboratorRole
 
+from app.errors import UpstreamError, ValidationError
 from app.qfield import qfield_crud
 from app.qfield.qfield_crud import (
     _build_tasks_geojson,
@@ -35,7 +38,6 @@ from app.qfield.qfield_crud import (
     _strip_feature_properties_for_qfield,
     clean_tags_for_qgis,
 )
-from app.qfield.qfield_routes import qfield_router
 from app.qfield.qfield_schemas import QFieldCloud
 from app.qfield.qfield_utils import normalise_qfc_url, resolve_backend_qfc_url
 
@@ -52,16 +54,6 @@ async def test_qfield_creds_test_invalid_credentials_returns_400(client):
     )
 
     assert response.status_code == 400
-
-
-def test_legacy_qfield_add_collaborator_api_is_removed():
-    """Collaborator management belongs to the token-based QFC admin HTMX flow."""
-    route_paths = [route.path for route in qfield_router.routes]
-
-    assert "/api/v1/qfield/test-credentials" in route_paths
-    assert (
-        "/api/v1/qfield/projects/{qfc_project_id:str}/collaborators" not in route_paths
-    )
 
 
 def test_clean_tags_for_qgis_stringifies_nested_properties():
@@ -577,6 +569,9 @@ def _fake_upload_client(calls: dict):
                 calls["create_project"] = {"name": name, **kwargs}
                 return {"id": "qfc-9", "owner": kwargs["owner"]}
 
+            def _request(self, method, path, data):
+                calls["request"] = (method, path, data)
+
             def upload_files(self, **kwargs):
                 calls["upload_project_id"] = kwargs["project_id"]
 
@@ -614,9 +609,7 @@ async def _run_upload(monkeypatch, custom_creds):
 
 
 async def test_upload_creates_public_project_with_editor_role(monkeypatch):
-    """Anyone on QFieldCloud can sync as editor; nothing is stored for defaults."""
-    from qfieldcloud_sdk.sdk import ProjectCollaboratorRole
-
+    """Anyone can sync as editor, only managers change project files."""
     _url, calls, update = await _run_upload(monkeypatch, None)
 
     assert calls["create_project"]["owner"] == "HOTOSM"
@@ -624,6 +617,11 @@ async def test_upload_creates_public_project_with_editor_role(monkeypatch):
     assert (
         calls["create_project"]["public_collaborator_role"]
         == ProjectCollaboratorRole.EDITOR
+    )
+    assert calls["request"] == (
+        "PATCH",
+        "projects/qfc-9",
+        {"has_restricted_projectfiles": True},
     )
     assert calls["upload_project_id"] == "qfc-9"
     assert update.external_project_id == "qfc-9"
@@ -664,3 +662,53 @@ async def test_upload_stores_custom_credentials_for_later_calls(monkeypatch):
 if __name__ == "__main__":
     """Main func if file invoked directly."""
     pytest.main()
+
+
+def _fake_collaborator_client(calls: list, status_code: int | None = None):
+    @asynccontextmanager
+    async def fake_qfield_client(_creds=None):
+        class FakeClient:
+            def add_project_collaborator(self, project_id, username, role):
+                calls.append((project_id, username, role))
+                if status_code:
+                    raise QfcRequestException(Mock(status_code=status_code))
+
+        yield FakeClient()
+
+    return fake_qfield_client
+
+
+def _qfield_project() -> SimpleNamespace:
+    return SimpleNamespace(
+        id=3,
+        external_project_id="qfc-3",
+        external_project_instance_url=None,
+        external_project_username=None,
+        external_project_password_encrypted=None,
+    )
+
+
+async def test_add_qfield_project_manager_adds_manager_role(monkeypatch):
+    """The user is added to the project as a QFieldCloud manager."""
+    calls: list = []
+    monkeypatch.setattr(qfield_crud, "qfield_client", _fake_collaborator_client(calls))
+
+    await qfield_crud.add_qfield_project_manager(_qfield_project(), "mapper1")
+
+    assert calls == [("qfc-3", "mapper1", ProjectCollaboratorRole.MANAGER)]
+
+
+@pytest.mark.parametrize(
+    ("status_code", "error"),
+    [(400, ValidationError), (401, UpstreamError), (503, UpstreamError)],
+)
+async def test_add_qfield_project_manager_maps_qfc_errors(
+    monkeypatch, status_code, error
+):
+    """Only a rejected username is for the user to fix. Other failures are upstream."""
+    monkeypatch.setattr(
+        qfield_crud, "qfield_client", _fake_collaborator_client([], status_code)
+    )
+
+    with pytest.raises(error):
+        await qfield_crud.add_qfield_project_manager(_qfield_project(), "mapper1")

@@ -41,6 +41,7 @@ from litestar import status_codes as status
 from osm_fieldwork.enums import DbGeomType
 from osm_fieldwork.update_xlsform import modify_form_for_qfield
 from psycopg import AsyncConnection
+from qfieldcloud_sdk.interfaces import QfcRequestException
 from qfieldcloud_sdk.sdk import (
     FileTransferType,
     JobTypes,
@@ -53,6 +54,7 @@ from app.errors import (
     NotFoundError,
     ServiceError,
     UnprocessableError,
+    UpstreamError,
     UpstreamTimeoutError,
     ValidationError,
 )
@@ -485,6 +487,38 @@ async def resync_qfield_tasks(db: AsyncConnection, project: DbProject) -> None:
             )
 
 
+async def add_qfield_project_manager(project: DbProject, qfield_username: str) -> None:
+    """Make a QFieldCloud user a project manager, so they can edit it in QGIS."""
+    loop = get_running_loop()
+    creds = _resolve_project_qfield_credentials(project)
+    async with qfield_client(creds) as client:
+        try:
+            await loop.run_in_executor(
+                None,
+                partial(
+                    client.add_project_collaborator,
+                    project.external_project_id,
+                    qfield_username,
+                    ProjectCollaboratorRole.MANAGER,
+                ),
+            )
+        except QfcRequestException as exc:
+            log.warning(
+                "Adding QFieldCloud manager %s failed: %s", qfield_username, exc
+            )
+            if exc.response.status_code != status.HTTP_400_BAD_REQUEST:
+                raise UpstreamError(
+                    _("QFieldCloud could not be reached. Try again later.")
+                ) from exc
+            raise ValidationError(
+                _(
+                    "QFieldCloud could not add %(username)s. Check the username, "
+                    "and that they are not already a collaborator."
+                )
+                % {"username": qfield_username}
+            ) from exc
+
+
 async def attach_basemap_to_qfield_project(
     db: AsyncConnection,
     project: DbProject,
@@ -862,6 +896,17 @@ async def _upload_to_qfieldcloud(
         api_project_id = qfield_project.get("id")
 
         try:
+            # Only managers may replace project files. The SDK has no argument for this.
+            await loop.run_in_executor(
+                None,
+                partial(
+                    client._request,
+                    "PATCH",
+                    f"projects/{api_project_id}",
+                    {"has_restricted_projectfiles": True},
+                ),
+            )
+
             log.info(f"Uploading files to QFieldCloud project {qfc_project_name}")
             upload_info = await loop.run_in_executor(
                 None,
