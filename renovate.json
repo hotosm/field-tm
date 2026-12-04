@@ -19,7 +19,7 @@
     "python",
     "pyodk",
     "@hotosm/ui",
-    "@shoelace-style/shoelace"
+    "@awesome.me/webawesome"
   ],
   "packageRules": [
     {
@@ -29,7 +29,13 @@
       "groupSlug": "all-minor-patch"
     },
     {
+      "description": "Weekly automerged patches, only where CI tests them (backend pytest, planner build). pyxform and qfieldcloud-sdk must match their server images.",
+      "matchManagers": ["pep621", "npm"],
       "matchUpdateTypes": ["patch"],
+      "matchPackageNames": ["!pyxform", "!qfieldcloud-sdk"],
+      "groupName": "patch dependencies",
+      "groupSlug": "patch",
+      "schedule": ["before 7am on monday"],
       "automerge": true
     }
   ]
