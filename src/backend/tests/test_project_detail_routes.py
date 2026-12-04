@@ -230,13 +230,13 @@ async def test_update_form_shows_service_errors(monkeypatch):
 
 
 @pytest.mark.parametrize(
-    ("mapping_app", "shows_upload", "shows_warning"),
+    ("mapping_app", "shows_upload", "shows_qfield_manager"),
     [(FieldMappingApp.ODK, True, False), (FieldMappingApp.QFIELD, False, True)],
 )
 async def test_published_project_form_controls(
-    client, db, project, mapping_app, shows_upload, shows_warning
+    client, db, project, mapping_app, shows_upload, shows_qfield_manager
 ):
-    """ODK projects get the form upload, QField projects get the QGIS warning."""
+    """The creator gets the ODK form upload, or QFieldCloud manager access."""
     await DbProject.update(
         db,
         project.id,
@@ -250,4 +250,101 @@ async def test_published_project_form_controls(
     )
 
     assert (f'hx-post="/projects/{project.id}/form"' in response.text) is shows_upload
-    assert ("edit the project in QGIS" in response.text) is shows_warning
+    manager_form = f'hx-post="/projects/{project.id}/qfield-manager"'
+    assert (manager_form in response.text) is shows_qfield_manager
+
+
+def _published_qfield_project(**overrides) -> Mock:
+    fields = {
+        "id": 9,
+        "created_by_sub": "fieldtm|7",
+        "field_mapping_app": FieldMappingApp.QFIELD,
+        "external_project_id": "qfc-1",
+    }
+    return Mock(**(fields | overrides))
+
+
+async def _post_qfield_manager(
+    monkeypatch, project, username="mapper1", auth_user=None, add_manager=None
+):
+    """Call the route with a stubbed service, returning the response and mock."""
+    add_manager = add_manager or AsyncMock()
+    monkeypatch.setattr(
+        project_detail_routes.DbProject, "one", AsyncMock(return_value=project)
+    )
+    monkeypatch.setattr(
+        project_detail_routes, "add_qfield_project_manager", add_manager
+    )
+    response = await project_detail_routes.add_qfield_manager_htmx.fn(
+        db=Mock(),
+        project_id=project.id,
+        auth_user=auth_user or Mock(sub="fieldtm|7", is_admin=False),
+        data={"qfield_username": username},
+    )
+    return response, add_manager
+
+
+async def test_qfield_manager_added_for_project_creator(monkeypatch):
+    """The trimmed QFieldCloud username is made a manager."""
+    project = _published_qfield_project()
+
+    response, add_manager = await _post_qfield_manager(
+        monkeypatch, project, username="  mapper1 "
+    )
+
+    assert response.status_code == status.HTTP_200_OK
+    add_manager.assert_awaited_once_with(project, "mapper1")
+
+
+async def test_qfield_manager_denies_other_users(monkeypatch):
+    """Only the project creator or an admin can add QFieldCloud managers."""
+    with pytest.raises(HTTPException) as exc_info:
+        await _post_qfield_manager(
+            monkeypatch,
+            _published_qfield_project(),
+            auth_user=Mock(sub="fieldtm|8", is_admin=False),
+        )
+
+    assert exc_info.value.status_code == status.HTTP_403_FORBIDDEN
+
+
+@pytest.mark.parametrize(
+    ("overrides", "username"),
+    [
+        ({"field_mapping_app": FieldMappingApp.ODK}, "mapper1"),
+        ({"external_project_id": None}, "mapper1"),
+        ({}, "   "),
+    ],
+)
+async def test_qfield_manager_rejects_bad_requests(monkeypatch, overrides, username):
+    """ODK, unsynced and blank-username requests never reach QFieldCloud."""
+    response, add_manager = await _post_qfield_manager(
+        monkeypatch, _published_qfield_project(**overrides), username=username
+    )
+
+    assert response.status_code == status.HTTP_400_BAD_REQUEST
+    add_manager.assert_not_awaited()
+
+
+async def test_qfield_manager_shows_service_errors(monkeypatch):
+    """QFieldCloud failures reach the user with the service error's status."""
+    response, _ = await _post_qfield_manager(
+        monkeypatch,
+        _published_qfield_project(),
+        add_manager=AsyncMock(side_effect=ServiceError("No such user")),
+    )
+
+    assert response.status_code == ServiceError.status_code
+    assert "No such user" in response.content
+
+
+async def test_qfield_manager_shows_unreachable_qfieldcloud(monkeypatch):
+    """Login and network failures still show the user a message."""
+    response, _ = await _post_qfield_manager(
+        monkeypatch,
+        _published_qfield_project(),
+        add_manager=AsyncMock(side_effect=ConnectionError("timed out")),
+    )
+
+    assert response.status_code == status.HTTP_502_BAD_GATEWAY
+    assert "Could not reach QFieldCloud" in response.content

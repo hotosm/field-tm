@@ -56,6 +56,7 @@ from app.projects.project_services import (
     export_project_geojson,
     update_odk_project_form,
 )
+from app.qfield.qfield_crud import add_qfield_project_manager
 from app.qfield.qfield_utils import strip_qfc_api_suffix
 
 from .htmx_helpers import callout
@@ -248,6 +249,77 @@ async def update_project_form_htmx(
 
     return Response(
         content=callout("success", _("Survey form updated in ODK Central.")),
+        media_type="text/html",
+        status_code=status.HTTP_200_OK,
+    )
+
+
+@post(
+    path="/projects/{project_id:int}/qfield-manager",
+    dependencies={
+        "db": Provide(db_conn),
+        "auth_user": Provide(login_required),
+    },
+    status_code=status.HTTP_200_OK,
+)
+async def add_qfield_manager_htmx(
+    db: AsyncConnection,
+    project_id: int,
+    auth_user: object,
+    data: dict = Body(media_type=RequestEncodingType.URL_ENCODED),
+) -> Response:
+    """Make a QFieldCloud account a manager of the project."""
+    try:
+        project = await DbProject.one(db, project_id)
+    except KeyError as exc:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail=_("Project (%(project_id)s) not found.")
+            % {"project_id": project_id},
+        ) from exc
+
+    if not _can_delete_project(auth_user, project):
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail=_("Only the project creator can add QFieldCloud managers."),
+        )
+
+    if (
+        project.field_mapping_app != FieldMappingApp.QFIELD
+        or not project.external_project_id
+    ):
+        return html_error_response(
+            _("Only projects published to QFieldCloud have managers to add."),
+            status.HTTP_400_BAD_REQUEST,
+        )
+
+    qfield_username = str(data.get("qfield_username", "")).strip()
+    if not qfield_username:
+        return html_error_response(
+            _("Enter a QFieldCloud username."),
+            status.HTTP_400_BAD_REQUEST,
+        )
+
+    try:
+        await add_qfield_project_manager(project, qfield_username)
+    except ServiceError as exc:
+        return html_error_response(exc.message, exc.status_code)
+    except Exception:
+        log.exception("Adding QFieldCloud manager failed for project %s", project_id)
+        return html_error_response(
+            _("Could not reach QFieldCloud. Please try again later."),
+            status.HTTP_502_BAD_GATEWAY,
+        )
+
+    return Response(
+        content=callout(
+            "success",
+            _(
+                "%(username)s is now a manager. Open the project in QGIS "
+                "with the QFieldSync plugin to edit it."
+            )
+            % {"username": qfield_username},
+        ),
         media_type="text/html",
         status_code=status.HTTP_200_OK,
     )

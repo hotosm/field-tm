@@ -14,6 +14,7 @@ from app.htmx.project_create.project_create_xlsform_routes import (
     ROUTE_HANDLERS as PROJECT_CREATE_XLSFORM_HANDLERS,
 )
 from app.htmx.project_detail_routes import (
+    add_qfield_manager_htmx,
     delete_project_htmx,
     export_project_geojson_htmx,
     project_details,
@@ -66,6 +67,7 @@ htmx_router = Router(
         project_details,
         delete_project_htmx,
         update_project_form_htmx,
+        add_qfield_manager_htmx,
         *PROJECT_CREATE_SUBMIT_HANDLERS,
         serve_static_css,
         serve_static_js,
