@@ -3,8 +3,7 @@
 set -eo pipefail
 
 ensure_extensions_installed() {
-    PGPASSWORD="$DB_PASSWORD" psql --host "$DB_HOST" \
-        --username "$DB_USER" "$DB_NAME" -c "
+    psql -c "
     CREATE EXTENSION IF NOT EXISTS CITEXT;
     CREATE EXTENSION IF NOT EXISTS pg_trgm;
     CREATE EXTENSION IF NOT EXISTS pgrowlocks;
@@ -12,7 +11,7 @@ ensure_extensions_installed() {
 }
 
 # Wait for database to be available
-until pg_isready --quiet --host "${CENTRAL_DB_HOST:-central-db}" --port 5432; do
+until pg_isready --quiet; do
     sleep 1
 done
 

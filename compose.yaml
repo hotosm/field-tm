@@ -290,11 +290,10 @@ services:
       - SYSADMIN_EMAIL=${ODK_CENTRAL_USER}
       - SYSADMIN_PASSWD=${ODK_CENTRAL_PASSWD}
       - HTTPS_PORT=${HTTPS_PORT:-443}
-      - DB_HOST=${CENTRAL_DB_HOST:-central-db}
-      - DB_USER=${CENTRAL_DB_USER:-odk}
-      - DB_PASSWORD=${CENTRAL_DB_PASSWORD:-odk}
-      - DB_NAME=${CENTRAL_DB_NAME:-odk}
-      - DB_SSL=${DB_SSL:-null}
+      - PGHOST=${CENTRAL_DB_HOST:-central-db}
+      - PGUSER=${CENTRAL_DB_USER:-odk}
+      - PGPASSWORD=${CENTRAL_DB_PASSWORD:-odk}
+      - PGDATABASE=${CENTRAL_DB_NAME:-odk}
       - DB_POOL_SIZE=${DB_POOL_SIZE:-10}
       - EMAIL_FROM=${ODK_CENTRAL_USER}
       - EMAIL_HOST=${EMAIL_HOST:-mail}
