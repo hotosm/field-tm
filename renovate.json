@@ -19,7 +19,22 @@
     "python",
     "pyodk",
     "@hotosm/ui",
-    "@awesome.me/webawesome"
+    "@awesome.me/webawesome",
+    "ghcr.io/teamhanko/hanko",
+    "ghcr.io/opengisch/qfieldcloud-app",
+    "ghcr.io/opengisch/qfieldcloud-worker-wrapper",
+    "ghcr.io/opengisch/qfieldcloud-qgis",
+    "ghcr.io/hotosm/qfield-project-packager",
+    "qfieldcloud-sdk",
+    "ghcr.io/hotosm/postgis",
+    "postgis/postgis",
+    "hotosm-auth",
+    "pyxform",
+    "ghcr.io/getodk/pyxform-http",
+    "ghcr.io/getodk/central-service",
+    "ghcr.io/getodk/central-nginx",
+    "ghcr.io/hotosm/field-tm/odkcentral",
+    "ghcr.io/hotosm/field-tm/odkcentral-ui"
   ],
   "packageRules": [
     {
@@ -29,10 +44,9 @@
       "groupSlug": "all-minor-patch"
     },
     {
-      "description": "Weekly automerged patches, only where CI tests them (backend pytest, planner build). pyxform and qfieldcloud-sdk must match their server images.",
+      "description": "Weekly automerged patches, only where CI tests them (backend pytest, planner build).",
       "matchManagers": ["pep621", "npm"],
       "matchUpdateTypes": ["patch"],
-      "matchPackageNames": ["!pyxform", "!qfieldcloud-sdk"],
       "groupName": "patch dependencies",
       "groupSlug": "patch",
       "schedule": ["before 7am on monday"],
