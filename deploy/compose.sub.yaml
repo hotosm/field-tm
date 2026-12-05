@@ -43,7 +43,7 @@ networks:
 
 services:
   proxy:
-    image: "bunkerity/bunkerweb-all-in-one:1.6.8"
+    image: "bunkerity/bunkerweb-all-in-one:1.6.19"
     volumes:
       - certs:/data
     environment:

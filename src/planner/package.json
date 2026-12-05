@@ -12,25 +12,25 @@
   },
   "dependencies": {
     "@awesome.me/webawesome": "3.11.0",
-    "@electric-sql/pglite": "0.5.10",
-    "@electric-sql/pglite-postgis": "0.2.10",
+    "@electric-sql/pglite": "0.6.1",
+    "@electric-sql/pglite-postgis": "0.3.1",
     "@hotosm/ui": "3.0.0",
     "@svelte-maplibre-gl/terradraw": "2.1.0",
-    "maplibre-gl": "6.15.0",
+    "maplibre-gl": "6.21.0",
     "straight-skeleton": "3.0.0",
     "svelte-maplibre-gl": "2.2.1",
-    "terra-draw": "1.38.0",
-    "terra-draw-maplibre-gl-adapter": "1.4.1"
+    "terra-draw": "1.40.0",
+    "terra-draw-maplibre-gl-adapter": "1.5.0"
   },
   "devDependencies": {
     "@sveltejs/vite-plugin-svelte": "7.3.1",
     "@tsconfig/svelte": "5.0.8",
     "@types/geojson": "7946.0.16",
     "@types/node": "24.19.2",
-    "svelte": "5.57.2",
+    "svelte": "5.60.2",
     "svelte-check": "4.7.7",
     "typescript": "6.0.3",
-    "vite": "8.3.4",
-    "vitest": "5.0.5"
+    "vite": "8.4.1",
+    "vitest": "5.1.2"
   }
 }
