@@ -68,8 +68,10 @@ def test_clean_task_plan_keeps_known_properties_and_stamps_ids():
                 "comment": " Start Monday​ ",
                 "colour": "#ABC",
                 "building_count": 12,
+                "slope_deg": 12.5,
+                "hilly": True,
             },
-            {"comment": ""},
+            {"comment": "", "slope_deg": "steep", "hilly": "yes"},
         )
     )
 
@@ -79,6 +81,8 @@ def test_clean_task_plan_keeps_known_properties_and_stamps_ids():
         "assigned_group": "team-a",
         "comment": "Start Monday",
         "colour": "#aabbcc",
+        "slope_deg": 12.5,
+        "hilly": True,
     }
     assert second == {"task_id": 1}
     assert cleaned["task_plan_version"] == 1
