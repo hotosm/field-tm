@@ -274,11 +274,11 @@ services:
 
   central:
     profiles: ["central"]
-    image: "ghcr.io/hotosm/field-tm/odkcentral:v2025.4.4"
+    image: "ghcr.io/hotosm/field-tm/odkcentral:v2026.3.2"
     build:
       context: src/odkcentral/api
       args:
-        ODK_CENTRAL_TAG: v2025.4.4
+        ODK_CENTRAL_TAG: v2026.3.2
     depends_on:
       central-db:
         condition: service_healthy
@@ -331,7 +331,7 @@ services:
 
   pyxform:
     profiles: ["central"]
-    image: "ghcr.io/getodk/pyxform-http:v4.2.0"
+    image: "ghcr.io/getodk/pyxform-http:v4.5.0"
     networks:
       - ftm-net
     restart: "unless-stopped"
@@ -353,11 +353,11 @@ services:
     # This service simply builds the frontend to a volume
     # accessible to the proxy, then shuts down
     profiles: ["central"]
-    image: "ghcr.io/hotosm/field-tm/odkcentral-ui:v2025.4.4"
+    image: "ghcr.io/hotosm/field-tm/odkcentral-ui:v2026.3.2"
     build:
       context: src/odkcentral/ui
       args:
-        ODK_CENTRAL_TAG: v2025.4.4
+        ODK_CENTRAL_TAG: v2026.3.2
     volumes:
       - central_frontend:/frontend
     network_mode: none
