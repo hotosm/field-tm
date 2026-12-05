@@ -1,4 +1,10 @@
-{# Tasks: read-only task map (the planner in view mode) plus manager actions. #} {% set
+{# Tasks: read-only task map (the planner in view mode) plus manager actions. #} {# Planner links
+use its URL parameters, see docs/task-plan.md. #} {% macro planner_url(edit) -%} {%- set api =
+"/api/v1/projects/%d/" % project.id -%} {%- set params = {"aoi": api ~ "aoi", "tasks": api ~
+"task-plan", "name": project.project_name, "edit": edit} -%} {%- if edit != "none" -%} {%- set _ =
+params.update({ "features": api ~ "data-extract", "task_type": "route" if project.field_mapping_app
+== "Panoramax" else "area", "return_to": "/projects/%d#tasks-section" % project.id, "save_to": api ~
+"task-plan", }) -%} {%- endif -%} /planner/?{{ params | urlencode }} {%- endmacro %} {% set
 task_features = (project.task_areas_geojson or {}).get('features') or [] %} {% set assigned =
 task_features | selectattr('properties.assigned_group') | list | length %} {% set published =
 project.status == 'PUBLISHED' %}
@@ -22,19 +28,19 @@ project.status == 'PUBLISHED' %}
 
     <iframe
       class="ftm-task-map"
-      src="/planner/?fieldtm={{ project.id }}&view=1"
+      src="{{ planner_url('none') }}"
       title="{{ _('Task map') }}"
       loading="lazy"
     ></iframe>
 
     {% if not syncs %}
-    <a href="/planner/?fieldtm={{ project.id }}&view=1" target="_blank"
+    <a href="{{ planner_url('none') }}" target="_blank"
       >{{ _("Open tasks for download and sharing (GPX, GeoJSON, QR codes)") }} →</a
     >
     {% endif %} {% if is_manager %}
     <div class="wa-cluster wa-gap-s">
       <wa-button
-        href="/planner/?fieldtm={{ project.id }}"
+        href="{{ planner_url('tasks') }}"
         variant="brand"
         {%
         if

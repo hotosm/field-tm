@@ -1,8 +1,4 @@
-"""Task planner API: the only integration surface with the planner app.
-
-GET is open to anyone who can view the project (the read-only task map);
-PUT needs a project manager.
-"""
+"""Task planner API: GeoJSON URLs the planner loads, and the PUT it saves to."""
 
 from typing import Any
 
@@ -14,52 +10,50 @@ from psycopg import AsyncConnection
 
 from app.auth.auth_deps import get_optional_auth_user, login_required
 from app.auth.auth_schemas import ProjectUserDict
-from app.auth.roles import check_access, project_manager, viewable_project
+from app.auth.roles import project_manager, viewable_project
 from app.db.database import db_conn
-from app.db.enums import ProjectRole
 from app.db.models import DbProject
 from app.errors import ServiceError
 from app.projects.task_plan import save_task_plan
 
+EMPTY_FEATCOL = {"type": "FeatureCollection", "features": []}
+_VIEWER = {
+    "db": Provide(db_conn),
+    "auth_user": Provide(get_optional_auth_user),
+    "project": Provide(viewable_project),
+}
 
-def _featcol_or_none(value: object) -> dict | None:
-    """Return a non-empty FeatureCollection, else None."""
+
+def _featcol(value: object) -> dict:
+    """The FeatureCollection, or an empty one."""
     if isinstance(value, dict) and value.get("features"):
         return value
-    return None
+    return EMPTY_FEATCOL
+
+
+@get("/{project_id:int}/aoi", dependencies=_VIEWER)
+async def get_aoi(project: DbProject) -> dict:
+    """Project area."""
+    return project.outline
 
 
 @get(
-    "/{project_id:int}/planner-input",
+    "/{project_id:int}/data-extract",
     dependencies={
         "db": Provide(db_conn),
-        "auth_user": Provide(get_optional_auth_user),
-        "project": Provide(viewable_project),
+        "auth_user": Provide(login_required),
+        "current_user": Provide(project_manager),
     },
 )
-async def planner_input(
-    db: AsyncConnection, project: DbProject, auth_user: object | None = None
-) -> dict:
-    """Project area, data extract (managers only) and current task plan."""
-    is_manager = auth_user is not None and bool(
-        await check_access(
-            auth_user, db, project_id=project.id, role=ProjectRole.PROJECT_MANAGER
-        )
-    )
-    return {
-        "project": {
-            "id": project.id,
-            "name": project.project_name,
-            "field_mapping_app": getattr(
-                project.field_mapping_app, "value", project.field_mapping_app
-            ),
-        },
-        "aoi": project.outline,
-        "features": _featcol_or_none(project.data_extract_geojson)
-        if is_manager
-        else None,
-        "task_plan": _featcol_or_none(project.task_areas_geojson),
-    }
+async def get_data_extract(current_user: ProjectUserDict) -> dict:
+    """Features to map (managers only)."""
+    return _featcol(current_user["project"].data_extract_geojson)
+
+
+@get("/{project_id:int}/task-plan", dependencies=_VIEWER)
+async def get_task_plan(project: DbProject) -> dict:
+    """Current task plan."""
+    return _featcol(project.task_areas_geojson)
 
 
 @put(
@@ -90,5 +84,5 @@ async def put_task_plan(
 task_plan_router = Router(
     path="/api/v1/projects",
     tags=["api"],
-    route_handlers=[planner_input, put_task_plan],
+    route_handlers=[get_aoi, get_data_extract, get_task_plan, put_task_plan],
 )

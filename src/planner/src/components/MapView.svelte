@@ -26,7 +26,7 @@
     tasks?: Task[];
     features?: FeatureCollection | null;
     roads?: FeatureCollection | null;
-    noFlyZones?: Area | null;
+    overlay?: Area | null;
     selected?: number[];
     tool?: Tool;
     /** Geometry loaded into the vertex editor when tool is 'edit'. */
@@ -41,7 +41,7 @@
   }
 
   let {
-    aoi = null, tasks = [], features = null, roads = null, noFlyZones = null, selected = [], tool = 'none', editing = null,
+    aoi = null, tasks = [], features = null, roads = null, overlay = null, selected = [], tool = 'none', editing = null,
     fitKey = 0, map = $bindable(), onselect, ondrawn, onedited, onaoi, popup = null,
   }: Props = $props();
 
@@ -80,7 +80,7 @@
   const asCollection = (g: Area | null): FeatureCollection =>
     g ? { type: 'FeatureCollection', features: [{ type: 'Feature', geometry: g, properties: {} }] } : EMPTY;
   const aoiData = $derived(asCollection(aoi));
-  const noFlyData = $derived(asCollection(noFlyZones));
+  const overlayData = $derived(asCollection(overlay));
 
   const round = (g: Polygon): Polygon => ({
     type: 'Polygon',
@@ -161,8 +161,8 @@
   <GeoJSONSource id="roads" data={roads ?? EMPTY} maxzoom={MAX_ZOOM}>
     <LineLayer id="roads-line" paint={{ 'line-color': '#777', 'line-width': 1.5, 'line-opacity': 0.6 }} />
   </GeoJSONSource>
-  <GeoJSONSource id="no-fly" data={noFlyData} maxzoom={MAX_ZOOM}>
-    <FillLayer id="no-fly-fill" paint={{ 'fill-color': '#111', 'fill-opacity': 0.3 }} />
+  <GeoJSONSource id="overlay" data={overlayData} maxzoom={MAX_ZOOM}>
+    <FillLayer id="overlay-fill" paint={{ 'fill-color': '#111', 'fill-opacity': 0.3 }} />
   </GeoJSONSource>
   <GeoJSONSource id="aoi" data={aoiData} maxzoom={MAX_ZOOM}>
     <!-- Invisible, so a click inside the area can open its popup. -->
