@@ -12,7 +12,9 @@ ensure_extensions_installed() {
 }
 
 # Wait for database to be available
-wait-for-it "${CENTRAL_DB_HOST:-central-db}:5432"
+until pg_isready --quiet --host "${CENTRAL_DB_HOST:-central-db}" --port 5432; do
+    sleep 1
+done
 
 ### Init, generate config, migrate db ###
 echo "Stripping pm2 exec command from start-odk.sh script (last 2 lines)"
