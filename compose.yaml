@@ -173,6 +173,11 @@ services:
           root /var/www/html/odk.field.localhost;
           try_files $$uri $$uri/ /index.html;
         }
+        # Web form routes use a second SPA, as in upstream odk.conf.template
+        location ~ ^/(f/|projects/\d+/forms/[^/]+/((draft/)?(preview|submissions/new)|submissions/[^/]+/edit)) {
+          root /var/www/html/odk.field.localhost;
+          try_files $$uri /apps/forms/index.html;
+        }
       # ODK API routing to central backend.
       odk.field.localhost_CUSTOM_CONF_SERVER_HTTP_api_routing: |
         location ^~ /v1/ {

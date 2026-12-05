@@ -10,11 +10,6 @@ ensure_extensions_installed() {
     "
 }
 
-# Wait for database to be available
-until pg_isready --quiet; do
-    sleep 1
-done
-
 ### Init, generate config, migrate db ###
 echo "Stripping pm2 exec command from start-odk.sh script (last 2 lines)"
 head -n -2 ./start-odk.sh > ./init-odk-db.sh
@@ -48,4 +43,4 @@ odk-cmd --email "${SYSADMIN_EMAIL}" user-promote || true
 ### Run server (hardcode WORKER_COUNT=1 for dev) ###
 export WORKER_COUNT=1
 echo "Starting server."
-exec npx pm2-runtime ./pm2.config.js
+exec npx --no pm2-runtime ./pm2.config.js
