@@ -26,7 +26,7 @@
 <h3>Features to map <small class="hint">(optional)</small></h3>
 {#if fromProject}
   <p class="hint">
-    These are the features your mappers will see, set in the Field-TM project setup. Change them
+    These are the features your mappers will see, set in the project setup. Change them
     there, then reopen the planner.
   </p>
   <p>

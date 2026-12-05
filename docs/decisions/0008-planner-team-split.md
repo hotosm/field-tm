@@ -52,22 +52,14 @@ Tasks gain two optional properties: `slope_deg` and `hilly`.
 
 ### URL parameters
 
-The URL decides which tool the planner is working for:
+Every app links to the planner with the same URL parameters (GeoJSON URLs,
+`name`, `edit`, `task_type`, `return_to`, `save_to`), so the planner doesn't
+need to know which app called it. See [Linking to the planner](../task-plan.md#linking-to-the-planner).
 
-| Params                                  | Used by  | Mode                                              |
-| --------------------------------------- | -------- | ------------------------------------------------- |
-| none                                    | Anyone   | Draw / upload an area, download the result        |
-| `?aoi=<url>&features=<url>&roads=<url>` | Anyone   | Same, preloaded from public GeoJSON               |
-| `?fieldtm=<id>`                         | Field-TM | Load and save the project's task plan             |
-| `?fieldtm=<id>&view=1`                  | Field-TM | Read-only view, for the project page              |
-| `#task=<base64url GeoJSON>`             | Anyone   | Read-only view of one shared task                 |
-| `?dronetm=<api>/projects/<id>`          | Drone-TM | Fixed tasks: team assignment and print only (new) |
-
-`&return_to=<url>` adds a back link to the calling app.
-
-In the new Drone-TM mode, the planner reads the project's tasks and no-fly
-zones from its public API, then opens straight on team assignment.
-Splitting, merging and drawing are disabled, and nothing is saved back.
+- Field-TM: `edit=tasks` to edit and save back, `edit=none` for the project
+  page map.
+- Drone-TM: `edit=teams` to assign teams to its tasks and print them. With a
+  `save_to` endpoint it could save them back too.
 
 ### Distribution
 

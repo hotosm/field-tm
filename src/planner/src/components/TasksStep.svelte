@@ -14,7 +14,7 @@
     planner: Planner;
     map?: Map;
     title?: string;
-    /** Task shapes come from another tool (Drone-TM): only teams can change. */
+    /** Only teams can change. */
     fixed?: boolean;
     tool: Tool;
     multi: boolean;
@@ -42,7 +42,7 @@
 
 {#if !planner.tasks.length}
   <p>No tasks yet.</p>
-  <wa-button size="s" variant="brand" onclick={onsplit}>Split the area</wa-button>
+  {#if !fixed}<wa-button size="s" variant="brand" onclick={onsplit}>Split the area</wa-button>{/if}
 {:else}
   <section class="stack">
     <h3>Divide among teams</h3>

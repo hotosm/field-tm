@@ -12,32 +12,27 @@
   import AreaActions from './components/AreaActions.svelte';
   import Legend from './components/Legend.svelte';
   import { Planner } from './lib/planner.svelte';
-  import { parseMode } from './lib/urlParams';
+  import { draftScope, parseMode } from './lib/urlParams';
   import { clearDraft, loadDraft, type Draft } from './lib/draft';
   import { aoiPopupOpen, nextAoiClick, type AoiClick } from './lib/aoiPopup';
   import { featurePoint, toArea, toFeatureCollection, type Area } from './lib/geo';
-  import { fetchJson } from './lib/io/files';
-  import { ApiError, getPlannerInput, loginUrl, projectUrl } from './lib/io/fieldtm';
-  import { getDroneTmProject } from './lib/io/dronetm';
+  import { ApiError, credentialsFor, fetchJson } from './lib/io/files';
   import { isAreaTask, parse, type Task } from './lib/taskPlan';
 
   const mode = parseMode(location.search, location.hash);
-  const readonly = mode.kind === 'task' || (mode.kind === 'fieldtm' && mode.view);
-  const draftScope =
-    mode.kind === 'fieldtm' ? `project-${mode.project}` : mode.kind === 'dronetm' ? 'dronetm' : 'standalone';
-  const planner = new Planner(draftScope);
-  // A Field-TM project owns its area and features; the planner only edits tasks.
-  const fromProject = mode.kind === 'fieldtm';
-  // Drone-TM owns its task shapes too, so the planner only assigns teams.
-  const fixedTasks = mode.kind === 'dronetm';
+  const readonly = mode.edit === 'none';
+  const planner = new Planner(draftScope(mode));
+  const fromProject = mode.edit !== 'all';
+  const fixedTasks = mode.edit === 'teams';
+  const source = mode.name ?? 'the linked project';
 
-  const STEPS = ['Area', 'Data (optional)', 'Split', 'Tasks', mode.kind === 'fieldtm' ? 'Save' : 'Export'] as const;
+  const STEPS = ['Area', 'Data (optional)', 'Split', 'Tasks', mode.saveTo ? 'Save' : 'Export'] as const;
   let step = $state(0);
 
   /** Why a step is unavailable, if it is. */
   function stepLock(i: number): string | undefined {
-    if (fromProject && i === 0) return 'The area is set in the Field-TM project';
-    if (fixedTasks && i < 3) return 'Tasks are set in the Drone-TM project';
+    if (fixedTasks && i < 3) return `Tasks are set in ${source}`;
+    if (fromProject && i === 0) return `The area is set in ${source}`;
     if (i > 2) return planner.tasks.length ? undefined : 'Split the area first';
     if (i > 0 && !planner.aoi) return 'Set the area first';
   }
@@ -51,10 +46,8 @@
   let tool = $state<Tool>('none');
   let multi = $state(false);
   let map = $state.raw<Map>();
-  let project = $state<{ id: number; name: string; field_mapping_app: string | null } | null>(null);
-  let name = $state<string>();
-  let noFlyZones = $state.raw<Area | null>(null);
-  let fatal = $state<{ message: string; login?: boolean } | null>(null);
+  let overlay = $state.raw<Area | null>(null);
+  let fatal = $state<string | null>(null);
   let draft = $state.raw<Draft | null>(null);
   let pendingEdit = $state.raw<Polygon | null>(null);
 
@@ -85,37 +78,26 @@
 
   async function init() {
     try {
-      if (mode.kind === 'task') {
+      if (mode.task) {
         planner.load({ plan: { type: 'FeatureCollection', task_plan_version: 1, algorithm: 'MANUAL', params: {}, features: [mode.task] } });
         planner.selected = [mode.task.properties.task_id];
-      } else if (mode.kind === 'fieldtm') {
-        const input = await getPlannerInput(mode.project);
-        project = input.project;
-        name = input.project.name;
-        document.title = `${input.project.name} · Task Planner`;
-        const plan = input.task_plan?.features.length ? parse(input.task_plan) : null;
-        planner.load({ aoi: toArea(input.aoi), features: input.features, plan });
-        step = plan ? 3 : 2;
-        if (!mode.view) offerDraft();
-      } else if (mode.kind === 'dronetm') {
-        const input = await getDroneTmProject(mode.url);
-        name = input.name;
-        document.title = `${input.name} · Task Planner`;
-        noFlyZones = input.noFlyZones;
-        planner.load({ aoi: input.aoi, plan: input.plan });
-        step = 3;
-      } else {
-        const get = async (url?: string) => (url ? toFeatureCollection(await fetchJson(url)) : null);
-        if (mode.aoi || mode.features || mode.roads) {
-          const [aoi, features, roads] = await Promise.all([get(mode.aoi), get(mode.features), get(mode.roads)]);
-          planner.load({ aoi: aoi ? toArea(aoi) : null, features, roads });
-          step = aoi ? 2 : 0;
-        }
-        offerDraft();
+        return;
       }
+      if (mode.name) document.title = `${mode.name} · Task Planner`;
+      const here = new URL(location.href);
+      const get = async (url?: string) =>
+        url ? toFeatureCollection(await fetchJson(url, { credentials: credentialsFor(url, here) })) : null;
+      const [aoi, features, roads, tasks, context] = await Promise.all(
+        [mode.aoi, mode.features, mode.roads, mode.tasks, mode.overlay].map(get),
+      );
+      const plan = tasks?.features.length ? parse(tasks) : null;
+      planner.load({ aoi: aoi ? toArea(aoi) : null, features, roads, plan });
+      overlay = context?.features.length ? toArea(context) : null;
+      step = plan || fixedTasks ? 3 : aoi ? 2 : 0;
+      if (!readonly) offerDraft();
     } catch (e) {
-      const login = e instanceof ApiError && e.isAuth;
-      fatal = { message: e instanceof Error ? e.message : String(e), login };
+      const message = e instanceof Error ? e.message : String(e);
+      fatal = e instanceof ApiError && e.isAuth ? `Log in to ${source}, then open the planner again.` : message;
     }
   }
 
@@ -127,12 +109,17 @@
   function restoreDraft() {
     if (!draft) return;
     const plan = draft.plan ? parse(draft.plan) : null;
+    // Fixed tasks keep the project's shapes; only the draft's assignments come back.
+    if (plan && fixedTasks) {
+      const props = Object.fromEntries(plan.features.map((t) => [t.properties.task_id, t.properties]));
+      plan.features = planner.tasks.map((t) => ({ ...t, properties: props[t.properties.task_id] ?? t.properties }));
+    }
     // The project's area and features win over an older draft's.
     const aoi = fromProject ? planner.aoi : draft.aoi;
     const features = fromProject ? planner.features : (draft.features ?? planner.features);
     planner.load({ ...draft, aoi, features, roads: draft.roads ?? planner.roads, plan });
     planner.unsaved = true;
-    step = plan ? 3 : planner.aoi ? 2 : 0;
+    step = plan || fixedTasks ? 3 : planner.aoi ? 2 : 0;
     draft = null;
   }
 
@@ -213,12 +200,8 @@
   const go = (href: string) => () => window.top!.location.assign(href);
   const open = (href: string) => () => window.open(href, '_blank', 'noopener');
   const tabs = $derived<Tab[]>([
-    ...(project
-      ? [
-          { label: 'Projects', clickEvent: go('/projects') },
-          { label: project.name, clickEvent: go(projectUrl(project.id)) },
-        ]
-      : [{ label: 'Field-TM', clickEvent: open('https://field.hotosm.org') }]),
+    { label: 'Field-TM', clickEvent: open('https://field.hotosm.org') },
+    ...(mode.name && mode.returnTo ? [{ label: mode.name, clickEvent: go(mode.returnTo) }] : []),
     { label: 'Task planner', href: location.pathname, clickEvent: () => {} },
     { label: 'Docs', clickEvent: open('https://docs.field.hotosm.org') },
     { label: 'Report a bug', clickEvent: open('https://roadmap.hotosm.org/#tech-request') },
@@ -230,7 +213,7 @@
 <svelte:window {onkeydown} {onbeforeunload} />
 
 {#snippet details(task: Task)}
-  <TaskDetails {task} readonly {map} title={name} />
+  <TaskDetails {task} readonly {map} title={mode.name} />
 {/snippet}
 
 {#snippet taskPopup()}
@@ -240,7 +223,7 @@
         <strong>Task {popupTask.properties.task_id}</strong>
         <wa-button size="s" appearance="plain" onclick={() => (popupHiddenFor = popupTask.properties.task_id)} aria-label="Close">✕</wa-button>
       </div>
-      <TaskActions task={popupTask} {map} title={name} compact />
+      <TaskActions task={popupTask} {map} title={mode.name} compact />
     </div>
   {/if}
 {/snippet}
@@ -284,8 +267,7 @@
         <div class="row">
           <wa-button size="s" appearance="outlined" onclick={undo} disabled={!planner.canUndo} title="Undo (Ctrl+Z)">↶ Undo</wa-button>
           <wa-button size="s" appearance="outlined" onclick={() => planner.redo()} disabled={!planner.canRedo} title="Redo (Ctrl+Shift+Z)">↷ Redo</wa-button>
-          {#if project}<wa-button size="s" appearance="plain" href={projectUrl(project.id)} target="_top">Back to project</wa-button>{/if}
-          {#if mode.kind === 'standalone' && mode.returnTo}<wa-button size="s" appearance="plain" href={mode.returnTo} target="_top">Return to Field-TM project</wa-button>{/if}
+          {#if mode.returnTo}<wa-button size="s" appearance="plain" href={mode.returnTo} target="_top">Back to {mode.name ?? 'project'}</wa-button>{/if}
         </div>
 
         {#if draft}
@@ -316,12 +298,12 @@
           {:else if step === 1}
             <DataStep {planner} {fromProject} />
           {:else if step === 2}
-            <SplitStep {planner} project={project ?? undefined} ondone={() => (step = 3)} />
+            <SplitStep {planner} taskType={mode.taskType} {fromProject} ondone={() => (step = 3)} />
           {:else if step === 3}
             <TasksStep
               {planner}
               {map}
-              title={name}
+              title={mode.name}
               fixed={fixedTasks}
               bind:tool
               bind:multi
@@ -329,14 +311,14 @@
               onactions={viewed && viewed.properties.task_id === popupHiddenFor ? () => (popupHiddenFor = null) : undefined}
             />
           {:else}
-            <ExportStep {planner} project={project ?? undefined} returnTo={mode.kind === 'standalone' ? mode.returnTo : undefined} />
+            <ExportStep {planner} saveTo={mode.saveTo} returnTo={mode.returnTo} name={mode.name} />
           {/if}
           {#if nextLabel}
             <div><wa-button class="cta" variant="brand" onclick={() => step++}>{nextLabel}</wa-button></div>
           {/if}
         </section>
         <p class="hint">
-          <a href="https://github.com/hotosm/field-tm" target="_blank" rel="noopener">Field-TM</a> by HOT. Your plan stays in your browser{mode.kind === 'fieldtm' ? ' until you save to Field-TM' : '. Download the task plan to keep it'}.
+          <a href="https://github.com/hotosm/field-tm" target="_blank" rel="noopener">Field-TM</a> by HOT. Your plan stays in your browser{mode.saveTo ? ` until you save to ${source}` : '. Download the task plan to keep it'}.
         </p>
       </aside>
     {/if}
@@ -347,7 +329,7 @@
         tasks={planner.tasks}
         features={readonly ? null : planner.features}
         roads={readonly ? null : planner.currentRoads}
-        {noFlyZones}
+        {overlay}
         selected={planner.selected}
         {tool}
         {editing}
@@ -374,7 +356,7 @@
       {/if}
       {#if readonly}
         <div class="overlay stack">
-          {#if mode.kind === 'task'}
+          {#if mode.task}
             <p class="hint">Shared task. <a href={location.pathname}>Open the Task Planner</a></p>
           {:else if !planner.tasks.length && !fatal}
             <p>No tasks yet.</p>
@@ -387,7 +369,7 @@
   </main>
 
   <wa-dialog open={!!fatal} label="Something went wrong" onwa-hide={(e: Event) => e.preventDefault()}>
-    <p>{fatal?.message}</p>
-    {#if fatal?.login}<wa-button slot="footer" variant="brand" href={loginUrl(location.pathname + location.search)} target="_top">Log in</wa-button>{/if}
+    <p>{fatal}</p>
+    {#if mode.returnTo}<wa-button slot="footer" variant="brand" href={mode.returnTo} target="_top">Back to {mode.name ?? 'project'}</wa-button>{/if}
   </wa-dialog>
 </div>
