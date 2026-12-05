@@ -68,8 +68,10 @@ def test_clean_task_plan_keeps_known_properties_and_stamps_ids():
                 "comment": " Start Monday​ ",
                 "colour": "#ABC",
                 "building_count": 12,
+                "slope_deg": 12.5,
+                "hilly": True,
             },
-            {"comment": ""},
+            {"comment": "", "slope_deg": "steep", "hilly": "yes"},
         )
     )
 
@@ -79,6 +81,8 @@ def test_clean_task_plan_keeps_known_properties_and_stamps_ids():
         "assigned_group": "team-a",
         "comment": "Start Monday",
         "colour": "#aabbcc",
+        "slope_deg": 12.5,
+        "hilly": True,
     }
     assert second == {"task_id": 1}
     assert cleaned["task_plan_version"] == 1
@@ -143,46 +147,42 @@ def test_clean_task_plan_limits_task_count(monkeypatch):
 # --- API -------------------------------------------------------------------
 
 
-async def test_planner_input_for_manager_includes_features(client, db, project):
+async def test_planner_urls_for_manager(client, db, project):
     """Managers get the area, data extract and current plan."""
-    extract = _plan({})
     await _set_project(
         db,
         project.id,
-        data_extract_geojson=json.dumps(extract),
+        data_extract_geojson=json.dumps(_plan({})),
         task_areas_geojson=json.dumps(_plan({"task_id": 1})),
     )
+    base = f"/api/v1/projects/{project.id}"
 
-    response = await client.get(f"/api/v1/projects/{project.id}/planner-input")
+    aoi = await client.get(f"{base}/aoi")
+    extract = await client.get(f"{base}/data-extract")
+    plan = await client.get(f"{base}/task-plan")
 
-    assert response.status_code == status.HTTP_200_OK
-    body = response.json()
-    assert body["project"] == {
-        "id": project.id,
-        "name": project.project_name,
-        "field_mapping_app": "ODK",
-    }
-    assert body["aoi"]["type"] == "Polygon"
-    assert len(body["features"]["features"]) == 1
-    assert body["task_plan"]["features"][0]["properties"]["task_id"] == 1
+    assert aoi.json()["type"] == "Polygon"
+    assert len(extract.json()["features"]) == 1
+    assert plan.json()["features"][0]["properties"]["task_id"] == 1
 
 
-async def test_planner_input_for_guest_hides_features(client, db, project, login_as):
+async def test_planner_urls_for_guest(client, db, project, login_as):
     """Anyone may view a public project's tasks, but not its data extract."""
     await _set_project(db, project.id, data_extract_geojson=json.dumps(_plan({})))
     await login_as(None)
+    base = f"/api/v1/projects/{project.id}"
 
-    response = await client.get(f"/api/v1/projects/{project.id}/planner-input")
+    assert (await client.get(f"{base}/aoi")).status_code == status.HTTP_200_OK
+    plan = await client.get(f"{base}/task-plan")
+    assert plan.json() == {"type": "FeatureCollection", "features": []}
+    extract = await client.get(f"{base}/data-extract")
+    assert extract.status_code == status.HTTP_401_UNAUTHORIZED
 
-    assert response.status_code == status.HTTP_200_OK
-    assert response.json()["features"] is None
-    assert response.json()["task_plan"] is None
 
-
-async def test_planner_input_private_project_needs_role(client, db, project, login_as):
+async def test_planner_urls_private_project_needs_role(client, db, project, login_as):
     """Private projects need login (401) and a project role (403)."""
     await _set_project(db, project.id, visibility="PRIVATE")
-    url = f"/api/v1/projects/{project.id}/planner-input"
+    url = f"/api/v1/projects/{project.id}/task-plan"
 
     await login_as(None)
     assert (await client.get(url)).status_code == status.HTTP_401_UNAUTHORIZED
@@ -191,9 +191,9 @@ async def test_planner_input_private_project_needs_role(client, db, project, log
 
 
 async def test_planner_api_missing_project_is_404(client):
-    """Unknown projects are 404 for both endpoints (admin user)."""
+    """Unknown projects are 404 (admin user)."""
     assert (
-        await client.get("/api/v1/projects/999999/planner-input")
+        await client.get("/api/v1/projects/999999/task-plan")
     ).status_code == status.HTTP_404_NOT_FOUND
     response = await client.put("/api/v1/projects/999999/task-plan", json=_plan({}))
     assert response.status_code == status.HTTP_404_NOT_FOUND
