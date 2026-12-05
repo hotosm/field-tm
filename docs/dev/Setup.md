@@ -133,9 +133,9 @@ just lint
   backend `debug` image locally rather than pulling it.
 - `just start backend-no-docker` is only for backend-focused work and assumes
   you manage the database yourself.
-- Local ODK credentials default to `admin@hotosm.org` / `Password1234`.
+- Local ODK credentials default to `admin@hotosm.org` / `FieldTm1234`.
 - Local QField admin credentials default to `sysadmin@hotosm.org` /
-  `Password1234`.
+  `FieldTm1234`.
 
 ## Troubleshooting
 

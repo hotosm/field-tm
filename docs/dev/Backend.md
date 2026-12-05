@@ -206,6 +206,4 @@ project creation. The QRCodes should now work in ODK Collect
 or QField (depending on project type).
 
 > The credentials for the local ODK Central or QField instances
-> are:
-> Username: <admin@hotosm.org>
-> Password: Password1234
+> are `admin@hotosm.org` / `FieldTm1234`.
