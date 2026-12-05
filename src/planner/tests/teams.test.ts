@@ -160,6 +160,32 @@ describe("divideAmongTeams", () => {
     expect(clusters(out)).toEqual([1, 1, 1, 1, 1, 1]);
   });
 
+  it("gives every team a task when a pick would strand several", () => {
+    const plus = [
+      square(1, 1, 1),
+      square(2, 0, 1),
+      square(3, 2, 1),
+      square(4, 1, 0),
+      square(5, 1, 2),
+    ];
+    const out = divideAmongTeams(plus, 4);
+    const sizes = TEAM_NAMES.slice(0, 4).map((name) => count(teamOf(out), name));
+    expect(sizes.sort()).toEqual([1, 1, 1, 2]);
+  });
+
+  it("gives every team a task on a winding strip", () => {
+    const strip = [
+      square(1, 0, 0),
+      square(2, 0, 1),
+      square(3, 1, 0),
+      square(4, 2, 0),
+      square(5, -1, 1),
+    ];
+    const out = divideAmongTeams(strip, 3);
+    const sizes = TEAM_NAMES.slice(0, 3).map((name) => count(teamOf(out), name));
+    expect(sizes.sort()).toEqual([1, 2, 2]);
+  });
+
   it("limits teams to the palette and the number of tasks", () => {
     expect(new Set(teamOf(divideAmongTeams(grid(2), 10))).size).toBe(4);
     expect(new Set(teamOf(divideAmongTeams(grid(6), 50))).size).toBe(MAX_TEAMS);

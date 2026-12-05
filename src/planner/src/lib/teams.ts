@@ -128,10 +128,11 @@ function neighbours(tasks: Task[]): number[][] {
  * through touching tasks, earliest in the order first. A pick that would cut
  * off free tasks takes them too, so the free tasks stay in one group and every
  * run stays connected. Where that would overfill the run, the task that cuts
- * off least is taken instead.
+ * off least is taken instead. Every later run keeps at least one task.
  */
 function connectedRuns(touching: number[][], sizes: number[]): number[] {
   const run: number[] = touching.map(() => -1);
+  let free = run.length;
 
   /** Free tasks that taking `pick` would separate from the largest free group. */
   const cutOff = (pick: number): number[] => {
@@ -165,21 +166,25 @@ function connectedRuns(touching: number[][], sizes: number[]): number[] {
     const take = (i: number) => {
       run[i] = r;
       taken++;
+      free--;
       frontier.delete(i);
       touching[i].filter((j) => run[j] === -1).forEach((j) => frontier.add(j));
     };
-    while (taken < size) {
+    const later = sizes.slice(r + 1).filter((n) => n > 0).length;
+    while (taken < size && free > later) {
       let pick = frontier.size ? Math.min(...frontier) : run.indexOf(-1);
       if (pick === -1) return;
       let lost = cutOff(pick);
       // Rarely, the next task splits off more than this run has room for.
-      // Then look for the task that cuts off least.
+      // Then look for the task that cuts off least, anywhere if the run hasn't started.
       const room = size - taken - 1;
-      for (const i of [...frontier].sort((a, b) => a - b)) {
+      const options = frontier.size ? [...frontier] : run.flatMap((o, i) => (o === -1 ? [i] : []));
+      for (const i of options.sort((a, b) => a - b)) {
         if (lost.length <= room) break;
         const alsoLost = cutOff(i);
         if (alsoLost.length < lost.length) [pick, lost] = [i, alsoLost];
       }
+      if (free - 1 - lost.length < later) lost = [];
       take(pick);
       lost.forEach(take);
     }
