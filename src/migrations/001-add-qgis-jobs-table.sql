@@ -14,7 +14,7 @@ CREATE TABLE IF NOT EXISTS qgis_jobs (
     -- Dict of {filename: base64_content_string}
     output_files JSONB
 );
-ALTER TABLE qgis_jobs OWNER TO current_user;
+ALTER TABLE qgis_jobs OWNER TO CURRENT_USER;
 
 -- Clean up orphaned jobs older than 1 hour (crash recovery).
 -- Run via application startup or periodic task; kept here for reference.
