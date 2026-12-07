@@ -53,8 +53,9 @@
     algorithm = rec.algorithm;
     if (planner.aoi) cellSize = gridSize(planner.aoi);
     if (rec.params.num_buildings) {
-      numFeatures = rec.params.num_buildings;
-      numTasks = Math.ceil(data.polys.length / numFeatures);
+      const perTask = rec.params.num_buildings;
+      numFeatures = perTask;
+      numTasks = Math.ceil(data.polys.length / perTask);
     }
   });
 
