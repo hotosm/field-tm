@@ -34,12 +34,12 @@
   </p>
 {:else}
 <p class="hint">
-  Lets you split so each task has about the same number of features to map:
-  buildings, points (e.g. water points, shops) or lines. Upload them as
-  GeoJSON. Download them for your area from
-  <a href="https://export.hotosm.org" target="_blank" rel="noopener">export.hotosm.org</a>.
+  <strong>Enables splitting by number of features</strong>, so each task has a similar
+  amount to map. Get buildings, points or lines for your area from the HOT Export Tool,
+  then upload the GeoJSON.
 </p>
 <div class="row">
+  <wa-button size="s" appearance="outlined" href="https://export.hotosm.org" target="_blank" rel="noopener">Get data from HOT Export Tool</wa-button>
   <wa-button size="s" appearance="outlined" onclick={() => featuresInput?.click()}>Upload features</wa-button>
   <input bind:this={featuresInput} type="file" accept=".geojson,.json" onchange={(e) => upload(e, 'features')} hidden />
   {#if planner.features}
@@ -47,7 +47,6 @@
     <wa-button size="s" appearance="plain" onclick={() => planner.setData('features', null)}>Remove</wa-button>
   {/if}
 </div>
-<p class="hint"><strong>Enables splitting by number of features</strong>.</p>
 {/if}
 
 <wa-details summary="Advanced: use your own roads" open={!!planner.roads && !planner.osmRoadsArea}>
