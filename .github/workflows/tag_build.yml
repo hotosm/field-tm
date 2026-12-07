@@ -1,9 +1,13 @@
 name: 🔧 Build Tag & Release Images
 
 on:
-  # All releases
+  # Releases from `main`, version tagged
   release:
     types: [published]
+  # SHA-tagged `staging` branch builds, for staging deploy
+  push:
+    branches:
+      - staging
   # Allow manual trigger
   workflow_dispatch:
 
