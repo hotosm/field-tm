@@ -26,8 +26,22 @@
   // A Field-TM project owns its area and features; the planner only edits tasks.
   const fromProject = mode.kind === 'fieldtm';
 
-  const STEPS = ['Area', 'Data', 'Split', 'Tasks', mode.kind === 'fieldtm' ? 'Save' : 'Export'] as const;
+  const STEPS = ['Area', 'Data (optional)', 'Split', 'Tasks', mode.kind === 'fieldtm' ? 'Save' : 'Export'] as const;
   let step = $state(0);
+
+  /** Why a step is unavailable, if it is. */
+  function stepLock(i: number): string | undefined {
+    if (fromProject && i === 0) return 'The area is set in the Field-TM project';
+    if (i > 2) return planner.tasks.length ? undefined : 'Split the area first';
+    if (i > 0 && !planner.aoi) return 'Set the area first';
+  }
+  const stepDone = $derived([!!planner.aoi, !!planner.features, planner.tasks.length > 0]);
+  // Split moves on by itself once it succeeds, and the last step has nowhere to go.
+  const nextLabel = $derived.by(() => {
+    if (step === 2 || step === STEPS.length - 1 || stepLock(step + 1)) return undefined;
+    if (step === 1 && !planner.features) return `Skip to ${STEPS[2]}`;
+    return `Next: ${STEPS[step + 1]}`;
+  });
   let tool = $state<Tool>('none');
   let multi = $state(false);
   let map = $state.raw<Map>();
@@ -245,9 +259,9 @@
                 variant={step === i ? 'brand' : 'neutral'}
                 appearance={step === i ? 'accent' : 'outlined'}
                 aria-current={step === i ? 'step' : undefined}
-                disabled={fromProject && i === 0}
-                title={fromProject && i === 0 ? 'The area is set in the Field-TM project' : undefined}
-                onclick={() => (step = i)}>{i + 1}. {label}</wa-button
+                disabled={!!stepLock(i)}
+                title={stepLock(i)}
+                onclick={() => (step = i)}>{i + 1}. {label}{stepDone[i] ? ' ✓' : ''}</wa-button
               >
             {/each}
         </nav>
@@ -297,6 +311,9 @@
             />
           {:else}
             <ExportStep {planner} project={project ?? undefined} returnTo={mode.kind === 'standalone' ? mode.returnTo : undefined} />
+          {/if}
+          {#if nextLabel}
+            <div><wa-button class="cta" variant="brand" onclick={() => step++}>{nextLabel}</wa-button></div>
           {/if}
         </section>
         <p class="hint">
