@@ -26,7 +26,7 @@
   const fixedTasks = mode.edit === 'teams';
   const source = mode.name ?? 'the linked project';
 
-  const STEPS = ['Area', 'Data (optional)', 'Split', 'Tasks', mode.saveTo ? 'Save' : 'Export'] as const;
+  const STEPS = ['Area', 'Data', 'Split', 'Tasks', mode.saveTo ? 'Save' : 'Export'] as const;
   let step = $state(0);
 
   /** Why a step is unavailable, if it is. */
@@ -254,13 +254,13 @@
         <nav aria-label="Steps" class="steps">
             {#each STEPS as label, i (label)}
               <wa-button
-                size="s"
+                size="xs"
                 variant={step === i ? 'brand' : 'neutral'}
                 appearance={step === i ? 'accent' : 'outlined'}
                 aria-current={step === i ? 'step' : undefined}
                 disabled={!!stepLock(i)}
                 title={stepLock(i)}
-                onclick={() => (step = i)}>{i + 1}. {label}{stepDone[i] ? ' ✓' : ''}</wa-button
+                onclick={() => (step = i)}>{#if stepDone[i]}✓{:else}<span class="num">{i + 1}.</span>{/if} {label}</wa-button
               >
             {/each}
         </nav>
@@ -292,7 +292,7 @@
         {#if planner.busy}<p class="row" role="status" aria-live="polite"><wa-spinner></wa-spinner>{planner.busy}…</p>{/if}
 
         <section class="step">
-          <h2>{STEPS[step]}</h2>
+          <h2>{STEPS[step]}{step === 1 ? ' (optional)' : ''}</h2>
           {#if step === 0}
             <AreaStep {planner} {map} bind:tool onplan={() => (step = 3)} />
           {:else if step === 1}
