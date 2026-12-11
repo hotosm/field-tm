@@ -65,12 +65,20 @@ main {
   overflow-y: auto;
   padding: var(--wa-space-m);
   border-right: 1px solid var(--border);
+  container-type: inline-size;
 }
 .steps {
   display: grid;
-  grid-template-columns: repeat(5, 1fr);
+  /* Plain 1fr won't shrink below the label width and overflows the sidebar. */
+  grid-template-columns: repeat(5, minmax(0, 1fr));
   gap: var(--wa-space-3xs);
   --wa-form-control-padding-inline: var(--wa-space-2xs);
+}
+/* Numbers don't fit on small phones, ticks still do. */
+@container (width < 21rem) {
+  .steps .num {
+    display: none;
+  }
 }
 .step {
   display: flex;
