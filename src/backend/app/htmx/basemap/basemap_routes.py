@@ -23,7 +23,6 @@ import logging
 from litestar import get, post
 from litestar import status_codes as status
 from litestar.di import Provide
-from litestar.exceptions import HTTPException
 from litestar.params import Parameter
 from litestar.plugins.htmx import HTMXRequest
 from litestar.response import Response, Template
@@ -35,19 +34,20 @@ from app.auth.roles import project_manager
 from app.db.database import db_conn
 from app.db.enums import ProjectStatus
 from app.db.models import DbProject
+from app.errors import ServiceError
+from app.helpers.basemap_attach import enqueue_basemap_attach
 from app.helpers.basemap_services import (
     check_tilepack_status,
     search_oam_imagery,
     trigger_tilepack_generation,
 )
+from app.helpers.geometry_utils import outline_bbox
 from app.i18n import _
 from app.projects.project_schemas import ProjectUpdate
-from app.qfield.qfield_crud import _outline_to_bbox_str
 
-from ..htmx_helpers import callout as _callout
+from ..htmx_helpers import callout
 from .basemap_attach_flow import (
     attach_precondition_response,
-    enqueue_autostart_attach,
     start_basemap_attach,
 )
 from .basemap_formatting import (
@@ -109,7 +109,7 @@ async def basemap_search_htmx(
 
     if project.status != ProjectStatus.PUBLISHED:
         return Response(
-            content=_callout(
+            content=callout(
                 "warning", _("Basemap tools are available after publication.")
             ),
             media_type="text/html",
@@ -117,7 +117,7 @@ async def basemap_search_htmx(
         )
 
     try:
-        bbox = [float(v) for v in _outline_to_bbox_str(project.outline).split(",")]
+        bbox = [float(v) for v in outline_bbox(project.outline)]
         items = await search_oam_imagery(bbox)
         await DbProject.update(
             db,
@@ -136,7 +136,7 @@ async def basemap_search_htmx(
             media_type="text/html",
             status_code=status.HTTP_200_OK,
         )
-    except HTTPException:
+    except ServiceError:
         raise
     except Exception:
         log.exception("Basemap search failed for project %s", project_id)
@@ -270,7 +270,7 @@ async def basemap_status_htmx(
 
     if not project.basemap_stac_item_id:
         return Response(
-            content=_callout("warning", _("No basemap generation in progress.")),
+            content=callout("warning", _("No basemap generation in progress.")),
             media_type="text/html",
             status_code=status.HTTP_400_BAD_REQUEST,
         )
@@ -314,7 +314,7 @@ async def basemap_status_htmx(
             is_ready_with_url
             and (project.basemap_attach_status or "") == "pending_autostart"
         ):
-            await enqueue_autostart_attach(db, project_id, resolved_url)
+            await enqueue_basemap_attach(db, project_id, resolved_url)
 
         refreshed_project = await DbProject.one(db, project_id)
         fragment = ready_fragment if show_ready else progress_fragment

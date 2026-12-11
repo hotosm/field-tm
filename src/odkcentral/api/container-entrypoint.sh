@@ -3,16 +3,12 @@
 set -eo pipefail
 
 ensure_extensions_installed() {
-    PGPASSWORD="$DB_PASSWORD" psql --host "$DB_HOST" \
-        --username "$DB_USER" "$DB_NAME" -c "
+    psql -c "
     CREATE EXTENSION IF NOT EXISTS CITEXT;
     CREATE EXTENSION IF NOT EXISTS pg_trgm;
     CREATE EXTENSION IF NOT EXISTS pgrowlocks;
     "
 }
-
-# Wait for database to be available
-wait-for-it "${CENTRAL_DB_HOST:-central-db}:5432"
 
 ### Init, generate config, migrate db ###
 echo "Stripping pm2 exec command from start-odk.sh script (last 2 lines)"
@@ -47,4 +43,4 @@ odk-cmd --email "${SYSADMIN_EMAIL}" user-promote || true
 ### Run server (hardcode WORKER_COUNT=1 for dev) ###
 export WORKER_COUNT=1
 echo "Starting server."
-exec npx pm2-runtime ./pm2.config.js
+exec npx --no pm2-runtime ./pm2.config.js

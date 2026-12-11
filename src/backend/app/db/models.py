@@ -23,13 +23,11 @@ from SQL statements. Sometimes we only need a subset of the fields.
 
 import json
 import logging
-from dataclasses import asdict, dataclass, is_dataclass
+from dataclasses import asdict, dataclass, fields, is_dataclass
 from datetime import date
 from re import sub
 from typing import Any, Mapping, Optional, Self
 
-from litestar import status_codes as status
-from litestar.exceptions import HTTPException
 from psycopg import AsyncConnection, sql
 from psycopg.rows import class_row
 from pydantic import AwareDatetime, BaseModel
@@ -43,12 +41,16 @@ from app.db.enums import (
     ProjectVisibility,
     XLSFormType,
 )
+from app.errors import (
+    ServiceError,
+    ValidationError,
+)
 from app.i18n import _
 
 log = logging.getLogger(__name__)
 
 
-def dump_and_check_model(db_model: Any) -> dict:
+def dump_and_check_model(db_model: Any, allow_empty: bool = False) -> dict:
     """Dump the Pydantic model, removing None and default values.
 
     Also validates to check the model is not empty for insert / update.
@@ -68,12 +70,9 @@ def dump_and_check_model(db_model: Any) -> dict:
             f"Unsupported model type for dump_and_check_model: {type(db_model)!r}"
         )
 
-    if not model_dump:
+    if not model_dump and not allow_empty:
         log.error("Attempted create or update with no data.")
-        raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST,
-            detail=_("No data provided."),
-        )
+        raise ValidationError(_("No data provided."))
 
     return model_dump
 
@@ -103,7 +102,6 @@ def _normalize_project_jsonb_fields(model_dump: dict[str, Any]) -> None:
     jsonb_fields = (
         "data_extract_geojson",
         "task_areas_geojson",
-        "split_result_geojson",
     )
     for key in jsonb_fields:
         if isinstance(model_dump.get(key), dict):
@@ -113,7 +111,6 @@ def _normalize_project_jsonb_fields(model_dump: dict[str, Any]) -> None:
 _JSONB_CAST_FIELDS = (
     "data_extract_geojson",
     "task_areas_geojson",
-    "split_result_geojson",
 )
 
 
@@ -136,6 +133,8 @@ def _project_update_placeholders(model_dump: dict[str, Any]) -> list[sql.Composa
                 value=sql.Placeholder(key),
             )
         )
+    if "updated_at" not in model_dump:
+        placeholders.append(sql.SQL("updated_at = now()"))
     return placeholders
 
 
@@ -190,7 +189,7 @@ class DbUser:
         return db_user
 
     @classmethod
-    async def all(  # noqa: PLR0913
+    async def all(  # noqa: PLR0913, PLR0917
         cls,
         db: AsyncConnection,
         skip: Optional[int] = None,
@@ -294,10 +293,7 @@ class DbUser:
         if new_user is None:
             msg = f"Unknown SQL error for data: {model_dump}"
             log.error(f"Failed user creation: {model_dump}")
-            raise HTTPException(
-                status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-                detail=msg,
-            )
+            raise ServiceError(msg)
 
         return new_user
 
@@ -328,10 +324,7 @@ class DbUser:
         if updated_user is None:
             msg = f"Failed to update user: {user_sub}"
             log.error(msg)
-            raise HTTPException(
-                status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-                detail=msg,
-            )
+            raise ServiceError(msg)
 
         return updated_user
 
@@ -423,8 +416,6 @@ class DbProject:
     creation_status: Optional[str] = None
     creation_error: Optional[str] = None
     creation_updated_at: Optional[AwareDatetime] = None
-    split_error: Optional[str] = None
-    split_result_geojson: Optional[dict] = None
     created_at: Optional[AwareDatetime] = None
     updated_at: Optional[AwareDatetime] = None
     # Encrypted ODK appuser token (may be null until generated)
@@ -433,9 +424,11 @@ class DbProject:
     data_extract_geojson: Optional[dict] = None
     # GeoJSON task areas/boundaries stored directly in database
     task_areas_geojson: Optional[dict] = None
+    tasks_synced_hash: Optional[str] = None
 
     # Computed
     manager_username: Optional[str] = None
+    centroid: Optional[dict] = None
 
     @classmethod
     async def one(
@@ -450,7 +443,8 @@ class DbProject:
             SELECT
                 p.*,
                 u.username AS manager_username,
-                ST_AsGeoJSON(p.outline)::jsonb AS outline
+                ST_AsGeoJSON(p.outline)::jsonb AS outline,
+                ST_AsGeoJSON(ST_Centroid(p.outline))::jsonb AS centroid
             FROM
                 projects p
             LEFT JOIN users u ON u.sub = p.created_by_sub
@@ -471,7 +465,7 @@ class DbProject:
         return db_project
 
     @classmethod
-    async def all(  # noqa: PLR0913
+    async def all(  # noqa: PLR0913, PLR0917
         cls,
         db: AsyncConnection,
         skip: Optional[int] = None,
@@ -489,7 +483,18 @@ class DbProject:
         params = {}
 
         if user_sub:
-            filters.append("created_by_sub = %(user_sub)s")
+            # Projects the user created or has a role on
+            filters.append(
+                """
+                (
+                    created_by_sub = %(user_sub)s
+                    OR EXISTS (
+                        SELECT 1 FROM user_roles ur
+                        WHERE ur.project_id = p.id AND ur.user_sub = %(user_sub)s
+                    )
+                )
+                """
+            )
             params["user_sub"] = user_sub
 
         if hashtags:
@@ -534,7 +539,8 @@ class DbProject:
             """
             SELECT
                 p.*,
-                ST_AsGeoJSON(p.outline)::jsonb AS outline
+                ST_AsGeoJSON(p.outline)::jsonb AS outline,
+                ST_AsGeoJSON(ST_Centroid(p.outline))::jsonb AS centroid
             FROM projects p
         """
         )
@@ -591,7 +597,9 @@ class DbProject:
             columns.append(key)
             if key == "outline":
                 value_placeholders.append(
-                    sql.SQL("ST_GeomFromGeoJSON({})").format(sql.Placeholder(key))
+                    sql.SQL("ST_UnaryUnion(ST_GeomFromGeoJSON({}))").format(
+                        sql.Placeholder(key)
+                    )
                 )
                 # Must be string json for db input
                 model_dump[key] = json.dumps(model_dump[key])
@@ -625,10 +633,7 @@ class DbProject:
             if new_project is None:
                 msg = f"Unknown SQL error for data: {model_dump}"
                 log.error(f"Project creation failed: {msg}")
-                raise HTTPException(
-                    status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-                    detail=msg,
-                )
+                raise ServiceError(msg)
 
             # NOTE we want a trackable hashtag DOMAIN-PROJECT_ID
             new_project.hashtags.append(f"#{settings.FTM_DOMAIN}-{new_project.id}")
@@ -649,10 +654,7 @@ class DbProject:
         if updated_project is None:
             msg = f"Failed to update hashtags for project ID: {new_project.id}"
             log.error(msg)
-            raise HTTPException(
-                status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-                detail=msg,
-            )
+            raise ServiceError(msg)
 
         return updated_project
 
@@ -662,12 +664,23 @@ class DbProject:
         db: AsyncConnection,
         project_id: int,
         project_update: Self,
+        set_null: frozenset[str] = frozenset(),
     ) -> Self:
-        """Update values for project."""
-        model_dump = dump_and_check_model(project_update)
+        """Update values for project.
+
+        None values are skipped, so name columns to clear in ``set_null``.
+        """
+        unknown = set_null - {f.name for f in fields(cls)}
+        if unknown:
+            raise ValueError(f"Unknown project columns: {sorted(unknown)}")
+        model_dump = dump_and_check_model(project_update, allow_empty=bool(set_null))
         _add_encrypted_odk_credentials(project_update, model_dump)
         _normalize_project_jsonb_fields(model_dump)
         placeholders = _project_update_placeholders(model_dump)
+        placeholders.extend(
+            sql.SQL("{} = NULL").format(sql.Identifier(column))
+            for column in sorted(set_null - model_dump.keys())
+        )
         _ensure_ftm_project_hashtag(model_dump, project_id)
 
         query = sql.SQL(
@@ -688,10 +701,7 @@ class DbProject:
         if updated_project is None:
             msg = f"Failed to update project with ID: {project_id}"
             log.error(msg)
-            raise HTTPException(
-                status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-                detail=msg,
-            )
+            raise ServiceError(msg)
 
         return updated_project
 

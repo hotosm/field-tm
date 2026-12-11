@@ -1,0 +1,36 @@
+{
+  "name": "@hotosm/field-tm-planner",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "sh scripts/slim-postgis.sh && vite",
+    "build": "sh scripts/slim-postgis.sh && vite build",
+    "preview": "vite preview",
+    "check": "svelte-check --tsconfig ./tsconfig.json",
+    "test": "sh scripts/slim-postgis.sh && vitest run"
+  },
+  "dependencies": {
+    "@awesome.me/webawesome": "3.11.0",
+    "@electric-sql/pglite": "0.5.10",
+    "@electric-sql/pglite-postgis": "0.2.10",
+    "@hotosm/ui": "3.0.0",
+    "@svelte-maplibre-gl/terradraw": "2.1.0",
+    "maplibre-gl": "6.15.0",
+    "straight-skeleton": "3.0.0",
+    "svelte-maplibre-gl": "2.2.1",
+    "terra-draw": "1.38.0",
+    "terra-draw-maplibre-gl-adapter": "1.4.1"
+  },
+  "devDependencies": {
+    "@sveltejs/vite-plugin-svelte": "7.3.3",
+    "@tsconfig/svelte": "5.0.9",
+    "@types/geojson": "7946.0.16",
+    "@types/node": "24.19.4",
+    "svelte": "5.57.2",
+    "svelte-check": "4.7.9",
+    "typescript": "6.0.3",
+    "vite": "8.3.4",
+    "vitest": "5.0.5"
+  }
+}

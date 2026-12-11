@@ -17,28 +17,36 @@
 #
 """Tests for helper routes."""
 
-from unittest.mock import AsyncMock, patch
+HELPERS_PREFIX = "/api/v1/helpers"
 
-import pytest
-
-from app.central.central_routes import odk_creds_test
-
-
-async def test_helper_odk_creds_test():
-    """The surviving ODK JSON route should still validate credentials."""
-    with patch(
-        "app.central.central_routes.central_crud.odk_credentials_test",
-        new_callable=AsyncMock,
-    ) as mock_test_odk:
-        await odk_creds_test.fn(
-            external_project_instance_url="http://central:8383",
-            external_project_username="admin@hotosm.org",
-            external_project_password="Password1234",
-        )
-
-    mock_test_odk.assert_awaited_once()
+# ---------------------------------------------------------------------------
+# GET /download-template-xlsform
+# ---------------------------------------------------------------------------
 
 
-if __name__ == "__main__":
-    """Main func if file invoked directly."""
-    pytest.main()
+async def test_download_template_xlsform_success(client):
+    """A bundled XLSForm template should download as a valid XLSX file."""
+    response = await client.get(
+        f"{HELPERS_PREFIX}/download-template-xlsform",
+        params={"form_type": "OSM Buildings"},
+    )
+
+    assert response.status_code == 200
+    assert (
+        response.headers["content-disposition"] == "attachment; filename=buildings.xlsx"
+    )
+    assert response.headers["content-type"].startswith(
+        "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+    )
+    # XLSX files are zip archives, which always start with the PK magic bytes
+    assert response.content[:2] == b"PK"
+
+
+async def test_download_template_xlsform_invalid_form_type(client):
+    """An unknown form_type should be rejected by enum validation."""
+    response = await client.get(
+        f"{HELPERS_PREFIX}/download-template-xlsform",
+        params={"form_type": "not-a-real-form"},
+    )
+
+    assert response.status_code == 422

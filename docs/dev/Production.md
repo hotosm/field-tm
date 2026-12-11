@@ -1,61 +1,117 @@
 # Production Deployment
 
-Use this guide if you want to run Field-TM on a server.
+**Helm is the supported production path.** The Docker Compose files in
+`deploy/` still work, but are deprecated and community-supported
+(see [below](#docker-compose-deprecated)).
 
-There are two supported production paths:
+## Helm
 
-**Docker Compose** (this guide) - for single-server deployments:
+See [`chart/README.md`](../../chart/README.md) for all chart values.
 
-- core deployment from `deploy/compose.sub.yaml`
-- optional self-hosted ODK overlay from `deploy/compose.odk.yaml`
-- optional self-hosted Hanko overlay from `deploy/compose.login.yaml`
-
-**Kubernetes / Helm** - for cluster deployments, see
-[`chart/README.md`](../../chart/README.md).
-
-The `install.sh` flow is deprecated and should not be used.
-
-## Recommended host
-
-- Ubuntu Linux
-- a non-root user with `sudo`
-- a DNS record pointing your domain to the server
-
-## 1. Clone the repo
+### 1. Create secrets
 
 ```bash
-git clone https://github.com/hotosm/field-tm.git
-cd field-tm
+kubectl create namespace field-tm
+kubectl create secret generic api-ftm-vars --namespace field-tm \
+  --from-literal=ENCRYPTION_KEY="$(openssl rand -base64 32)" \
+  --from-literal=FTM_DB_HOST=your-db-host \
+  --from-literal=FTM_DB_USER=fieldtm \
+  --from-literal=FTM_DB_PASSWORD=xxxxxxx \
+  --from-literal=FTM_DB_NAME=fieldtm \
+  --from-literal=ODK_CENTRAL_URL=https://odk.example.com \
+  --from-literal=ODK_CENTRAL_USER=xxxxxxx \
+  --from-literal=ODK_CENTRAL_PASSWD=xxxxxxx
 ```
 
-You do not need to check out a release tag manually.
-`just start prod` will prompt you to select a version interactively.
+Any variable from the [configuration reference](#configuration-reference)
+can go in this secret.
 
-## 2. Prepare the machine
+### 2. Install
 
 ```bash
-just prep machine
+helm upgrade --install field-tm oci://ghcr.io/hotosm/charts/field-tm \
+  --namespace field-tm \
+  --set existingSecret.name=api-ftm-vars \
+  --set ingress.enabled=true \
+  --set ingress.host=field.example.com \
+  --set ingress.tls.enabled=true
 ```
 
-Run this as a non-root user. It installs and configures the container runtime
-(runc, containerd, nerdctl) in rootless mode.
+Upgrade by re-running the same command with `--version <release>`.
+Migrations run automatically in an init container.
 
-## 3. Configure `.env`
+### Auth
+
+Field-TM's management app needs a Hanko login; the chart does not run one.
+
+- **HOT deployments** use the default `auth.provider=hotosm` (login.hotosm.org).
+- **Other organisations** run their own Hanko and set
+  `auth.provider=bundled` with `auth.hankoApiUrl` (Hanko's public URL).
+  Field-TM serves the login form at `/login`. Without Kubernetes, the
+  compose stack below runs Hanko for you (`AUTH_PROVIDER=bundled`).
+- `auth.provider=custom` is for your own Hanko plus your own login app
+  (`auth.loginUrl`).
+
+The task planner needs no login or backend: build `src/planner` and host the
+static files anywhere (e.g. GitHub Pages).
+
+### Monitoring
+
+Sentry needs two env vars:
+
+- `MONITORING=sentry`, e.g. in `env`
+- `SENTRY_DSN`, e.g. in the secret named in `existingSecret`
+
+Monitoring is off when `MONITORING` is unset. If `MONITORING=sentry` but
+`SENTRY_DSN` is missing, the backend fails to start.
+
+## Backup & restore
+
+With an external database (the default, e.g. CloudNativePG), use that
+database's backups; the chart creates no backup job.
+
+With the bundled database (`db.enabled=true`), the chart runs a nightly
+`pg_dump -Fc` CronJob (`backup.enabled`, default `true`):
+
+- with `backup.s3.bucket` set, dumps are uploaded to S3-compatible storage
+  (`backup.s3.endpoint`, `backup.s3.existingSecret` with
+  `AWS_ACCESS_KEY_ID` / `AWS_SECRET_ACCESS_KEY`). Set retention with a bucket
+  lifecycle rule.
+- otherwise they are written to the `<release>-field-tm-backup` PVC and
+  pruned after `backup.retentionDays`.
+
+Run a backup now:
 
 ```bash
-just config setup
+kubectl -n field-tm create job --from=cronjob/field-tm-backup backup-manual
 ```
 
-This runs an interactive wizard that:
+Restore a dump (scale the backend down first):
 
-1. Generates `.env` from `.env.example`
-2. Asks for your domain and Let's Encrypt email
-3. Lets you choose an auth provider
-4. Auto-generates secure secrets and database passwords
-5. Pauses so you can review and edit `.env` before continuing
+```bash
+kubectl -n field-tm scale deploy/field-tm --replicas=0
+aws s3 cp s3://my-bucket/field-tm/field-tm-YYYYMMDD-HHMMSS.dump ./restore.dump
+pg_restore --clean --if-exists --no-owner \
+  -h <db-host> -U fieldtm -d fieldtm ./restore.dump
+kubectl -n field-tm scale deploy/field-tm --replicas=1
+```
 
-For advanced or automated setups you can instead run
-`just config generate-dotenv` and edit `.env` by hand.
+For the PVC, copy the file out with `kubectl cp` from a pod mounting the
+backup PVC, or run `pg_restore` from such a pod.
+
+For the deprecated compose stack:
+
+```bash
+docker compose -f deploy/compose.sub.yaml exec -T fieldtm-db \
+  pg_dump -U fieldtm -Fc fieldtm > field-tm.dump
+docker compose -f deploy/compose.sub.yaml exec -T fieldtm-db \
+  pg_restore --clean --if-exists --no-owner -U fieldtm -d fieldtm < field-tm.dump
+```
+
+## Configuration reference
+
+Set these in the chart's `existingSecret` (or `env`), or in `.env` for
+compose.
 
 ### Base settings
 
@@ -76,44 +132,33 @@ The `setup` wizard configures these automatically, but you may want to review:
 
 ### Authentication options
 
-`AUTH_PROVIDER` controls how users sign in:
+`AUTH_PROVIDER` is required and controls how users sign in:
 
-- `hotosm`: HOT's hosted login at `login.hotosm.org`
-  Deploy with `just start prod`
-- `custom`: Your own Hanko instance
-  Deploy with `just start prod`
-- `bundled`: Self-hosted Hanko via the login overlay
-  Deploy with `just start prod` (login overlay is included automatically)
+- `hotosm`: HOT's hosted login at `login.hotosm.org` (HOT deployments only).
+  Sets `HANKO_API_URL` and `LOGIN_URL` automatically.
+- `bundled`: a self-hosted Hanko; Field-TM serves the login form at `/login`.
+  Set `HANKO_API_URL` (backend to Hanko) and `HANKO_PUBLIC_URL` (browser to
+  Hanko). With compose, `deploy/compose.login.yaml` runs Hanko and sets both.
+- `custom`: your own Hanko plus your own login app. Set `HANKO_API_URL` and
+  `LOGIN_URL` (defaults to `$HANKO_API_URL/app`).
+- `disabled`: no login, every request is an admin. Local dev only.
 
-If you use `AUTH_PROVIDER=hotosm`, set:
+Optional OSM account linking (read by hotosm-auth; on when both are set):
 
-- `OSM_CLIENT_ID`: OAuth2 client ID from OpenStreetMap
-- `OSM_CLIENT_SECRET`: OAuth2 client secret
-- `OSM_SECRET_KEY`: Secret key for signing OSM tokens
+- `OSM_CLIENT_ID`, `OSM_CLIENT_SECRET`: OpenStreetMap OAuth2 app
+- `OSM_API_URL` (default: `https://www.openstreetmap.org`)
+- `OSM_SCOPES` (default: `read_prefs`): space-separated
 
-Optional OSM settings:
+For the compose Hanko overlay (`AUTH_PROVIDER=bundled`), also set:
 
-- `OSM_URL` (default: `https://www.openstreetmap.org`): OSM server URL
-- `OSM_SCOPE` (default: `["read_prefs","send_messages"]`): OAuth2 scopes
+- `HANKO_SECRET`: generate with `openssl rand -base64 32`
+- `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD`,
+  `SMTP_FROM_ADDRESS`: for login passcode emails
+- `GOOGLE_ENABLED` (default: `false`), `GOOGLE_CLIENT_ID`,
+  `GOOGLE_CLIENT_SECRET`: optional Google sign-in
 
-If you use `AUTH_PROVIDER=custom`, also set:
-
-- `HANKO_API_URL`: URL of your Hanko instance
-- `LOGIN_URL`: _(optional)_ URL of your login UI, if hosted separately
-
-If you use `AUTH_PROVIDER=bundled` (self-hosted Hanko), also review:
-
-- `HANKO_SECRET` (default: _(dev default)_): Secret for Hanko. Generate with
-  `openssl rand -base64 32`
-- `HANKO_COOKIE_DOMAIN` (default: `field.localhost`): Domain for Hanko
-  cookies. Set this to `$FTM_DOMAIN`
-- `HANKO_ALLOWED_ORIGIN` (default: `http://field.localhost:7050`): Allowed
-  origin for Hanko. Set this to `https://$FTM_DOMAIN`
-- `HANKO_REDIRECT_URL` (default: `http://field.localhost:7050`): Redirect URL
-  after login. Set this to `https://$FTM_DOMAIN`
-- `GOOGLE_ENABLED` (default: `false`): Enable Google OAuth in Hanko
-- `GOOGLE_CLIENT_ID` (default: _(empty)_): Google OAuth client ID
-- `GOOGLE_CLIENT_SECRET` (default: _(empty)_): Google OAuth client secret
+The overlay derives Hanko's cookie domain, allowed origin and redirect URL
+from `FTM_DOMAIN`, and serves Hanko at `login.$FTM_DOMAIN`.
 
 ### ODK Central configuration
 
@@ -161,8 +206,8 @@ QFieldCloud first, then provide the credentials in `.env`.
   QFieldCloud projects
 - `QFIELDCLOUD_QGIS_URL` (default: `http://qfield-qgis:8080`): URL of the QGIS
   wrapper service
-- `QFIELDCLOUD_TAG` (default: `26.3`): Image tag for the QGIS wrapper
-  container
+- `QFIELDCLOUD_TAG` (default: `26.31`): Image tag for QFieldCloud and
+  the QGIS wrapper container
 - `QGIS_LOG_LEVEL` (default: `INFO`): Log level for the QGIS wrapper
 
 ### Monitoring options
@@ -193,9 +238,62 @@ For Sentry, set:
 - `RAW_DATA_API_AUTH_TOKEN` (default: _(empty)_): Token for the raw-data-api,
   if required
 
-## 5. Deploy
+## Docker Compose (deprecated)
 
-### Core Field-TM
+Compose deployments are community-supported. New deployments should use Helm.
+
+The stack is:
+
+- core deployment from `deploy/compose.sub.yaml`
+- optional self-hosted ODK overlay from `deploy/compose.odk.yaml`
+- optional self-hosted Hanko overlay from `deploy/compose.login.yaml`
+
+### Recommended host
+
+- Ubuntu Linux
+- a non-root user with `sudo`
+- a DNS record pointing your domain to the server
+
+### 1. Clone the repo
+
+```bash
+git clone https://github.com/hotosm/field-tm.git
+cd field-tm
+```
+
+You do not need to check out a release tag manually.
+`just start prod` will prompt you to select a version interactively.
+
+### 2. Prepare the machine
+
+```bash
+just prep machine
+```
+
+Run this as a non-root user. It installs and configures the container runtime
+(runc, containerd, nerdctl) in rootless mode.
+
+### 3. Configure `.env`
+
+```bash
+just config setup
+```
+
+This runs an interactive wizard that:
+
+1. Generates `.env` from `.env.example`
+2. Asks for your domain and Let's Encrypt email
+3. Lets you choose an auth provider
+4. Auto-generates secure secrets and database passwords
+5. Pauses so you can review and edit `.env` before continuing
+
+For advanced or automated setups you can instead run
+`just config generate-dotenv` and edit `.env` by hand. See the
+[configuration reference](#configuration-reference) for all variables.
+
+### 4. Deploy
+
+#### Core Field-TM
 
 Use this when ODK Central and QFieldCloud are managed outside this stack.
 
@@ -203,13 +301,13 @@ Use this when ODK Central and QFieldCloud are managed outside this stack.
 just start prod
 ```
 
-### Field-TM with self-hosted ODK Central
+#### Field-TM with self-hosted ODK Central
 
 ```bash
 just start prod-with-odk
 ```
 
-### Field-TM with self-hosted Hanko login
+#### Field-TM with self-hosted Hanko login
 
 Set `AUTH_PROVIDER=bundled` in `.env` (or select it during `just config setup`),
 then run `just start prod` - the login overlay is included automatically.
@@ -222,7 +320,7 @@ All commands will:
 4. Generate `.env` if missing
 5. Deploy the compose stack
 
-## 6. Verify
+### 5. Verify
 
 After deployment:
 
@@ -232,7 +330,7 @@ After deployment:
 - inspect running containers with `docker compose ps`
 - inspect logs with `docker compose logs backend`
 
-## Upgrading
+### Upgrading
 
 To upgrade to a newer release:
 
@@ -246,23 +344,22 @@ Select the new version from the menu. Your `.env` is preserved between
 upgrades. If a new release adds env vars, check `.env.example` for new
 entries and add them to your `.env`.
 
-## Compose files
+### Compose files
 
 - `deploy/compose.sub.yaml`: core Field-TM, PostgreSQL, BunkerWeb, QGIS wrapper
 - `deploy/compose.odk.yaml`: adds self-hosted ODK Central
 - `deploy/compose.login.yaml`: adds self-hosted Hanko login
-- `deploy/compose.qfield.yaml`: reserved for QFieldCloud-related overlays
 
 Do not run `docker compose` directly against `deploy/compose.sub.yaml` without
 preprocessing. It uses `${FTM_DOMAIN}` in environment key names, so it must go
 through `envsubst`. The `just start prod*` commands handle this correctly.
 
-## Help, Field-TM is broken
+### Help, Field-TM is broken
 
 Production issues usually fall into a few categories. Work through these steps
 in order.
 
-### Check the containers are running
+#### Check the containers are running
 
 ```bash
 docker compose -f deploy/compose.sub.yaml ps
@@ -278,7 +375,7 @@ docker compose -f deploy/compose.sub.yaml logs <service-name>
 Replace `<service-name>` with `backend`, `proxy`, `fieldtm-db`, `migrations`,
 `qfield-qgis`, or `dns`.
 
-### Backend won't start
+#### Backend won't start
 
 - Check `docker compose -f deploy/compose.sub.yaml logs backend` for Python
   tracebacks.
@@ -287,7 +384,7 @@ Replace `<service-name>` with `backend`, `proxy`, `fieldtm-db`, `migrations`,
 - If the `migrations` service failed, the backend will not start. Check
   `docker compose -f deploy/compose.sub.yaml logs migrations` for SQL errors.
 
-### HTTPS / Let's Encrypt issues
+#### HTTPS / Let's Encrypt issues
 
 - BunkerWeb handles TLS automatically. If the site loads on HTTP but not HTTPS,
   check the proxy logs:
@@ -297,7 +394,7 @@ Replace `<service-name>` with `backend`, `proxy`, `fieldtm-db`, `migrations`,
   During testing, uncomment `USE_LETS_ENCRYPT_STAGING: yes` in
   `deploy/compose.sub.yaml`.
 
-### DNS resolution failures inside containers
+#### DNS resolution failures inside containers
 
 The production stack uses a custom dnsmasq container (`dns`) because
 nerdctl/containerd doesn't resolve container names the same way Docker does.
@@ -309,21 +406,21 @@ If services can't reach each other:
   A restart may fix transient issues:
   `docker compose -f deploy/compose.sub.yaml restart dns`
 
-### Database issues
+#### Database issues
 
 - Connect directly to check the database is accepting connections:
   `docker compose -f deploy/compose.sub.yaml exec fieldtm-db pg_isready`
 - If the volume was deleted or corrupted, data will be lost. The database
   volume is `field-tm-db-data`. Back it up regularly.
 
-### ODK Central not reachable (self-hosted)
+#### ODK Central not reachable (self-hosted)
 
 - Check all Central containers are running:
   `docker compose -f deploy/compose.sub.yaml -f deploy/compose.odk.yaml ps`
 - Verify `ODK_CENTRAL_URL`, `ODK_CENTRAL_USER`, and `ODK_CENTRAL_PASSWD` in
   `.env` match the Central instance.
 
-### Restarting everything cleanly
+#### Restarting everything cleanly
 
 If all else fails, a full recreate (without losing data):
 
@@ -339,7 +436,7 @@ docker compose -f deploy/compose.sub.yaml down -v
 just start prod
 ```
 
-### Getting help
+#### Getting help
 
 - Check the [GitHub issues](https://github.com/hotosm/field-tm/issues) for
   known problems.

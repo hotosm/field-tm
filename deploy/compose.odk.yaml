@@ -44,7 +44,7 @@ services:
       ${FTM_ODK_DOMAIN:-odk.$FTM_DOMAIN}_MAX_CLIENT_SIZE: 1G
 
   central:
-    image: "ghcr.io/hotosm/field-tm/odkcentral:v2025.4.4"
+    image: "ghcr.io/hotosm/field-tm/odkcentral:v2026.3.2"
     depends_on:
       central-db:
         condition: service_healthy
@@ -56,11 +56,10 @@ services:
       - SYSADMIN_EMAIL=${ODK_CENTRAL_USER}
       - SYSADMIN_PASSWD=${ODK_CENTRAL_PASSWD}
       - HTTPS_PORT=443
-      - DB_HOST=${CENTRAL_DB_HOST:-central-db}
-      - DB_USER=${CENTRAL_DB_USER}
-      - DB_PASSWORD=${CENTRAL_DB_PASSWORD}
-      - DB_NAME=${CENTRAL_DB_NAME}
-      - DB_SSL=null
+      - PGHOST=${CENTRAL_DB_HOST:-central-db}
+      - PGUSER=${CENTRAL_DB_USER}
+      - PGPASSWORD=${CENTRAL_DB_PASSWORD}
+      - PGDATABASE=${CENTRAL_DB_NAME}
       - EMAIL_FROM=${ODK_CENTRAL_USER}
       - EMAIL_HOST=${EMAIL_HOST:-mail}
       - EMAIL_PORT=${EMAIL_PORT:-25}
@@ -91,7 +90,7 @@ services:
       retries: 10
 
   pyxform:
-    image: "ghcr.io/getodk/pyxform-http:v4.2.0"
+    image: "ghcr.io/getodk/pyxform-http:v4.5.0"
     networks:
       - ftm-net
     restart: "unless-stopped"
@@ -99,7 +98,7 @@ services:
   central-ui:
     # This service simply builds the frontend to a volume
     # accessible to the proxy, then shuts down
-    image: "ghcr.io/hotosm/field-tm/odkcentral-ui:v2025.4.4"
+    image: "ghcr.io/hotosm/field-tm/odkcentral-ui:v2026.3.2"
     volumes:
       - central_frontend:/frontend
     network_mode: none

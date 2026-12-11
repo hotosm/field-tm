@@ -88,6 +88,48 @@ volumeMounts: []
 command: []
 args: []
 
+# Login (Hanko). The chart does not run Hanko; see "Auth" in chart/README.md.
+auth:
+  # hotosm   - shared HOT login at login.hotosm.org (default)
+  # bundled  - a Hanko you run; Field-TM serves the login form at /login
+  # custom   - a Hanko you run plus your own login app (loginUrl)
+  # disabled - no login; every request is an admin. Local dev only!
+  provider: hotosm
+  # bundled/custom: public Hanko URL, e.g. https://login.example.org
+  hankoApiUrl: ""
+  # custom: login app URL.
+  loginUrl: ""
+
+# Nightly pg_dump of the bundled database (db.enabled=true only). An external
+# database (e.g. CloudNativePG) handles its own backups. Uploads to S3 when
+# s3.bucket is set, otherwise keeps retentionDays of dumps on a PVC.
+backup:
+  enabled: true
+  schedule: "0 2 * * *"
+  # pg_dump must be >= the server major version.
+  image:
+    repository: postgres
+    tag: 18-alpine
+    pullPolicy: IfNotPresent
+  retentionDays: 7
+  persistence:
+    size: 10Gi
+    storageClassName: ""
+  s3:
+    # e.g. s3://my-bucket/field-tm (use bucket lifecycle rules for retention)
+    bucket: ""
+    # Leave empty for AWS; set for RustFS/MinIO/etc.
+    endpoint: ""
+    region: us-east-1
+    # Secret with keys AWS_ACCESS_KEY_ID and AWS_SECRET_ACCESS_KEY.
+    existingSecret: ""
+    image:
+      repository: amazon/aws-cli
+      tag: "2.38.0"
+      pullPolicy: IfNotPresent
+  resources: {}
+  securityContext: {}
+
 db:
   # Default is to use an external database; enable for local/in-cluster PostGIS.
   enabled: false
@@ -179,4 +221,4 @@ affinity: {}
 
 qfieldCloud:
   enabled: false
-  tag: "26.3"
+  tag: "26.31"

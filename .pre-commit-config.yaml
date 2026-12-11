@@ -1,7 +1,7 @@
 repos:
   # Versioning: Commit messages & changelog
   - repo: https://github.com/commitizen-tools/commitizen
-    rev: v4.16.3
+    rev: v4.20.1
     hooks:
       - id: commitizen
         stages: [commit-msg]
@@ -9,7 +9,7 @@ repos:
   # Lint / autoformat: Python code
   - repo: https://github.com/astral-sh/ruff-pre-commit
     # Ruff version.
-    rev: "v0.15.15"
+    rev: "v0.17.6"
     hooks:
       # Run the linter
       - id: ruff
@@ -21,7 +21,7 @@ repos:
 
   # Deps: ensure Python uv lockfile is up to date
   - repo: https://github.com/astral-sh/uv-pre-commit
-    rev: 0.11.17
+    rev: 0.13.10
     hooks:
       - id: uv-lock
         files: src/backend/pyproject.toml
@@ -29,13 +29,13 @@ repos:
 
   # Upgrade: upgrade Python syntax
   - repo: https://github.com/asottile/pyupgrade
-    rev: v3.21.2
+    rev: v3.22.0
     hooks:
       - id: pyupgrade
 
   # Lint: code cognitive complexity
   - repo: https://github.com/rohaquinlop/complexipy-pre-commit
-    rev: v5.1.0
+    rev: v9.0.0
     hooks:
       - id: complexipy
 
@@ -48,11 +48,11 @@ repos:
 
   # Spelling: Checks for common misspellings in text files.
   - repo: https://github.com/codespell-project/codespell
-    rev: v2.4.2
+    rev: v2.4.3
     hooks:
       - id: codespell
         types: [text]
-        exclude: ^src/backend/app/(locales/.*\.po|i18n\.py)$
+        exclude: ^(src/backend/app/(locales/.*\.po|i18n\.py)|src/planner/pnpm-lock\.yaml)$
         args: [--toml, src/backend/pyproject.toml]
 
   # # Spelling: Checks for common misspellings in text files.
@@ -74,7 +74,7 @@ repos:
         additional_dependencies: ["oxfmt@0.35.0"]
         args:
           [
-            "!cla.json",
+            "!signed-contributors.json",
             "!chart/**",
             "!CHANGELOG.md",
             "!.all-contributorsrc",
@@ -83,7 +83,6 @@ repos:
             "!src/backend/pyproject.toml",
             "!src/backend/packages/osm-fieldwork/tests/test_data/**",
             "!src/backend/packages/osm-fieldwork/pyproject.toml",
-            "!src/backend/packages/osm-fieldwork/osm_fieldwork/data_models/**",
             "!src/backend/packages/osm-fieldwork/osm_fieldwork/json_data_models/**",
             "!src/backend/packages/osm-fieldwork/osm_fieldwork/xlsforms/**",
             "!src/backend/packages/area-splitter/pyproject.toml",
@@ -111,7 +110,7 @@ repos:
 
   # Lint & Autoformat: SQL
   - repo: https://github.com/sqlfluff/sqlfluff
-    rev: 4.2.1
+    rev: 4.5.0
     hooks:
       - id: sqlfluff-lint
         files: ^src/migrations/.*\.sql$
@@ -131,7 +130,7 @@ repos:
 
   # Lint: Shell scripts
   - repo: https://github.com/shellcheck-py/shellcheck-py
-    rev: v0.11.0.1
+    rev: v0.11.0.1-1
     hooks:
       - id: shellcheck
         files: ^(?!.*(?:^|/)contrib(?:/|$)).*$
@@ -146,7 +145,7 @@ repos:
 
   # Lint: Markdown
   - repo: https://github.com/igorshubovych/markdownlint-cli
-    rev: v0.48.0
+    rev: v0.50.1
     hooks:
       - id: markdownlint
         args:
@@ -171,3 +170,8 @@ repos:
             --ignore,
             src/backend/packages/area-splitter/CHANGELOG.md,
           ]
+
+  - repo: https://github.com/betterleaks/betterleaks
+    rev: v2.0.0-rc.16
+    hooks:
+      - id: betterleaks

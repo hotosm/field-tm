@@ -22,9 +22,14 @@ import logging
 import types
 from typing import Optional
 
-from litestar import status_codes as status
-from litestar.exceptions import HTTPException
+from osm_fieldwork.export import javarosa_to_geojson
 from psycopg import AsyncConnection
+
+from app.errors import (
+    UnprocessableError,
+    ValidationError,
+)
+from app.i18n import _
 
 log = logging.getLogger(__name__)
 
@@ -32,14 +37,72 @@ MIN_LONGITUDE = -180
 MAX_LONGITUDE = 180
 MIN_LATITUDE = -90
 MAX_LATITUDE = 90
-MIN_LAT_LON_PARTS = 2
-MIN_POLYGON_POINTS = 4
 MIN_CENTROID_POINTS = 3
 POLYGON_AREA_EPSILON = 1e-10
 
-# Project area limits (km²)
+# Project area limits (km²). Above AREA_LARGE_KM2, OSM extracts, basemaps and
+# task splitting usually fail, so only sparse surveys with an uploaded extract work.
 AREA_WARN_KM2 = 100
-AREA_LIMIT_KM2 = 1000
+AREA_LARGE_KM2 = 1000
+AREA_LIMIT_KM2 = 50000
+
+
+_COORD_NESTING = {
+    "Point": 0,
+    "LineString": 1,
+    "MultiPoint": 1,
+    "Polygon": 2,
+    "MultiLineString": 2,
+    "MultiPolygon": 3,
+}
+
+
+def _flatten_geom_coords(geom: dict) -> list:
+    """Flatten all coordinates in a GeoJSON geometry to a list of [lon, lat] pairs."""
+    geom_type = geom.get("type", "")
+    if geom_type == "GeometryCollection":
+        return [
+            c for sub in geom.get("geometries", []) for c in _flatten_geom_coords(sub)
+        ]
+    if geom_type not in _COORD_NESTING:
+        return []
+    coords = [geom.get("coordinates", [])]
+    for _level in range(_COORD_NESTING[geom_type]):
+        coords = [c for part in coords for c in part]
+    return coords
+
+
+def outline_bbox(outline: dict) -> tuple[float, float, float, float]:
+    """Compute the bbox (xmin, ymin, xmax, ymax) of a project outline.
+
+    The outline may be a raw GeoJSON geometry, a Feature, or a FeatureCollection.
+    """
+    geometry = extract_geometry(outline)
+    if not geometry:
+        raise UnprocessableError(_("Project outline is missing or has no geometry."))
+    coords = _flatten_geom_coords(geometry)
+    if not coords:
+        raise UnprocessableError(_("Project outline geometry has no coordinates."))
+    lons = [c[0] for c in coords]
+    lats = [c[1] for c in coords]
+    return min(lons), min(lats), max(lons), max(lats)
+
+
+def extract_geometry(geojson_obj: dict) -> Optional[dict]:
+    """Extract the geometry dict from a GeoJSON object of any type."""
+    if not geojson_obj or not isinstance(geojson_obj, dict):
+        return None
+    obj_type = geojson_obj.get("type", "")
+    if obj_type == "FeatureCollection":
+        features = geojson_obj.get("features", [])
+        if features and isinstance(features[0], dict):
+            return features[0].get("geometry", features[0])
+        return None
+    if obj_type == "Feature":
+        return geojson_obj.get("geometry")
+    if "coordinates" in geojson_obj:
+        return geojson_obj
+    return None
 
 
 async def geojson_area_km2(db: AsyncConnection, geojson_geom: dict) -> float:
@@ -63,18 +126,29 @@ async def geojson_area_km2(db: AsyncConnection, geojson_geom: dict) -> float:
     return float(row[0]) if row and row[0] is not None else 0.0
 
 
+def _vertex_mean(coords: list) -> types.SimpleNamespace:
+    """The mean of the vertices, for shapes too small or thin to have an area."""
+    n = len(coords)
+    if not n:
+        return types.SimpleNamespace(x=0.0, y=0.0)
+    return types.SimpleNamespace(
+        x=sum(c[0] for c in coords) / n, y=sum(c[1] for c in coords) / n
+    )
+
+
 async def polygon_to_centroid(
     polygon: dict,
 ) -> types.SimpleNamespace:
-    """Compute the centroid of a GeoJSON Polygon using the shoelace formula."""
+    """Compute the centroid of a GeoJSON Polygon using the shoelace formula.
+
+    For a MultiPolygon, this is the centroid of its first Polygon.
+    """
+    if polygon.get("type") == "MultiPolygon":
+        polygon = {"type": "Polygon", "coordinates": polygon["coordinates"][0]}
     coords = polygon.get("coordinates", [[]])[0]
     n = len(coords)
     if n < MIN_CENTROID_POINTS:
-        lons = [c[0] for c in coords]
-        lats = [c[1] for c in coords]
-        cx = sum(lons) / n if n else 0.0
-        cy = sum(lats) / n if n else 0.0
-        return types.SimpleNamespace(x=cx, y=cy)
+        return _vertex_mean(coords)
     area = 0.0
     cx = 0.0
     cy = 0.0
@@ -87,12 +161,25 @@ async def polygon_to_centroid(
         cy += (yi + yi1) * cross
     area /= 2.0
     if abs(area) < POLYGON_AREA_EPSILON:
-        lons = [c[0] for c in coords]
-        lats = [c[1] for c in coords]
-        return types.SimpleNamespace(x=sum(lons) / n, y=sum(lats) / n)
+        return _vertex_mean(coords)
     cx /= 6.0 * area
     cy /= 6.0 * area
     return types.SimpleNamespace(x=cx, y=cy)
+
+
+async def featcol_polygons_to_centroids(featcol: dict) -> dict:
+    """Replace Polygon and MultiPolygon geometries with their centroid."""
+    features = []
+    for feature in featcol.get("features", []):
+        geom = feature.get("geometry") or {}
+        if geom.get("type") in ("Polygon", "MultiPolygon") and geom.get("coordinates"):
+            point = await polygon_to_centroid(geom)
+            feature = {
+                **feature,
+                "geometry": {"type": "Point", "coordinates": [point.x, point.y]},
+            }
+        features.append(feature)
+    return {**featcol, "features": features}
 
 
 def featcol_keep_single_geom_type(
@@ -109,7 +196,7 @@ def featcol_keep_single_geom_type(
     features_filtered = [
         feature
         for feature in features
-        if feature.get("geometry", {}).get("type", "") == geom_type
+        if (feature.get("geometry") or {}).get("type", "") == geom_type
     ]
 
     return {"type": "FeatureCollection", "features": features_filtered}
@@ -125,6 +212,51 @@ def get_featcol_dominant_geom_type(featcol: dict) -> str:
             geometry_counts[geometry_type] += 1
 
     return max(geometry_counts, key=lambda key: geometry_counts[key])
+
+
+def _valid_task_id(task_id) -> bool:
+    """A valid task id is a positive integer (bools excluded)."""
+    return isinstance(task_id, int) and not isinstance(task_id, bool) and task_id > 0
+
+
+def stamp_missing_task_ids(featcol: dict) -> dict:
+    """Ensure unique positive integer task_ids, normalizing digit strings in place.
+
+    Preserve the first occurrence of each valid ID. Replace missing, invalid,
+    or duplicate IDs with the smallest unused positive integers.
+    """
+    features = featcol.get("features", []) if isinstance(featcol, dict) else []
+
+    # First pass: normalize digit-strings and reserve valid first-seen ids
+    existing_ids = set()
+    for feature in features:
+        properties = feature.get("properties")
+        if not isinstance(properties, dict):
+            properties = {}
+            feature["properties"] = properties
+        task_id = properties.get("task_id")
+        if isinstance(task_id, str) and task_id.isdigit():
+            task_id = int(task_id)
+            properties["task_id"] = task_id
+        if _valid_task_id(task_id):
+            existing_ids.add(task_id)
+
+    # Second pass: re-stamp anything missing, malformed, or duplicated
+    next_id = 1
+    seen_ids = set()
+    for feature in features:
+        properties = feature["properties"]
+        task_id = properties.get("task_id")
+        if _valid_task_id(task_id) and task_id not in seen_ids:
+            seen_ids.add(task_id)
+            continue
+        while next_id in existing_ids:
+            next_id += 1
+        properties["task_id"] = next_id
+        existing_ids.add(next_id)
+        seen_ids.add(next_id)
+
+    return featcol
 
 
 async def check_crs(  # noqa: C901
@@ -157,10 +289,7 @@ async def check_crs(  # noqa: C901
         crs = input_geojson.get("crs", {}).get("properties", {}).get("name")
         if not is_valid_crs(crs):
             log.error(error_message)
-            raise HTTPException(
-                status_code=status.HTTP_400_BAD_REQUEST,
-                detail=error_message,
-            )
+            raise ValidationError(error_message)
         return
 
     if (input_geojson_type := input_geojson.get("type")) == "FeatureCollection":
@@ -185,53 +314,29 @@ async def check_crs(  # noqa: C901
     )
     if not is_valid_coordinate(first_coordinate):
         log.error(error_message)
-        raise HTTPException(
-            status.HTTP_400_BAD_REQUEST,
-            detail=error_message,
-        )
+        raise ValidationError(error_message)
 
 
 async def geojson_to_javarosa_geom(geojson_geometry: dict) -> str:
-    """Convert a GeoJSON geometry to JavaRosa format string.
-
-    This format is unique to ODK and the JavaRosa XForm processing library.
-    Example JavaRosa polygon (semicolon separated):
-    -8.38071535576881 115.640801902838 0.0 0.0;
-    -8.38074220774489 115.640848633963 0.0 0.0;
-    -8.38080128208577 115.640815355738 0.0 0.0;
-    -8.38077407987063 115.640767444534 0.0 0.0;
-    -8.38071535576881 115.640801902838 0.0 0.0
-
-    Args:
-        geojson_geometry (dict): The GeoJSON geometry.
-
-    Returns:
-        str: A string representing the geometry in JavaRosa format.
-    """
+    """Convert GeoJSON to JavaRosa: lat lon 0.0 0.0 points separated by semicolons."""
     if geojson_geometry is None:
         return ""
 
     coordinates = geojson_geometry.get("coordinates", [])
     geometry_type = geojson_geometry["type"]
 
-    # Normalise single geometries into the same structure as multi-geometries
-    # We end up with three levels of nesting for the processing below
+    # Normalize to groups of coordinate pairs.
     if geometry_type == "Point":
-        # Format [x, y]
         coordinates = [[coordinates]]
     elif geometry_type in ["LineString", "MultiPoint"]:
-        # Format [[x, y], [x, y]]
         coordinates = [coordinates]
     elif geometry_type in ["Polygon", "MultiLineString"]:
-        # Format [[[x, y], [x, y]]]
         pass
     elif geometry_type == "MultiPolygon":
-        # Format [[[[x, y], [x, y]]]], flatten coords
         coordinates = [coord for poly in coordinates for coord in poly]
     else:
         raise ValueError(f"Unsupported GeoJSON geometry type: {geometry_type}")
 
-    # Prepare the JavaRosa format by iterating over coordinates
     javarosa_geometry = []
     for polygon_or_line in coordinates:
         for lon, lat in polygon_or_line:
@@ -241,91 +346,5 @@ async def geojson_to_javarosa_geom(geojson_geometry: dict) -> str:
 
 
 async def javarosa_to_geojson_geom(javarosa_geom_string: str) -> dict:
-    """Convert a JavaRosa format string to GeoJSON geometry.
-
-    The geometry type is automatically inferred from the geometry
-    coordinate structure.
-
-    Args:
-        javarosa_geom_string (str): The JavaRosa geometry.
-
-    Returns:
-        dict: A geojson geometry.
-    """
-    if not javarosa_geom_string or not isinstance(javarosa_geom_string, str):
-        return {}
-
-    coordinates = []
-
-    for point_str in javarosa_geom_string.strip().split(";"):
-        parts = point_str.strip().split()
-
-        # Expect at least lat and lon
-        if len(parts) < MIN_LAT_LON_PARTS:
-            continue
-
-        try:
-            lat = float(parts[0])
-            lon = float(parts[1])
-            coordinates.append([lon, lat])
-        except ValueError:
-            continue  # Skip if conversion fails
-
-    if not coordinates:
-        return {}
-
-    # Determine geometry type
-    if len(coordinates) == 1:
-        geom_type = "Point"
-        coordinates = coordinates[0]  # Flatten for Point
-    elif (
-        coordinates[0] == coordinates[-1] and len(coordinates) >= MIN_POLYGON_POINTS
-    ):  # Check if closed loop
-        geom_type = "Polygon"
-        coordinates = [coordinates]  # Wrap in extra list for Polygon
-    else:
-        geom_type = "LineString"
-
-    return {"type": geom_type, "coordinates": coordinates}
-
-
-def multigeom_to_singlegeom(
-    featcol: dict,
-) -> dict:
-    """Converts any Multi(xxx) geometry types to individual geometries."""
-
-    def split_multigeom(geom: dict, properties: dict) -> list:
-        """Split multi-geometries into individual geometries."""
-        geom_type = geom["type"]
-        if geom_type == "GeometryCollection":
-            return [
-                {"type": "Feature", "geometry": sub_geom, "properties": properties}
-                for sub_geom in geom.get("geometries", [])
-            ]
-        single_type = geom_type[5:]  # Strip "Multi" prefix
-        return [
-            {
-                "type": "Feature",
-                "geometry": {"type": single_type, "coordinates": part},
-                "properties": properties,
-            }
-            for part in geom.get("coordinates", [])
-        ]
-
-    final_features = []
-
-    for feature in featcol.get("features", []):
-        properties = feature.get("properties", {})
-        geom = feature.get("geometry")
-        if geom is None:
-            log.warning(f"Feature has no geometry, skipping: {feature}")
-            continue
-        geom_type = geom.get("type", "")
-        if geom_type.startswith("Multi") or geom_type == "GeometryCollection":
-            final_features.extend(split_multigeom(geom, properties))
-        else:
-            final_features.append(
-                {"type": "Feature", "geometry": geom, "properties": properties}
-            )
-
-    return {"type": "FeatureCollection", "features": final_features}
+    """Convert JavaRosa to GeoJSON, inferring point, line, or closed polygon."""
+    return javarosa_to_geojson(javarosa_geom_string) or {}

@@ -1,0 +1,51 @@
+<wa-card class="ftm-qr">
+  <div class="wa-stack wa-align-items-center">
+    <h3 class="ftm-section-title">{{ _("Scan QR Code") }}</h3>
+    <p class="ftm-hint">
+      {{ _("Use %(app_name)s to scan this QR code and load the project.") % {"app_name": app_name}
+      }}
+    </p>
+    <wa-qr-code
+      value="{{ qr_data }}"
+      label="{{ _('Project QR Code') }}"
+      size="240"
+      error-correction="M"
+    ></wa-qr-code>
+    <div class="wa-cluster wa-justify-content-center wa-gap-s">
+      {% if open_app_url %}
+      <wa-button class="cta" href="{{ open_app_url }}" variant="brand">
+        {{ _("Open in %(app_name)s") % {"app_name": app_name} }}
+      </wa-button>
+      {% endif %}
+      <wa-button
+        variant="neutral"
+        appearance="outlined"
+        data-filename="{{ qr_download_name }}.png"
+        onclick="
+          const a = document.createElement('a');
+          a.href = this.closest('.ftm-qr')
+            .querySelector('wa-qr-code')
+            .shadowRoot.querySelector('canvas')
+            .toDataURL();
+          a.download = this.dataset.filename;
+          a.click();
+        "
+      >
+        <wa-icon slot="start" name="download"></wa-icon>
+        {{ _("Download QR Code") }}
+      </wa-button>
+    </div>
+    {% if open_app_url %}
+    <p class="ftm-hint">
+      {{ _("If %(app_name)s is installed on this device.") % {"app_name": app_name} }}
+    </p>
+    {% endif %} {% if qfc_signup_url %}
+    <p class="ftm-hint">
+      {{ _("Log in to QField with your own QFieldCloud account, then scan the QR code.") }}
+      <a href="{{ qfc_signup_url }}" target="_blank" rel="noopener"
+        >{{ _("Create a free account") }}</a
+      >
+    </p>
+    {% endif %}
+  </div>
+</wa-card>

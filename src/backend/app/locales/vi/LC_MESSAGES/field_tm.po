@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Field-TM VERSION\n"
 "Report-Msgid-Bugs-To: tech@hotosm.org\n"
-"POT-Creation-Date: 2026-06-01 17:10+0100\n"
+"POT-Creation-Date: 2026-11-05 16:09+0000\n"
 "PO-Revision-Date: 2026-03-18 15:17+0000\n"
 "Last-Translator: Sam Woodcock sam.woodcock@hotosm.org\n"
 "Language: vi\n"
@@ -18,65 +18,56 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Generated-By: Babel 2.18.0\n"
 
-#: app/main.py:144
+#: app/main.py:159
 msgid "Validation failed"
 msgstr "không thành công"
 
-#: app/main.py:168
+#: app/main.py:183
 msgid "An unexpected error occurred. Please contact an admin."
 msgstr "Đã xảy ra lỗi không mong muốn. Vui lòng liên hệ quản trị viên."
 
-#: app/main.py:313
+#: app/main.py:329
 msgid "Could not connect to database"
 msgstr "Không thể kết nối với cơ sở dữ liệu"
 
-#: app/auth/auth_deps.py:73
+#: app/auth/auth_deps.py:81
 msgid "Authenticated user is missing a valid identifier."
 msgstr "Người dùng được xác thực thiếu mã định danh hợp lệ."
 
-#: app/auth/roles.py:142
-msgid "User must be an administrator"
-msgstr "phải là quản trị viên"
-
-#: app/auth/roles.py:163
+#: app/auth/roles.py:120
 msgid "User does not have permission to access the project."
 msgstr "không có quyền truy cập dự án."
 
-#: app/auth/roles.py:234
-#, python-format
-msgid "Project is locked since it is in %(state)s state."
-msgstr "bị khóa vì nó ở trạng thái %(state)s."
+#: app/auth/roles.py:178
+msgid "You must be logged in to view this project."
+msgstr "Bạn phải đăng nhập để xem dự án này."
 
-#: app/auth/user_crud.py:88
+#: app/auth/user_crud.py:84
 #, python-format
 msgid "User (%(user_sub)s) could not be inserted in db"
 msgstr "(%(user_sub)s) vào db"
 
-#: app/central/central_crud.py:153
-#, python-format
-msgid "Error listing projects on ODK Central: %(error)s"
-msgstr "Lỗi khi liệt kê dự án trong ODK Central: %(error)s"
-
-#: app/central/central_crud.py:184
+#: app/central/central_crud.py:166
 #, python-format
 msgid "Error creating project on ODK Central: %(error)s"
 msgstr "Lỗi khi tạo dự án trong ODK Central: %(error)s"
 
-#: app/central/central_crud.py:246
+#: app/central/central_crud.py:218
 #, python-format
 msgid "Failed to upload form to ODK Central: %(error)s"
 msgstr "Không thể tải biểu mẫu lên ODK Central: %(error)s"
 
-#: app/central/central_crud.py:261
-msgid "form_id is required to list submissions with pyodk."
-msgstr "form_id là bắt buộc để liệt kê các bài gửi bằng pyodk."
+#: app/central/central_crud.py:239
+#, python-format
+msgid "Failed to update form in ODK Central: %(error)s"
+msgstr ""
 
-#: app/central/central_crud.py:309
+#: app/central/central_crud.py:287
 #, python-format
 msgid "Could not read XLSForm file: %(error)s"
 msgstr "Không thể đọc tệp XLSForm: %(error)s"
 
-#: app/central/central_crud.py:349
+#: app/central/central_crud.py:312
 #, python-format
 msgid ""
 "XLSForm has select questions referencing lists that aren't defined in the"
@@ -86,57 +77,57 @@ msgstr ""
 "định trong bảng lựa chọn: %(rows)s. Kiểm tra bảng khảo sát và lựa chọn "
 "của bạn."
 
-#: app/central/central_crud.py:375
+#: app/central/central_crud.py:331
 #, python-format
 msgid "XLSForm is invalid: %(error)s"
 msgstr "XLSBiểu mẫu không hợp lệ: %(error)s"
 
-#: app/central/central_crud.py:507
-msgid "Conversion GeoJSON --> CSV failed"
-msgstr "--> CSV không thành công"
-
-#: app/central/central_crud.py:578
-msgid "Project contains no submissions yet"
-msgstr "chưa có bài nộp nào"
-
-#: app/central/central_crud.py:640
+#: app/central/central_crud.py:420
 msgid "'geometry' data field is mandatory"
 msgstr "là bắt buộc"
 
-#: app/central/central_crud.py:908
+#: app/central/central_crud.py:734
 msgid "ODK project_id is missing; cannot create/merge entity lists."
 msgstr "ODK_id bị thiếu; không thể tạo/hợp nhất danh sách thực thể."
 
-#: app/central/central_crud.py:1041
+#: app/central/central_crud.py:788
 msgid "Could not generate token for app user."
 msgstr "Không thể tạo mã thông báo cho người dùng ứng dụng."
 
-#: app/central/central_crud.py:1073 app/central/central_crud.py:1079
+#: app/central/central_crud.py:816 app/central/central_crud.py:821
 msgid "An error occurred while creating the app user token."
 msgstr "Đã xảy ra lỗi không mong muốn khi tạo mã QR."
 
-#: app/central/central_crud.py:1093
+#: app/central/central_crud.py:834
 #, python-format
 msgid "Could not assign %(scope)s role to app user."
 msgstr "Không thể chỉ định vai trò %(scope)s cho người dùng ứng dụng."
 
-#: app/central/central_crud.py:1132
+#: app/central/central_crud.py:871
 msgid "Could not find 'Project Manager' role in ODK Central."
 msgstr "Mở dự án trong ODK Central"
 
-#: app/central/central_crud.py:1157
+#: app/central/central_crud.py:893
 msgid "ODK Central returned no user ID after creation."
 msgstr "ODK Central không trả lại ID người dùng sau khi tạo."
 
-#: app/central/central_crud.py:1290
+#: app/central/central_crud.py:1009
 msgid "Failed to create ODK Central manager user."
 msgstr "Không thể tạo người dùng quản lý trung tâm ODK."
 
-#: app/central/central_crud.py:1310
+#: app/central/central_crud.py:1024
+msgid "ODK credentials are invalid, or may have changed."
+msgstr "Thông tin đăng nhập ODK không hợp lệ hoặc có thể đã thay đổi."
+
+#: app/central/central_crud.py:1029
+msgid "Failed to connect to Central. Is the URL valid?"
+msgstr "Không thể kết nối tới Central. URL có hợp lệ không?"
+
+#: app/central/central_crud.py:1034
 msgid "Unexpected error while testing ODK Central credentials."
 msgstr "Đã xảy ra lỗi không mong muốn khi tạo mã QR."
 
-#: app/central/central_deps.py:199
+#: app/central/central_deps.py:144
 #: app/htmx/project_create/project_create_templates.py:104
 msgid "Provide a valid .xls or .xlsx file"
 msgstr "Cung cấp tệp .xls hoặc .xlsx hợp lệ"
@@ -145,223 +136,7 @@ msgstr "Cung cấp tệp .xls hoặc .xlsx hợp lệ"
 msgid "No data provided."
 msgstr "Không có trích xuất dữ liệu nào được cung cấp."
 
-#: app/helpers/basemap_services.py:26
-#, python-format
-msgid "%(action)s failed with HTTP %(status_code)s."
-msgstr "%(action)s không thành công với HTTP %(status_code)s."
-
-#: app/helpers/basemap_services.py:40
-#, python-format
-msgid "%(action)s failed due to upstream connection error."
-msgstr "%(action)s không thành công do lỗi kết nối ngược dòng."
-
-#: app/helpers/basemap_services.py:181
-#, python-format
-msgid "Tilepack API returned HTTP %(status_code)s."
-msgstr "trả về HTTP %(status_code)s."
-
-#: app/helpers/helper_routes.py:78
-msgid "Failed to convert YAML form to XLSForm."
-msgstr "Không thể chuyển đổi biểu mẫu YAML sang XLSForm."
-
-#: app/helpers/helper_routes.py:101
-msgid "Provide a valid .json or .geojson file"
-msgstr "Cung cấp tệp .xls hoặc .xlsx hợp lệ"
-
-#: app/helpers/helper_routes.py:139
-msgid "Provide a valid .csv"
-msgstr "Cung cấp tệp .xls hoặc .xlsx hợp lệ"
-
-#: app/helpers/helper_routes.py:193
-msgid "Provide a valid .json file"
-msgstr "Cung cấp tệp .xls hoặc .xlsx hợp lệ"
-
-#: app/helpers/helper_routes.py:228
-msgid "Could not login to raw-data-api"
-msgstr "Không thể đăng nhập vào raw-data-api"
-
-#: app/helpers/helper_routes.py:252
-msgid "No geometries present"
-msgstr "Không có hình học nào"
-
-#: app/helpers/helper_routes.py:269
-msgid "Your geojson file is invalid."
-msgstr "Tệp Geojson của bạn không hợp lệ."
-
-#: app/htmx/project_detail_routes.py:118
-msgid "Mapper Login (QFieldCloud)"
-msgstr "Đăng nhập người lập bản đồ (QFieldCloud)"
-
-#: app/htmx/project_detail_routes.py:121
-#: app/templates/partials/project_details/fragments/finalize_success_odk.html:15
-#: app/templates/partials/project_details/fragments/finalize_success_qfield.html:16
-msgid "Username:"
-msgstr "Tên người dùng:"
-
-#: app/htmx/project_detail_routes.py:124
-#: app/templates/partials/project_details/fragments/finalize_success_odk.html:18
-#: app/templates/partials/project_details/fragments/finalize_success_qfield.html:19
-msgid "Password:"
-msgstr "Mật khẩu:"
-
-#: app/htmx/project_detail_routes.py:127
-msgid "Scan the QR code, then enter these credentials in QField."
-msgstr "Quét mã QR, sau đó nhập các thông tin này vào QField."
-
-#: app/htmx/project_detail_routes.py:140
-msgid "Scan QR Code"
-msgstr "Quét mã QR"
-
-#: app/htmx/project_detail_routes.py:142
-#, python-format
-msgid "Use %(app_name)s to scan this QR code and load the project."
-msgstr "Dùng %(app_name)s để quét mã QR này và tải dự án."
-
-#: app/htmx/project_detail_routes.py:144
-msgid "Project QR Code"
-msgstr "Mã QR của dự án"
-
-#: app/htmx/project_detail_routes.py:145
-msgid "Download QR Code"
-msgstr "Tải mã QR"
-
-#: app/htmx/project_detail_routes.py:148
-#, python-format
-msgid "Open in %(app_name)s"
-msgstr "Mở trong %(app_name)s"
-
-#: app/htmx/project_detail_routes.py:149
-#, python-format
-msgid "If %(app_name)s is installed on this device."
-msgstr "Nếu %(app_name)s được cài đặt trên thiết bị này."
-
-#: app/htmx/project_detail_routes.py:215
-msgid ""
-"Cannot reach the mapping server. Check that ODK Central or QFieldCloud is"
-" running."
-msgstr ""
-"Không thể kết nối tới máy chủ lập bản đồ. Hãy kiểm tra xem ODK Central "
-"hoặc QFieldCloud có đang chạy không."
-
-#: app/htmx/project_detail_routes.py:219
-msgid "The mapping server returned an error. Check its logs for details."
-msgstr "Máy chủ lập bản đồ trả về lỗi. Xem nhật ký để biết chi tiết."
-
-#: app/htmx/project_detail_routes.py:222
-msgid ""
-"Authentication failed connecting to the mapping server. Check the "
-"configured credentials."
-msgstr ""
-"Xác thực thất bại khi kết nối tới máy chủ lập bản đồ. Hãy kiểm tra thông "
-"tin xác thực đã cấu hình."
-
-#: app/htmx/project_detail_routes.py:225
-msgid "An unexpected error occurred while generating the QR code."
-msgstr "Đã xảy ra lỗi không mong muốn khi tạo mã QR."
-
-#: app/htmx/project_detail_routes.py:298
-#, python-format
-msgid "Project (%(project_id)s) not found."
-msgstr "Không tìm thấy dự án (%(project_id)s)."
-
-#: app/htmx/project_detail_routes.py:305
-msgid "Only the project manager can delete this project."
-msgstr "Chỉ quản lý dự án mới có thể xóa dự án này."
-
-#: app/htmx/project_detail_routes.py:343 app/templates/project_details.html:300
-msgid "Project not found."
-msgstr "Không tìm thấy dự án."
-
-#: app/htmx/project_detail_routes.py:379
-#: app/htmx/setup_steps/setup_step_responses.py:70
-#, python-format
-msgid "Error: %(error_msg)s"
-msgstr "Lỗi: %(error_msg)s"
-
-#: app/htmx/project_detail_routes.py:413
-#, python-format
-msgid "Added the following user(s) as project editors: %(names)s."
-msgstr "Đã thêm (những) người dùng sau làm người chỉnh sửa dự án: %(names)s."
-
-#: app/htmx/project_detail_routes.py:417
-#, python-format
-msgid "Could not add '%(username)s': %(reason)s"
-msgstr "Không thể thêm '%(username)s': %(reason)s"
-
-#: app/htmx/project_detail_routes.py:423
-msgid "Add more collaborators"
-msgstr "Thêm cộng tác viên"
-
-#: app/htmx/project_detail_routes.py:436
-msgid "Invite QFieldCloud collaborators"
-msgstr "Mời cộng tác viên QFieldCloud"
-
-#: app/htmx/project_detail_routes.py:439
-msgid ""
-"Mappers must have an account on QFieldCloud before you can give them "
-"access to this project."
-msgstr ""
-"Người lập bản đồ phải có tài khoản trên QFieldCloud trước khi bạn có thể "
-"cấp cho họ quyền truy cập vào dự án này."
-
-#: app/htmx/project_detail_routes.py:445
-msgid ""
-"Have each mapper create a free account at <a "
-"href=\"https://app.qfield.cloud\" target=\"_blank\" rel=\"noopener\" "
-"class=\"ftm-link--brand\">app.qfield.cloud</a>."
-msgstr ""
-"Yêu cầu mỗi người lập bản đồ tạo một tài khoản miễn phí tại <a "
-"href=\"https://app.qfield.cloud\" target=\"_blank\" rel=\"noopener\" "
-"class=\"ftm-link--brand\">app.qfield.cloud</a>."
-
-#: app/htmx/project_detail_routes.py:451
-msgid ""
-"Enter their QFieldCloud usernames below (comma-separated for multiple "
-"users) and click submit. They will be added as editors and can log in to "
-"QField to start mapping."
-msgstr ""
-"Nhập tên người dùng QFieldCloud của họ bên dưới (được phân tách bằng dấu "
-"phẩy cho nhiều người dùng) và nhấp vào gửi. Họ sẽ được thêm làm người "
-"chỉnh sửa và có thể đăng nhập vào QField để bắt đầu lập bản đồ."
-
-#: app/htmx/project_detail_routes.py:457
-msgid "e.g. alice, bob, charlie"
-msgstr "ví dụ. Alice, Bob, Charlie"
-
-#: app/htmx/project_detail_routes.py:458
-msgid "Add collaborators"
-msgstr "Thêm cộng tác viên"
-
-#: app/htmx/project_detail_routes.py:550
-msgid "Enter at least one QFieldCloud username."
-msgstr "Nhập ít nhất một tên người dùng QFieldCloud."
-
-#: app/htmx/project_detail_routes.py:560
-msgid "QFieldCloud project ID not found for this project."
-msgstr "Không tìm thấy ID dự án QFieldCloud cho dự án này."
-
-#: app/htmx/project_detail_routes.py:566
-msgid ""
-"This project was created on a custom QFieldCloud instance. Use the "
-"QFieldCloud Admin tab to manage collaborators."
-msgstr ""
-"Dự án này được tạo trên phiên bản QFieldCloud tùy chỉnh. Sử dụng tab Quản"
-" trị QFieldCloud để quản lý cộng tác viên."
-
-#: app/htmx/project_detail_routes.py:632
-msgid "GeoJSON export is only available for QField projects."
-msgstr "Xuất GeoJSON chỉ khả dụng cho các dự án QField."
-
-#: app/htmx/project_detail_routes.py:637
-msgid "This project is not yet linked to a QFieldCloud project."
-msgstr "Dự án này chưa được liên kết với dự án QFieldCloud."
-
-#: app/htmx/project_detail_routes.py:648
-#, python-format
-msgid "Failed to export GeoJSON: %(error)s"
-msgstr "Không xuất được GeoJSON: %(error)s"
-
-#: app/htmx/basemap/basemap_attach_flow.py:69
+#: app/helpers/basemap_attach.py:91
 msgid ""
 "Basemap attach failed for now. Your project is ready to use. Please retry"
 " attach."
@@ -369,7 +144,7 @@ msgstr ""
 "Việc đính kèm bản đồ nền hiện chưa thành công. Dự án của bạn đã sẵn sàng "
 "để sử dụng. Vui lòng thử đính kèm lại."
 
-#: app/htmx/basemap/basemap_attach_flow.py:74
+#: app/helpers/basemap_attach.py:96
 msgid ""
 "Basemap attach could not complete due to a temporary network issue. Your "
 "project is ready to use. Please retry attach."
@@ -377,19 +152,120 @@ msgstr ""
 "Không thể hoàn tất việc đính kèm bản đồ nền do sự cố mạng tạm thời. Dự án"
 " của bạn đã sẵn sàng để sử dụng. Vui lòng thử đính kèm lại."
 
-#: app/htmx/basemap/basemap_attach_flow.py:123
+#: app/helpers/basemap_services.py:26
+#, python-format
+msgid "%(action)s failed with HTTP %(status_code)s."
+msgstr "%(action)s không thành công với HTTP %(status_code)s."
+
+#: app/helpers/basemap_services.py:36
+#, python-format
+msgid "%(action)s failed due to upstream connection error."
+msgstr "%(action)s không thành công do lỗi kết nối ngược dòng."
+
+#: app/helpers/basemap_services.py:175
+#, python-format
+msgid "Tilepack API returned HTTP %(status_code)s."
+msgstr "trả về HTTP %(status_code)s."
+
+#: app/helpers/geometry_utils.py:82
+msgid "Project outline is missing or has no geometry."
+msgstr "Phác thảo dự án bị thiếu hoặc không có hình học."
+
+#: app/helpers/geometry_utils.py:85
+msgid "Project outline geometry has no coordinates."
+msgstr "Hình học phác thảo dự án không có tọa độ."
+
+#: app/helpers/helper_routes.py:55
+msgid "Failed to convert YAML form to XLSForm."
+msgstr "Không thể chuyển đổi biểu mẫu YAML sang XLSForm."
+
+#: app/htmx/project_detail_routes.py:167 app/htmx/project_detail_routes.py:215
+#, python-format
+msgid "Project (%(project_id)s) not found."
+msgstr "Không tìm thấy dự án (%(project_id)s)."
+
+#: app/htmx/project_detail_routes.py:174
+msgid "Only the project manager can delete this project."
+msgstr "Chỉ quản lý dự án mới có thể xóa dự án này."
+
+#: app/htmx/project_detail_routes.py:222
+msgid "Only the project creator can update the form."
+msgstr ""
+
+#: app/htmx/project_detail_routes.py:230
+msgid "Only published ODK projects can update their form."
+msgstr ""
+
+#: app/htmx/project_detail_routes.py:245
+msgid "Could not update the form. Please check the file and try again."
+msgstr ""
+
+#: app/htmx/project_detail_routes.py:250
+msgid "Survey form updated in ODK Central."
+msgstr ""
+
+#: app/htmx/project_detail_routes.py:279 app/templates/project_details.html:213
+msgid "Project not found."
+msgstr "Không tìm thấy dự án."
+
+#: app/htmx/project_detail_routes.py:314
+#: app/htmx/setup_steps/setup_step_responses.py:68
+#, python-format
+msgid "Error: %(error_msg)s"
+msgstr "Lỗi: %(error_msg)s"
+
+#: app/htmx/project_detail_routes.py:355
+msgid "This project is not yet linked to ODK Central or QFieldCloud."
+msgstr ""
+
+#: app/htmx/project_detail_routes.py:366
+#, python-format
+msgid "Failed to export GeoJSON: %(error)s"
+msgstr "Không xuất được GeoJSON: %(error)s"
+
+#: app/htmx/static_routes.py:140
+msgid "Not found."
+msgstr "Không tìm thấy."
+
+#: app/htmx/static_routes.py:143
+msgid ""
+"The task planner has not been built. Run `just build planner`, or set "
+"PLANNER_DIR to the planner build directory."
+msgstr ""
+"Trình lập kế hoạch nhiệm vụ chưa được build. Hãy chạy `just build "
+"planner` hoặc đặt PLANNER_DIR thành thư mục build của trình lập kế hoạch."
+
+#: app/htmx/task_plan_routes.py:62
+msgid "The file is not valid GeoJSON."
+msgstr "Tệp không phải là GeoJSON hợp lệ."
+
+#: app/htmx/task_plan_routes.py:89
+msgid "Only published ODK and QField projects can be re-synced."
+msgstr "Chỉ có thể đồng bộ lại các dự án ODK và QField đã xuất bản."
+
+#: app/htmx/task_plan_routes.py:134
+#, python-format
+msgid "Could not update the tasks in %(app)s. Please try again."
+msgstr "Không thể cập nhật nhiệm vụ trong %(app)s. Vui lòng thử lại."
+
+#: app/htmx/task_plan_routes.py:139
+#, python-format
+msgid "Tasks updated in %(app)s."
+msgstr "Đã cập nhật nhiệm vụ trong %(app)s."
+
+#: app/htmx/basemap/basemap_attach_flow.py:33
 msgid "Basemap attach is available after publication."
 msgstr "Việc đính kèm bản đồ nền khả dụng sau khi xuất bản."
 
-#: app/htmx/basemap/basemap_attach_flow.py:132
+#: app/htmx/basemap/basemap_attach_flow.py:42
 msgid "Basemap attach is only available for QField projects."
 msgstr "Việc đính kèm bản đồ nền chỉ khả dụng cho các dự án QField."
 
-#: app/htmx/basemap/basemap_attach_flow.py:142
+#: app/htmx/basemap/basemap_attach_flow.py:52
 msgid "Basemap is not ready yet. Please wait for generation to complete."
 msgstr "Bản đồ nền vẫn chưa sẵn sàng. Vui lòng chờ quá trình tạo hoàn tất."
 
-#: app/htmx/basemap/basemap_attach_flow.py:157
+#: app/htmx/basemap/basemap_attach_flow.py:67
 msgid ""
 "Basemap download URL is not available yet. Please refresh status and try "
 "again shortly."
@@ -397,7 +273,7 @@ msgstr ""
 "URL tải xuống bản đồ nền chưa khả dụng. Vui lòng làm mới trạng thái và "
 "thử lại sau ít phút."
 
-#: app/htmx/basemap/basemap_attach_flow.py:173
+#: app/htmx/basemap/basemap_attach_flow.py:83
 #, python-format
 msgid ""
 "QField basemap attach is not configured on this deployment. Missing "
@@ -407,7 +283,7 @@ msgstr ""
 "này. Thiếu %(config)s."
 
 #: app/htmx/basemap/basemap_fragments.py:17
-#: app/htmx/setup_steps/setup_step_responses.py:90
+#: app/htmx/setup_steps/setup_step_responses.py:88
 msgid "Project not found or access denied."
 msgstr "Không tìm thấy dự án hoặc bị từ chối truy cập."
 
@@ -451,7 +327,7 @@ msgstr ""
 "Khu vực dự án phải là JSON hợp lệ (GeoJSON Polygon, MultiPolygon, Feature"
 " hoặc FeatureCollection)."
 
-#: app/htmx/project_create/project_create_simple_flow.py:60
+#: app/htmx/project_create/project_create_simple_flow.py:90
 msgid ""
 "No existing OSM buildings were found in this area. Continue mapping from "
 "scratch."
@@ -459,15 +335,15 @@ msgstr ""
 "Không tìm thấy tòa nhà OSM hiện có nào trong khu vực này. Tiếp tục lập "
 "bản đồ từ đầu."
 
-#: app/htmx/project_create/project_create_simple_flow.py:157
+#: app/htmx/project_create/project_create_simple_flow.py:188
 msgid "Could not load default OSM Buildings form for simple project creation."
 msgstr ""
 "Không thể tải biểu mẫu OSM Buildings mặc định cho quy trình tạo dự án đơn"
 " giản."
 
-#: app/htmx/project_create/project_create_simple_flow.py:270
-#: app/htmx/project_create/project_create_submit_routes.py:140
-#: app/htmx/project_create/project_create_submit_routes.py:210
+#: app/htmx/project_create/project_create_simple_flow.py:316
+#: app/htmx/project_create/project_create_submit_routes.py:138
+#: app/htmx/project_create/project_create_submit_routes.py:212
 msgid "An unexpected error occurred. Please try again."
 msgstr "Đã xảy ra lỗi không mong muốn. Vui lòng thử lại."
 
@@ -479,242 +355,59 @@ msgstr "Không tải được biểu mẫu mẫu."
 msgid "Please select a form or upload a file."
 msgstr "Vui lòng chọn biểu mẫu hoặc tải lên tệp."
 
-#: app/htmx/project_create/project_create_xlsform_routes.py:132
+#: app/htmx/project_create/project_create_xlsform_routes.py:128
 msgid "Form validated and uploaded successfully! Reloading page..."
 msgstr "Biểu mẫu đã được xác thực và tải lên thành công! Đang tải lại trang..."
 
-#: app/htmx/qfc_admin/qfc_admin_routes.py:73
-msgid "This user does not exist. Please create it first."
-msgstr "Người dùng này không tồn tại. Vui lòng tạo trước."
+#: app/htmx/setup_steps/setup_step_extract_handlers.py:43
+msgid ""
+"Tasks were planned with the old data. They are kept, but reopen the task "
+"planner to update feature counts."
+msgstr ""
+"Các nhiệm vụ được lập kế hoạch với dữ liệu cũ. Chúng vẫn được giữ lại, "
+"nhưng hãy mở lại trình lập kế hoạch nhiệm vụ để cập nhật số lượng đối "
+"tượng."
 
-#: app/htmx/qfc_admin/qfc_admin_routes.py:75
-msgid "This user is already a collaborator on this project."
-msgstr "Người dùng này đã là cộng tác viên của dự án."
-
-#: app/htmx/qfc_admin/qfc_admin_routes.py:76 app/qfield/qfield_crud.py:1393
-#, python-format
-msgid "Failed to add collaborator: %(exc)s"
-msgstr "Không thể thêm cộng tác viên: %(exc)s"
-
-#: app/htmx/qfc_admin/qfc_admin_routes.py:106
-msgid "All fields are required."
-msgstr "Tất cả các trường đều bắt buộc."
-
-#: app/htmx/qfc_admin/qfc_admin_routes.py:121
-msgid "Login succeeded but no token received."
-msgstr "Đăng nhập thành công nhưng không nhận được token."
-
-#: app/htmx/qfc_admin/qfc_admin_routes.py:129
-msgid "Login failed. Check your URL and credentials."
-msgstr "Đăng nhập thất bại. Hãy kiểm tra URL và thông tin xác thực của bạn."
-
-#: app/htmx/qfc_admin/qfc_admin_routes.py:168
-msgid "Session expired. Please log in again."
-msgstr "Phiên đã hết hạn. Vui lòng đăng nhập lại."
-
-#: app/htmx/qfc_admin/qfc_admin_routes.py:183
-#, python-format
-msgid "Could not load collaborators: %(exc)s"
-msgstr "Không thể tải cộng tác viên: %(exc)s"
-
-#: app/htmx/qfc_admin/qfc_admin_routes.py:214
-msgid "Username is required."
-msgstr "Tên người dùng là bắt buộc."
-
-#: app/htmx/qfc_admin/qfc_admin_routes.py:268
-#, python-format
-msgid "Failed to remove collaborator: %(exc)s"
-msgstr "Không thể xóa cộng tác viên: %(exc)s"
-
-#: app/htmx/qfc_admin/qfc_admin_routes.py:311
-#, python-format
-msgid "Failed to update collaborator: %(exc)s"
-msgstr "Không thể cập nhật cộng tác viên: %(exc)s"
-
-#: app/htmx/qfc_admin/qfc_admin_routes.py:338
-#, python-format
-msgid "Collaborator refresh failed: %(exc)s"
-msgstr "Làm mới cộng tác viên thất bại: %(exc)s"
-
-#: app/htmx/qfc_admin/qfc_admin_templates.py:9
-msgid "Admin"
-msgstr "Quản trị viên"
-
-#: app/htmx/qfc_admin/qfc_admin_templates.py:10
-#: app/templates/project_details.html:200
-msgid "Manager"
-msgstr "Quản lý"
-
-#: app/htmx/qfc_admin/qfc_admin_templates.py:11
-msgid "Editor"
-msgstr "Biên tập viên"
-
-#: app/htmx/qfc_admin/qfc_admin_templates.py:12
-msgid "Reporter"
-msgstr "Người báo cáo"
-
-#: app/htmx/qfc_admin/qfc_admin_templates.py:13
-msgid "Reader"
-msgstr "Người đọc"
-
-#: app/htmx/qfc_admin/qfc_admin_templates.py:51
-msgid "QFieldCloud Projects"
-msgstr "Dự án QFieldCloud"
-
-#: app/htmx/qfc_admin/qfc_admin_templates.py:56
-msgid "Connected as"
-msgstr "Đang kết nối với tư cách"
-
-#: app/htmx/qfc_admin/qfc_admin_templates.py:57
-msgid "to"
-msgstr "tới"
-
-#: app/htmx/qfc_admin/qfc_admin_templates.py:63
-msgid "Log Out"
-msgstr "Đăng xuất"
-
-#: app/htmx/qfc_admin/qfc_admin_templates.py:68
-msgid "No projects found."
-msgstr "Không tìm thấy dự án."
-
-#: app/htmx/qfc_admin/qfc_admin_templates.py:77
-msgid "Public"
-msgstr "Công khai"
-
-#: app/htmx/qfc_admin/qfc_admin_templates.py:79
-msgid "Private"
-msgstr "Riêng tư"
-
-#: app/htmx/qfc_admin/qfc_admin_templates.py:93
-msgid "Manage"
-msgstr "Quản lý"
-
-#: app/htmx/qfc_admin/qfc_admin_templates.py:103
-msgid "Project"
-msgstr "Dự án"
-
-#: app/htmx/qfc_admin/qfc_admin_templates.py:103
-msgid "Owner"
-msgstr "Chủ sở hữu"
-
-#: app/htmx/qfc_admin/qfc_admin_templates.py:103
-msgid "Visibility"
-msgstr "Hiển thị"
-
-#: app/htmx/qfc_admin/qfc_admin_templates.py:103
-#: app/templates/project_details.html:186
-msgid "Description"
-msgstr "Mô tả"
-
-#: app/htmx/qfc_admin/qfc_admin_templates.py:175
-msgid "Update"
-msgstr "Cập nhật"
-
-#: app/htmx/qfc_admin/qfc_admin_templates.py:178
-#: app/htmx/qfc_admin/qfc_admin_templates.py:185
-#: app/htmx/qfc_admin/qfc_admin_templates.py:193
-msgid "Remove"
-msgstr "Xóa"
-
-#: app/htmx/qfc_admin/qfc_admin_templates.py:183
-msgid "Remove Collaborator"
-msgstr "Xóa cộng tác viên"
-
-#: app/htmx/qfc_admin/qfc_admin_templates.py:185
-msgid "from this project?"
-msgstr "khỏi dự án này?"
-
-#: app/htmx/qfc_admin/qfc_admin_templates.py:189
-#: app/templates/new_project_custom.html:172
-#: app/templates/partials/project_details/setup_steps/step5_finalize.html:67
-#: app/templates/partials/project_details/setup_steps/step5_finalize.html:177
-msgid "Cancel"
-msgstr "Hủy"
-
-#: app/htmx/qfc_admin/qfc_admin_templates.py:199
-msgid "User"
-msgstr "Người dùng"
-
-#: app/htmx/qfc_admin/qfc_admin_templates.py:199
-msgid "Role"
-msgstr "Vai trò"
-
-#: app/htmx/qfc_admin/qfc_admin_templates.py:199
-msgid "Actions"
-msgstr "Hành động"
-
-#: app/htmx/qfc_admin/qfc_admin_templates.py:205
-msgid "No collaborators yet."
-msgstr "Chưa có cộng tác viên nào."
-
-#: app/htmx/qfc_admin/qfc_admin_templates.py:218
-#: app/templates/partials/project_details/setup_steps/step5_finalize.html:91
-#: app/templates/partials/project_details/setup_steps/step5_finalize.html:97
-#: app/templates/partials/project_details/setup_steps/step5_finalize.html:140
-#: app/templates/qfc_admin.html:52
-msgid "Username"
-msgstr "Tên người dùng"
-
-#: app/htmx/qfc_admin/qfc_admin_templates.py:228
-msgid "Add Collaborator"
-msgstr "Thêm cộng tác viên"
-
-#: app/htmx/qfc_admin/qfc_admin_templates.py:236
-msgid "Close"
-msgstr "Đóng"
-
-#: app/htmx/qfc_admin/qfc_admin_templates.py:243
-msgid "Collaborators"
-msgstr "Cộng tác viên"
-
-#: app/htmx/setup_steps/setup_step_extract_handlers.py:66
-#: app/htmx/setup_steps/setup_step_extract_handlers.py:150
-msgid "Data Extract"
-msgstr "Trích xuất dữ liệu"
-
-#: app/htmx/setup_steps/setup_step_extract_handlers.py:78
+#: app/htmx/setup_steps/setup_step_extract_handlers.py:76
 #, python-format
 msgid "OSM data downloaded successfully! Found %(feature_count)s features."
 msgstr "Đã tải dữ liệu OSM thành công! Tìm thấy %(feature_count)s đối tượng."
 
-#: app/htmx/setup_steps/setup_step_extract_handlers.py:81
-#, python-format
+#: app/htmx/setup_steps/setup_step_extract_handlers.py:79
 msgid ""
-"Previewing %(feature_count)s features on map. Review the data below. If "
-"satisfied, click \"Accept Data Extract\" to save. Otherwise, try "
+"If this looks right, click \"Accept Data Extract\". Otherwise, try "
 "downloading again with different parameters."
 msgstr ""
-"Đang xem trước %(feature_count)s đối tượng trên bản đồ. Xem lại dữ liệu "
-"bên dưới. Nếu hài lòng, nhấp \"Accept Data Extract\" để lưu. Nếu không, "
-"hãy thử tải lại với các tham số khác."
+"Nếu mọi thứ đã đúng, hãy nhấp \"Chấp nhận trích xuất dữ liệu\". Nếu "
+"không, hãy thử tải xuống lại với tham số khác."
 
-#: app/htmx/setup_steps/setup_step_extract_handlers.py:111
-#: app/templates/partials/project_details/style_and_scripts.html:26
+#: app/htmx/setup_steps/setup_step_extract_handlers.py:112
+#: app/templates/partials/project_details/style_and_scripts.html:24
 msgid "Invalid file type. Please upload a .geojson or .json file."
 msgstr "Loại tệp không hợp lệ. Vui lòng tải lên tệp .geojson hoặc .json."
 
-#: app/htmx/setup_steps/setup_step_extract_handlers.py:134
-msgid "No valid geometries found in GeoJSON."
-msgstr "Không tìm thấy hình học hợp lệ trong GeoJSON."
+#: app/htmx/setup_steps/setup_step_extract_handlers.py:126
+msgid "The file could not be read as GeoJSON."
+msgstr ""
 
-#: app/htmx/setup_steps/setup_step_extract_handlers.py:162
+#: app/htmx/setup_steps/setup_step_extract_handlers.py:145
 #, python-format
 msgid "✓ GeoJSON uploaded successfully! Found %(feature_count)s features."
 msgstr "✓ Đã tải GeoJSON lên thành công! Tìm thấy %(feature_count)s đối tượng."
 
-#: app/htmx/setup_steps/setup_step_extract_handlers.py:165
-#, python-format
+#: app/htmx/setup_steps/setup_step_extract_handlers.py:148
 msgid ""
-"Previewing %(feature_count)s features on map. Review the data below. If "
-"satisfied, click \"Accept Data Extract\" to save. Otherwise, try "
+"If this looks right, click \"Accept Data Extract\". Otherwise, try "
 "uploading a different file."
 msgstr ""
-"Đang xem trước %(feature_count)s đối tượng trên bản đồ. Xem lại dữ liệu "
-"bên dưới. Nếu hài lòng, nhấp \"Accept Data Extract\" để lưu. Nếu không, "
-"hãy thử tải lên tệp khác."
+"Nếu mọi thứ đã đúng, hãy nhấp \"Chấp nhận trích xuất dữ liệu\". Nếu "
+"không, hãy thử tải lên tệp khác."
 
-#: app/htmx/setup_steps/setup_step_extract_handlers.py:195
-#: app/htmx/setup_steps/setup_step_extract_handlers.py:317
+#: app/htmx/setup_steps/setup_step_extract_handlers.py:181
+msgid "✓ Collect-new-data mode selected. You can continue."
+msgstr "✓ Đã chọn chế độ thu thập dữ liệu mới. Bạn có thể tiếp tục."
+
+#: app/htmx/setup_steps/setup_step_extract_handlers.py:215
 msgid ""
 "No GeoJSON data found. Please download OSM data or upload a GeoJSON file "
 "first."
@@ -722,50 +415,19 @@ msgstr ""
 "Không tìm thấy dữ liệu GeoJSON. Vui lòng tải dữ liệu OSM hoặc tải lên tệp"
 " GeoJSON trước."
 
-#: app/htmx/setup_steps/setup_step_extract_handlers.py:216
-#: app/htmx/setup_steps/setup_step_map_layers.py:27
-msgid "Project AOI"
-msgstr "AOI của dự án"
-
-#: app/htmx/setup_steps/setup_step_extract_handlers.py:227
-#, python-format
-msgid "Data Extract (%(feature_count)s features)"
-msgstr "Trích xuất dữ liệu (%(feature_count)s đối tượng)"
-
-#: app/htmx/setup_steps/setup_step_extract_handlers.py:244
-#, python-format
-msgid ""
-"Previewing %(feature_count)s data features on map. Review the data, then "
-"continue to the next step."
-msgstr ""
-"Đang xem trước %(feature_count)s đối tượng dữ liệu trên bản đồ. Xem lại "
-"dữ liệu, sau đó tiếp tục sang bước tiếp theo."
+#: app/htmx/setup_steps/setup_step_extract_handlers.py:234
+msgid "✓ Data extract successfully saved! You can now continue to the Tasks step."
+msgstr "✓ Đã lưu trích xuất dữ liệu! Giờ bạn có thể chuyển sang bước Nhiệm vụ."
 
 #: app/htmx/setup_steps/setup_step_extract_handlers.py:281
 msgid ""
-"✓ Collect-new-data mode selected. Task splitting is skipped and you can "
-"continue."
+"No data extract is staged. Please download OSM data or upload a GeoJSON "
+"file first."
 msgstr ""
-"✓ Đã chọn chế độ chỉ thu thập dữ liệu mới. Việc chia nhiệm vụ sẽ được bỏ "
-"qua và bạn có thể tiếp tục."
+"Chưa có trích xuất dữ liệu nào được chuẩn bị. Hãy tải dữ liệu OSM xuống "
+"hoặc tải lên tệp GeoJSON trước."
 
-#: app/htmx/setup_steps/setup_step_extract_handlers.py:336
-msgid ""
-"✓ Data extract successfully saved! You can now proceed to Step 4 (split "
-"tasks)."
-msgstr ""
-"✓ Trích xuất dữ liệu đã được lưu thành công! Bây giờ bạn có thể chuyển "
-"sang Bước 4 (chia nhiệm vụ)."
-
-#: app/htmx/setup_steps/setup_step_extract_handlers.py:374
-msgid "No data extract provided."
-msgstr "Không có trích xuất dữ liệu nào được cung cấp."
-
-#: app/htmx/setup_steps/setup_step_extract_handlers.py:381
-msgid "Invalid data extract format."
-msgstr "Định dạng trích xuất dữ liệu không hợp lệ."
-
-#: app/htmx/setup_steps/setup_step_extract_handlers.py:398
+#: app/htmx/setup_steps/setup_step_extract_handlers.py:296
 #, python-format
 msgid ""
 "✓ Data extract accepted! Saved %(feature_count)s features. Step 3 is now "
@@ -773,6 +435,10 @@ msgid ""
 msgstr ""
 "✓ Đã chấp nhận phần trích xuất dữ liệu! Đã lưu %(feature_count)s đối "
 "tượng. Bước 3 hiện đã hoàn tất."
+
+#: app/htmx/setup_steps/setup_step_extract_handlers.py:336
+msgid "Data extract discarded. Choose a data source above to try again."
+msgstr "Đã hủy trích xuất dữ liệu. Chọn một nguồn dữ liệu ở trên để thử lại."
 
 #: app/htmx/setup_steps/setup_step_extract_helpers.py:42
 msgid "Invalid GeoJSON data in request. Please try uploading again."
@@ -782,11 +448,11 @@ msgstr "Dữ liệu GeoJSON trong yêu cầu không hợp lệ. Vui lòng thử 
 msgid "Error reading GeoJSON data from request."
 msgstr "Lỗi khi đọc dữ liệu GeoJSON từ yêu cầu."
 
-#: app/htmx/setup_steps/setup_step_finalize_routes.py:95
+#: app/htmx/setup_steps/setup_step_finalize_routes.py:92
 msgid "Project mapping app is not configured for finalisation."
 msgstr "Ứng dụng lập bản đồ của dự án chưa được cấu hình để hoàn tất."
 
-#: app/htmx/setup_steps/setup_step_finalize_routes.py:133
+#: app/htmx/setup_steps/setup_step_finalize_routes.py:130
 msgid ""
 "Provide ODK URL, username, and password (all 3), or leave them all blank "
 "to use server defaults."
@@ -794,59 +460,11 @@ msgstr ""
 "Cung cấp URL ODK, tên người dùng và mật khẩu (cả 3), hoặc để trống tất cả"
 " để dùng mặc định của máy chủ."
 
-#: app/htmx/setup_steps/setup_step_map_layers.py:39
-#, python-format
-msgid "Data Extract (%(data_feature_count)s features)"
-msgstr "Trích xuất dữ liệu (%(data_feature_count)s đối tượng)"
-
-#: app/htmx/setup_steps/setup_step_map_layers.py:52
-#, python-format
-msgid "Task Boundaries (%(task_count)s tasks)"
-msgstr "Ranh giới nhiệm vụ (%(task_count)s nhiệm vụ)"
-
-#: app/htmx/setup_steps/setup_step_map_layers.py:61
-msgid "Task ID"
-msgstr "ID nhiệm vụ"
-
-#: app/htmx/setup_steps/setup_step_map_layers.py:62
-msgid "Building Count"
-msgstr "Số lượng tòa nhà"
-
-#: app/htmx/setup_steps/setup_step_map_layers.py:81
-msgid ""
-"No task boundaries found. Please split the project into tasks first using"
-" the \"Split AOI\" button above."
-msgstr ""
-"Không tìm thấy ranh giới nhiệm vụ. Vui lòng chia dự án thành các nhiệm vụ"
-" trước bằng nút \"Split AOI\" ở trên."
-
-#: app/htmx/setup_steps/setup_step_map_layers.py:132
-#, python-format
-msgid ""
-"✓ AOI split successfully! Generated %(task_count)s task areas using "
-"%(algorithm)s."
-msgstr ""
-"✓ AOI đã được chia thành công! Đã tạo %(task_count)s khu vực nhiệm vụ "
-"bằng %(algorithm)s."
-
-#: app/htmx/setup_steps/setup_step_map_layers.py:139
-#, python-format
-msgid ""
-"Previewing %(task_count)s task boundaries%(data_extract_info)s. Review "
-"the results below. If satisfied, click \"Accept Task Choices\" to save. "
-"Otherwise, adjust parameters above and click \"Split Again\" to "
-"regenerate."
-msgstr ""
-"Đang xem trước %(task_count)s ranh giới nhiệm vụ%(data_extract_info)s. "
-"Xem lại kết quả bên dưới. Nếu hài lòng, nhấp \"Accept Task Choices\" để "
-"lưu. Nếu không, điều chỉnh các tham số ở trên và nhấp \"Split Again\" để "
-"tạo lại."
-
-#: app/htmx/setup_steps/setup_step_responses.py:85
+#: app/htmx/setup_steps/setup_step_responses.py:83
 msgid "An unexpected error occurred"
 msgstr "Đã xảy ra lỗi không mong muốn"
 
-#: app/htmx/setup_steps/setup_step_responses.py:160
+#: app/htmx/setup_steps/setup_step_responses.py:158
 msgid ""
 "Project finalisation failed. Please check your settings and try again. If"
 " it continues, send the technical details below to your instance "
@@ -856,65 +474,29 @@ msgstr ""
 "tiếp diễn, hãy gửi chi tiết kỹ thuật bên dưới cho quản trị viên hệ thống "
 "hoặc nhóm hỗ trợ."
 
-#: app/htmx/setup_steps/setup_step_split_routes.py:99
-msgid ""
-"No data extract found. Please download OSM data or upload a GeoJSON file "
-"first."
-msgstr ""
-"Không tìm thấy trích xuất dữ liệu. Vui lòng tải dữ liệu OSM hoặc tải lên "
-"tệp GeoJSON trước."
+#: app/htmx/setup_steps/setup_step_validate_routes.py:58
+msgid "Could not reach Tasking Manager. Please try again later."
+msgstr "Không thể kết nối tới Tasking Manager. Vui lòng thử lại sau."
 
-#: app/htmx/setup_steps/setup_step_split_routes.py:130
+#: app/htmx/setup_steps/setup_step_validate_routes.py:63
 #, python-format
-msgid ""
-"Previewing whole AOI (no splitting) with %(data_feature_count)s data "
-"features. The entire AOI will be used as a single task."
-msgstr ""
-"Đang xem trước toàn bộ AOI (không chia) với %(data_feature_count)s đối "
-"tượng dữ liệu. Toàn bộ AOI sẽ được dùng như một nhiệm vụ duy nhất."
+msgid "Tasking Manager project %(id)s was not found."
+msgstr "Không tìm thấy dự án Tasking Manager %(id)s."
 
-#: app/htmx/setup_steps/setup_step_split_routes.py:137
+#: app/htmx/setup_steps/setup_step_validate_routes.py:68
 #, python-format
-msgid ""
-"Previewing %(task_count)s task boundaries and %(data_feature_count)s data"
-" features together."
+msgid "Tasking Manager returned an error (HTTP %(status)s)."
+msgstr "Tasking Manager trả về lỗi (HTTP %(status)s)."
+
+#: app/htmx/setup_steps/setup_step_validate_routes.py:81
+msgid "Tasking Manager returned an invalid response."
+msgstr "Tasking Manager trả về phản hồi không hợp lệ."
+
+#: app/htmx/setup_steps/setup_step_validate_routes.py:101
+msgid "The project area contains invalid geometry. Please fix it and retry."
 msgstr ""
-"Đang xem trước %(task_count)s ranh giới nhiệm vụ và "
-"%(data_feature_count)s đối tượng dữ liệu cùng nhau."
 
-#: app/htmx/setup_steps/setup_step_split_routes.py:190
-msgid "Project outline not found. Cannot skip task splitting."
-msgstr "Không tìm thấy ranh giới dự án. Không thể bỏ qua việc chia nhiệm vụ."
-
-#: app/htmx/setup_steps/setup_step_split_routes.py:215
-msgid ""
-"✓ Task splitting skipped. The whole AOI will be used as a single task. "
-"You can proceed to Step 5."
-msgstr ""
-"✓ Đã bỏ qua việc chia nhiệm vụ. Toàn bộ AOI sẽ được sử dụng như một nhiệm"
-" vụ duy nhất. Bạn có thể chuyển sang Bước 5."
-
-#: app/htmx/setup_steps/setup_step_split_routes.py:270
-msgid "Please select a splitting option."
-msgstr "Vui lòng chọn một tùy chọn chia tách."
-
-#: app/htmx/setup_steps/setup_step_split_routes.py:294
-msgid "✓ Task splitting is not required for this project setup."
-msgstr "✓ Không cần chia nhiệm vụ cho cấu hình dự án này."
-
-#: app/htmx/setup_steps/setup_step_split_routes.py:344
-msgid "No task areas data provided."
-msgstr "Không có dữ liệu khu vực nhiệm vụ nào được cung cấp."
-
-#: app/htmx/setup_steps/setup_step_split_routes.py:348
-msgid "Invalid task areas data format."
-msgstr "Định dạng dữ liệu khu vực nhiệm vụ không hợp lệ."
-
-#: app/htmx/setup_steps/setup_step_split_routes.py:371
-msgid "✓ Split tasks saved successfully"
-msgstr "✓ Đã lưu thành công các nhiệm vụ đã chia"
-
-#: app/htmx/setup_steps/setup_step_validate_routes.py:47
+#: app/htmx/setup_steps/setup_step_validate_routes.py:118
 #, python-format
 msgid ""
 "Area is %(area_km2)s km², which exceeds the %(area_limit)s km² limit. "
@@ -923,7 +505,16 @@ msgstr ""
 "Diện tích là %(area_km2)s km², vượt quá giới hạn %(area_limit)s km². Vui "
 "lòng giảm diện tích dự án."
 
-#: app/htmx/setup_steps/setup_step_validate_routes.py:52
+#: app/htmx/setup_steps/setup_step_validate_routes.py:123
+#, python-format
+msgid ""
+"Area is %(area_km2)s km², over %(area_large)s km². Projects this large "
+"will likely fail to download OSM data, generate basemaps or split into "
+"tasks. Use them only for very sparse data collection, with your own "
+"uploaded data extract."
+msgstr ""
+
+#: app/htmx/setup_steps/setup_step_validate_routes.py:130
 #, python-format
 msgid ""
 "Area is %(area_km2)s km². Large areas (>%(area_warn)s km²) may take "
@@ -932,43 +523,167 @@ msgstr ""
 "Diện tích là %(area_km2)s km². Các khu vực lớn (>%(area_warn)s km²) có "
 "thể mất nhiều thời gian xử lý hơn."
 
-#: app/htmx/setup_steps/setup_step_validate_routes.py:77
+#: app/htmx/setup_steps/setup_step_validate_routes.py:155
 msgid "GeoJSON is required"
 msgstr "Yêu cầu GeoJSON"
 
-#: app/htmx/setup_steps/setup_step_validate_routes.py:87
-msgid "No polygon geometries found. Project area must be a polygon."
-msgstr "Không tìm thấy hình học đa giác. Khu vực dự án phải là đa giác."
+#: app/htmx/setup_steps/setup_step_validate_routes.py:205
+msgid "Tasking Manager project ID must be a positive integer."
+msgstr "ID dự án Tasking Manager phải là số nguyên dương."
 
-#: app/projects/project_crud.py:136
+#: app/projects/data_extract_services.py:204
 msgid "Selected area is too large. Please select an area smaller than 200 km²."
 msgstr "Vùng được chọn quá lớn. Vui lòng chọn khu vực nhỏ hơn 200 km²."
 
-#: app/projects/project_crud.py:147
+#: app/projects/data_extract_services.py:211
 msgid "Failed to generate data extract from the raw data API."
 msgstr "Không thể tạo trích xuất dữ liệu từ API dữ liệu thô."
 
-#: app/projects/project_crud.py:901
+#: app/projects/mapping_apps.py:53
+msgid "GIS mapping app for Android and iOS, with our simple task plugin."
+msgstr ""
+"Ứng dụng lập bản đồ GIS cho Android và iOS, kèm plugin nhiệm vụ đơn giản "
+"của chúng tôi."
+
+#: app/projects/mapping_apps.py:54
+msgid "Drawing and editing geometry, detailed surveys"
+msgstr "Vẽ và chỉnh sửa hình học, khảo sát chi tiết"
+
+#: app/projects/mapping_apps.py:62
+msgid "Form-based survey app for Android."
+msgstr "Ứng dụng khảo sát dạng biểu mẫu cho Android."
+
+#: app/projects/mapping_apps.py:63
+msgid "Form-heavy surveys, simple phones"
+msgstr "Khảo sát nhiều biểu mẫu, điện thoại đơn giản"
+
+#: app/projects/mapping_apps.py:71
+msgid "Fast OpenStreetMap editor for shops, amenities and entrances."
+msgstr "Trình chỉnh sửa OpenStreetMap nhanh cho cửa hàng, tiện ích và lối vào."
+
+#: app/projects/mapping_apps.py:72
+msgid "Updating existing OSM buildings and points of interest"
+msgstr "Cập nhật tòa nhà và điểm quan tâm có sẵn trên OSM"
+
+#: app/projects/mapping_apps.py:80
+msgid "Answer simple quests to complete OpenStreetMap data."
+msgstr "Trả lời các nhiệm vụ đơn giản để hoàn thiện dữ liệu OpenStreetMap."
+
+#: app/projects/mapping_apps.py:81
+msgid "Quick OSM attribute quests on roads and points of interest"
+msgstr "Nhiệm vụ thuộc tính OSM nhanh cho đường và điểm quan tâm"
+
+#: app/projects/mapping_apps.py:89
+msgid "Offline-first mapping for communities and territories."
+msgstr "Lập bản đồ ưu tiên ngoại tuyến cho cộng đồng và lãnh thổ."
+
+#: app/projects/mapping_apps.py:90
+msgid "Offline, community-led mapping"
+msgstr "Lập bản đồ ngoại tuyến do cộng đồng dẫn dắt"
+
+#: app/projects/mapping_apps.py:98
+msgid "Offline maps and navigation, with OSM editing."
+msgstr "Bản đồ ngoại tuyến và dẫn đường, có chỉnh sửa OSM."
+
+#: app/projects/mapping_apps.py:99
+msgid "Navigating to tasks, editing OSM points"
+msgstr "Dẫn đường tới nhiệm vụ, chỉnh sửa điểm OSM"
+
+#: app/projects/mapping_apps.py:107
+msgid "Open street-level imagery, captured with any camera."
+msgstr "Ảnh mở cấp đường phố, chụp bằng bất kỳ máy ảnh nào."
+
+#: app/projects/mapping_apps.py:108
+msgid "Street-level imagery along roads"
+msgstr "Ảnh cấp đường phố dọc theo các tuyến đường"
+
+#: app/projects/mapping_apps.py:116
+msgid "Print paper maps, sketch on them, scan them back."
+msgstr "In bản đồ giấy, vẽ phác lên đó rồi quét lại."
+
+#: app/projects/mapping_apps.py:117
+msgid "Paper maps and sketch mapping"
+msgstr "Bản đồ giấy và lập bản đồ phác thảo"
+
+#: app/projects/mapping_apps.py:125
+msgid "Turn locations shared in chat apps into a map."
+msgstr "Biến vị trí được chia sẻ trong ứng dụng trò chuyện thành bản đồ."
+
+#: app/projects/mapping_apps.py:126
+msgid "Location sharing from chat apps"
+msgstr "Chia sẻ vị trí từ ứng dụng trò chuyện"
+
+#: app/projects/mapping_apps.py:130
+msgid "Other app"
+msgstr "Ứng dụng khác"
+
+#: app/projects/mapping_apps.py:134
+msgid "Any other app. Share the tasks as files and links."
+msgstr "Bất kỳ ứng dụng nào khác. Chia sẻ nhiệm vụ dưới dạng tệp và liên kết."
+
+#: app/projects/mapping_apps.py:135
+msgid "Any app"
+msgstr "Bất kỳ ứng dụng nào"
+
+#: app/projects/mapping_apps.py:162
+msgid ""
+"Not for OpenStreetMap: QField for map-based capture and editing, or ODK "
+"for form-heavy surveys."
+msgstr ""
+"Không dành cho OpenStreetMap: QField để thu thập và chỉnh sửa trên bản "
+"đồ, hoặc ODK cho khảo sát nhiều biểu mẫu."
+
+#: app/projects/mapping_apps.py:167
+msgid "Poorly mapped: QField lets mappers draw the missing geometry."
+msgstr ""
+"Ít được lập bản đồ: QField cho phép người lập bản đồ vẽ phần hình học còn"
+" thiếu."
+
+#: app/projects/mapping_apps.py:171
+msgid ""
+"Already mapped: Every Door is the quickest way to update buildings and "
+"points of interest."
+msgstr ""
+"Đã được lập bản đồ: Every Door là cách nhanh nhất để cập nhật tòa nhà và "
+"điểm quan tâm."
+
+#: app/projects/mapping_apps.py:176
+msgid ""
+"Already mapped: StreetComplete for road details, or Panoramax for street-"
+"level imagery."
+msgstr ""
+"Đã được lập bản đồ: StreetComplete cho chi tiết đường, hoặc Panoramax cho"
+" ảnh cấp đường phố."
+
+#: app/projects/mapping_apps.py:179
+msgid "QField handles any kind of feature."
+msgstr "QField xử lý được mọi loại đối tượng."
+
+#: app/projects/project_crud.py:130
+msgid "This job was interrupted. Please try again."
+msgstr "Công việc này đã bị gián đoạn. Vui lòng thử lại."
+
+#: app/projects/project_crud.py:611
 msgid "QField project ID not found."
 msgstr "Không tìm thấy dự án."
 
-#: app/projects/project_crud.py:934
+#: app/projects/project_crud.py:628
 msgid "Project name not found."
 msgstr "Không tìm thấy dự án."
 
-#: app/projects/project_crud.py:941
+#: app/projects/project_crud.py:632
 msgid "ODK project ID not found."
 msgstr "Không tìm thấy dự án."
 
-#: app/projects/project_crud.py:950
+#: app/projects/project_crud.py:638
 msgid "Appuser token not found."
 msgstr "Không tìm thấy dự án."
 
-#: app/projects/project_crud.py:967
+#: app/projects/project_crud.py:652
 msgid "Failed to generate QR code."
 msgstr "Không tải được biểu mẫu mẫu."
 
-#: app/projects/project_services.py:75
+#: app/projects/project_services.py:74
 msgid ""
 "This project was created with a simplified workflow in FieldTM and is "
 "made to collect building data to enhance OpenStreetMap."
@@ -976,57 +691,97 @@ msgstr ""
 "Dự án này được tạo bằng quy trình đơn giản hóa trong FieldTM và nhằm thu "
 "thập dữ liệu về tòa nhà để cải thiện OpenStreetMap."
 
-#: app/projects/project_services.py:82
+#: app/projects/project_services.py:81
 msgid "Unnamed Area"
 msgstr "Khu vực chưa có tên"
 
-#: app/projects/project_services.py:95
+#: app/projects/project_services.py:94
 #, python-brace-format
 msgid "Area {latitude:.4f}_{longitude:.4f}"
 msgstr "Khu vực {latitude:.4f}_{longitude:.4f}"
 
-#: app/projects/project_services.py:408
+#: app/projects/project_services.py:299
 #, python-brace-format
 msgid "{location} OSM Buildings"
 msgstr "{location} OSM Buildings"
 
-#: app/qfield/qfield_crud.py:166
-msgid "Project outline is missing or has no geometry."
-msgstr "Phác thảo dự án bị thiếu hoặc không có hình học."
+#: app/projects/project_services.py:662
+msgid "No submissions found yet."
+msgstr ""
 
-#: app/qfield/qfield_crud.py:172
-msgid "Project outline geometry has no coordinates."
-msgstr "Hình học phác thảo dự án không có tọa độ."
+#: app/projects/project_services.py:666
+msgid "Export is only available for ODK and QField projects."
+msgstr ""
 
-#: app/qfield/qfield_crud.py:476
-msgid "Project outline is required for QField project creation."
-msgstr "✓ Không cần chia nhiệm vụ cho cấu hình dự án này."
+#: app/projects/task_plan.py:32
+#, python-format
+msgid "Values must be %(max_length)s characters or fewer."
+msgstr "Giá trị phải có tối đa %(max_length)s ký tự."
 
-#: app/qfield/qfield_crud.py:481
-msgid "XLSForm is required for QField project creation."
-msgstr "XLSForm là bắt buộc để tạo dự án QField."
+#: app/projects/task_plan.py:45
+msgid "Group labels may only contain letters, numbers, hyphens and underscores."
+msgstr "Nhãn nhóm chỉ được chứa chữ cái, chữ số, dấu gạch ngang và dấu gạch dưới."
 
-#: app/qfield/qfield_crud.py:498
-msgid "Failed to modify XLSForm for QField."
-msgstr "Không thể sửa đổi XLSForm cho QField."
+#: app/projects/task_plan.py:62
+msgid "Colours must be hex values such as #d63f3f."
+msgstr "Màu phải là giá trị hex, ví dụ #d63f3f."
 
-#: app/qfield/qfield_crud.py:547
+#: app/projects/task_plan.py:113
+#, python-format
+msgid "Task %(number)s must be a Polygon with WGS84 coordinates."
+msgstr "Nhiệm vụ %(number)s phải là đa giác với tọa độ WGS84."
+
+#: app/projects/task_plan.py:123
+#, python-format
+msgid "Task %(number)s: %(error)s"
+msgstr "Nhiệm vụ %(number)s: %(error)s"
+
+#: app/projects/task_plan.py:144
+msgid "A task plan must be a GeoJSON FeatureCollection."
+msgstr "Kế hoạch nhiệm vụ phải là một FeatureCollection GeoJSON."
+
+#: app/projects/task_plan.py:146
+msgid "The task plan has no tasks."
+msgstr "Kế hoạch nhiệm vụ không có nhiệm vụ nào."
+
+#: app/projects/task_plan.py:149
+#, python-format
+msgid "A task plan can have at most %(max_tasks)s tasks."
+msgstr "Một kế hoạch nhiệm vụ có thể có tối đa %(max_tasks)s nhiệm vụ."
+
+#: app/projects/task_sync.py:185
+msgid "Task areas changed. Confirm the reset to re-sync the tasks."
+msgstr "Khu vực nhiệm vụ đã thay đổi. Xác nhận đặt lại để đồng bộ lại nhiệm vụ."
+
+#: app/qfield/qfield_crud.py:386
 msgid "QGIS wrapper completed but wrote no output files."
 msgstr "QGIS đã hoàn thành nhưng không ghi tệp đầu ra."
 
-#: app/qfield/qfield_crud.py:559
+#: app/qfield/qfield_crud.py:395
 msgid "QGIS wrapper completed but no .qgz file in output."
 msgstr "QGIS đã hoàn tất nhưng không có tệp .qgz ở đầu ra."
 
-#: app/qfield/qfield_crud.py:590
+#: app/qfield/qfield_crud.py:416
+msgid "Project outline is required for QField project creation."
+msgstr "✓ Không cần chia nhiệm vụ cho cấu hình dự án này."
+
+#: app/qfield/qfield_crud.py:419
+msgid "XLSForm is required for QField project creation."
+msgstr "XLSForm là bắt buộc để tạo dự án QField."
+
+#: app/qfield/qfield_crud.py:428
+msgid "Failed to modify XLSForm for QField."
+msgstr "Không thể sửa đổi XLSForm cho QField."
+
+#: app/qfield/qfield_crud.py:496
 msgid "QField project ID is missing; cannot attach basemap."
 msgstr "QField bị thiếu; không thể đính kèm bản đồ cơ sở."
 
-#: app/qfield/qfield_crud.py:627
+#: app/qfield/qfield_crud.py:532
 msgid "Basemap attach completed but produced no project files."
 msgstr "Bản đồ nền đã được đính kèm vào dự án QField."
 
-#: app/qfield/qfield_crud.py:813
+#: app/qfield/qfield_crud.py:716
 #, python-format
 msgid ""
 "QFieldCloud did not finish processing the project file after %(attempts)d"
@@ -1035,84 +790,62 @@ msgstr ""
 "QFieldCloud chưa xử lý xong tệp dự án sau %(attempts)d lần thử (trạng "
 "thái cuối: %(status)s)."
 
-#: app/qfield/qfield_crud.py:871 app/qfield/qfield_crud.py:885
+#: app/qfield/qfield_crud.py:769 app/qfield/qfield_crud.py:779
 #, python-format
 msgid "QGIS project generation failed: %(error)s"
 msgstr "QGIS không thành công: %(error)s"
 
-#: app/qfield/qfield_crud.py:878
+#: app/qfield/qfield_crud.py:774
 msgid "QGIS wrapper returned invalid JSON."
 msgstr "QGIS trả về JSON không hợp lệ."
 
-#: app/qfield/qfield_crud.py:902
+#: app/qfield/qfield_crud.py:793
 #, python-format
 msgid "Failed to download basemap MBTiles for upload (HTTP %(status)s)."
 msgstr "Không thể tải xuống MBTiles bản đồ cơ sở để tải lên (HTTP %(status)s)."
 
-#: app/qfield/qfield_crud.py:917
+#: app/qfield/qfield_crud.py:803
 msgid "Downloaded basemap MBTiles is empty."
 msgstr "Tải mã QR"
 
-#: app/qfield/qfield_crud.py:1044
+#: app/qfield/qfield_crud.py:876
 #, python-format
 msgid "Failed to upload files to QFieldCloud: %(error)s"
 msgstr "Không thể tải tệp lên QFieldCloud: %(error)s"
 
-#: app/qfield/qfield_crud.py:1218 app/qfield/qfield_crud.py:1380
-#, python-format
-msgid "User '%(username)s' does not exist on QFieldCloud."
-msgstr "'%(username)s' không tồn tại trên QFieldCloud."
-
-#: app/qfield/qfield_crud.py:1338
-#, python-format
-msgid "QFieldCloud project '%(project_id)s' not found."
-msgstr "Không tìm thấy dự án (%(project_id)s)."
-
-#: app/qfield/qfield_crud.py:1362
-#, python-format
-msgid ""
-"Project belongs to organization '%(owner)s'. Could not add '%(username)s'"
-" to the organization: %(error)s"
-msgstr ""
-"thuộc về tổ chức '%(owner)s'. Không thể thêm '%(username)s' vào tổ chức: "
-"%(error)s"
-
-#: app/qfield/qfield_crud.py:1387
-#, python-format
-msgid "User '%(username)s' is already a collaborator on this project."
-msgstr "Người dùng '%(username)s' đã là cộng tác viên của dự án này."
-
-#: app/qfield/qfield_crud.py:1428
+#: app/qfield/qfield_crud.py:988
 msgid "QFieldCloud credentials are invalid."
 msgstr "✓ Thông tin xác thực hợp lệ!"
 
-#: app/qfield/qfield_crud.py:1497
+#: app/qfield/qfield_crud.py:1017
 msgid "This project is not linked to a QFieldCloud project."
 msgstr "Dự án này không được liên kết với dự án QFieldCloud."
 
-#: app/qfield/qfield_crud.py:1504
+#: app/qfield/qfield_crud.py:1022
 msgid "QFIELDCLOUD_QGIS_URL is not configured."
 msgstr "QFIELDCLOUD_QGIS_URL không được định cấu hình."
 
-#: app/qfield/qfield_crud.py:1534
+#: app/qfield/qfield_crud.py:1049
 msgid "No GeoPackage files were found in the QFieldCloud package."
 msgstr "Không tìm thấy tệp GeoPackage trong gói QFieldCloud."
 
-#: app/qfield/qfield_crud.py:1556
+#: app/qfield/qfield_crud.py:1066
 msgid ""
 "No survey data found in the QFieldCloud package. Mappers may not have "
 "submitted any responses yet."
-msgstr "Không tìm thấy dữ liệu khảo sát trong gói QFieldCloud. Người lập bản đồ có thể chưa gửi bất kỳ câu trả lời nào."
+msgstr ""
+"Không tìm thấy dữ liệu khảo sát trong gói QFieldCloud. Người lập bản đồ "
+"có thể chưa gửi bất kỳ câu trả lời nào."
 
-#: app/qfield/qfield_crud.py:1579
+#: app/qfield/qfield_crud.py:1087
 msgid "QFieldCloud did not return a package job id."
 msgstr "QFieldCloud không trả lại id công việc gói."
 
-#: app/qfield/qfield_crud.py:1596
+#: app/qfield/qfield_crud.py:1101
 msgid "QFieldCloud failed to package the project."
 msgstr "QFieldCloud không thể đóng gói dự án."
 
-#: app/qfield/qfield_crud.py:1602
+#: app/qfield/qfield_crud.py:1105
 #, python-format
 msgid ""
 "Timed out waiting for QFieldCloud to package the project (last status: "
@@ -1121,129 +854,138 @@ msgstr ""
 "Đã hết thời gian chờ QFieldCloud đóng gói dự án (trạng thái cuối cùng: "
 "%(status)s)."
 
-#: app/qfield/qfield_crud.py:1626
+#: app/qfield/qfield_crud.py:1124
 #, python-format
 msgid "GeoPackage conversion failed: %(error)s"
 msgstr "Chuyển đổi GeoPackage không thành công: %(error)s"
 
-#: app/qfield/qfield_crud.py:1633
+#: app/qfield/qfield_crud.py:1130
 msgid "QGIS wrapper returned invalid JSON for /export."
 msgstr "Trình bao bọc QGIS trả về JSON không hợp lệ cho/xuất."
 
-#: app/templates/home.html:13
-msgid "Filters"
-msgstr "Bộ lọc"
+#: app/templates/home.html:4 app/templates/layout.html:286
+msgid "Projects"
+msgstr "Dự án"
 
-#: app/templates/home.html:17
-msgid "All projects"
-msgstr "Tất cả dự án"
-
-#: app/templates/home.html:17
-msgid "Draft"
-msgstr "Bản nháp"
-
-#: app/templates/home.html:18
-msgid "Published"
-msgstr "Đã xuất bản"
-
-#: app/templates/home.html:18
-msgid "Completed"
-msgstr "Hoàn thành"
-
-#: app/templates/home.html:18
-msgid "Archived"
-msgstr "Đã lưu trữ"
-
-#: app/templates/home.html:21
-msgid "Project Status"
-msgstr "Trạng thái dự án"
-
-#: app/templates/home.html:35
-msgid "Newest first"
-msgstr "Mới nhất trước"
-
-#: app/templates/home.html:35
-msgid "Oldest first"
-msgstr "Cũ nhất trước"
-
-#: app/templates/home.html:36
-msgid "Name (A-Z)"
-msgstr "Tên (A-Z)"
-
-#: app/templates/home.html:36
-msgid "Name (Z-A)"
-msgstr "Tên (Z-A)"
-
-#: app/templates/home.html:38
-msgid "Sort By"
-msgstr "Sắp xếp theo"
-
-#: app/templates/home.html:52
-msgid "Search"
-msgstr "Tìm kiếm"
-
-#: app/templates/home.html:58
-msgid "Search projects…"
-msgstr "Tìm dự án…"
-
-#: app/templates/home.html:68 app/templates/landing.html:503
-#: app/templates/layout.html:282 app/templates/new_project_chooser.html:1
-#: app/templates/new_project_simple.html:43
+#: app/templates/home.html:7 app/templates/landing.html:472
+#: app/templates/new_project_chooser.html:1
+#: app/templates/new_project_simple.html:42
 msgid "Create Project"
 msgstr "Tạo dự án"
 
-#: app/templates/home.html:69
-msgid "+ New"
-msgstr "+ Mới"
+#: app/templates/home.html:11
+msgid "All projects"
+msgstr "Tất cả dự án"
 
-#: app/templates/home.html:74
+#: app/templates/home.html:11
+msgid "Draft"
+msgstr "Bản nháp"
+
+#: app/templates/home.html:12
+msgid "Published"
+msgstr "Đã xuất bản"
+
+#: app/templates/home.html:12
+msgid "Completed"
+msgstr "Hoàn thành"
+
+#: app/templates/home.html:12
+msgid "Archived"
+msgstr "Đã lưu trữ"
+
+#: app/templates/home.html:13
+msgid "Newest first"
+msgstr "Mới nhất trước"
+
+#: app/templates/home.html:13
+msgid "Oldest first"
+msgstr "Cũ nhất trước"
+
+#: app/templates/home.html:14
+msgid "Name (A-Z)"
+msgstr "Tên (A-Z)"
+
+#: app/templates/home.html:14
+msgid "Name (Z-A)"
+msgstr "Tên (Z-A)"
+
+#: app/templates/home.html:20
+msgid "Project Status"
+msgstr "Trạng thái dự án"
+
+#: app/templates/home.html:31
+msgid "Sort By"
+msgstr "Sắp xếp theo"
+
+#: app/templates/home.html:43
+msgid "Search"
+msgstr "Tìm kiếm"
+
+#: app/templates/home.html:44
+msgid "Search projects…"
+msgstr "Tìm dự án…"
+
+#: app/templates/home.html:53
 #, python-format
 msgid "Showing %(count)s project"
 msgid_plural "Showing %(count)s projects"
 msgstr[0] "Đang hiển thị %(count)s dự án"
 msgstr[1] "Đang hiển thị %(count)s dự án"
 
-#: app/templates/home.html:75
+#: app/templates/home.html:54
 #, python-format
 msgid "in %(status)s"
 msgstr "trong %(status)s"
 
-#: app/templates/home.html:76
+#: app/templates/home.html:55
 #, python-format
 msgid ""
 "matching\n"
-"      \"%(query)s\""
+"    \"%(query)s\""
 msgstr "khớp với \"%(query)s\""
 
-#: app/templates/home.html:93
+#: app/templates/home.html:70
 msgid "Private Project"
 msgstr "Dự án riêng tư"
 
-#: app/templates/home.html:117 app/templates/project_details.html:33
+#: app/templates/home.html:85 app/templates/project_details.html:22
 msgid "Unnamed Project"
 msgstr "Dự án chưa có tên"
 
-#: app/templates/home.html:126
+#: app/templates/home.html:90
 msgid "Location:"
 msgstr "Vị trí:"
 
-#: app/templates/home.html:145
+#: app/templates/home.html:106
 msgid "Created:"
 msgstr "Đã tạo:"
 
-#: app/templates/home.html:146
-msgid "N/A"
-msgstr "Không áp dụng"
+#: app/templates/home.html:117
+msgid "Project pages"
+msgstr "Các trang dự án"
 
-#: app/templates/home.html:156
+#: app/templates/home.html:121
+msgid "Previous"
+msgstr "Trước"
+
+#: app/templates/home.html:124
+#, python-format
+msgid "Page %(page)s"
+msgstr "Trang %(page)s"
+
+#: app/templates/home.html:127
+msgid "Next"
+msgstr "Tiếp"
+
+#: app/templates/home.html:133
 msgid "No projects found. Create your first project to get started!"
 msgstr "Không tìm thấy dự án nào. Hãy tạo dự án đầu tiên để bắt đầu!"
 
-#: app/templates/landing.html:493
+#: app/templates/landing.html:458
 msgid "Coordinate field campaigns"
 msgstr "Điều phối các chiến dịch hiện trường"
 
-#: app/templates/landing.html:496
+#: app/templates/landing.html:461
 msgid ""
 "Enhancing field mapping efficiency and accuracy through seamless "
 "coordination."
@@ -1251,19 +993,19 @@ msgstr ""
 "Nâng cao hiệu quả và độ chính xác của lập bản đồ hiện trường thông qua "
 "điều phối liền mạch."
 
-#: app/templates/landing.html:500
+#: app/templates/landing.html:465
 msgid "Explore Projects"
 msgstr "Khám phá dự án"
 
-#: app/templates/landing.html:513
+#: app/templates/landing.html:482
 msgid "Loading metrics..."
 msgstr "Đang tải số liệu..."
 
-#: app/templates/landing.html:521
+#: app/templates/landing.html:490
 msgid "What is it?"
 msgstr "Đây là gì?"
 
-#: app/templates/landing.html:523
+#: app/templates/landing.html:492
 msgid ""
 "The Field Tasking Manager (Field-TM) helps teams add local knowledge to "
 "map features\n"
@@ -1273,7 +1015,7 @@ msgstr ""
 "phương vào các đối tượng bản đồ bằng cách điều phối lập bản đồ ngoài hiện"
 " trường."
 
-#: app/templates/landing.html:527
+#: app/templates/landing.html:496
 msgid ""
 "Field-TM facilitates collaborative mapping by supporting and extending "
 "mature tools\n"
@@ -1287,21 +1029,21 @@ msgstr ""
 "làm việc độc lập trên di động và web, giúp các nhóm thu thập dữ liệu địa "
 "không gian hiệu quả bằng các thiết bị Android phổ biến."
 
-#: app/templates/landing.html:534
+#: app/templates/landing.html:503
 msgid "A project manager demonstrates FieldTM mapping workflow on a laptop"
 msgstr ""
 "Một quản lý dự án đang trình bày quy trình lập bản đồ FieldTM trên máy "
 "tính xách tay"
 
-#: app/templates/landing.html:540
+#: app/templates/landing.html:509
 msgid "Main Features"
 msgstr "Tính năng chính"
 
-#: app/templates/landing.html:543
+#: app/templates/landing.html:512
 msgid "Flexible Data Collection"
 msgstr "Thu thập dữ liệu linh hoạt"
 
-#: app/templates/landing.html:545
+#: app/templates/landing.html:514
 msgid ""
 "Support diverse survey forms, multiple data formats, and adaptable "
 "workflows that\n"
@@ -1310,11 +1052,11 @@ msgstr ""
 "Hỗ trợ nhiều biểu mẫu khảo sát, nhiều định dạng dữ liệu và quy trình làm "
 "việc linh hoạt phù hợp với các nhu cầu vận hành khác nhau."
 
-#: app/templates/landing.html:550
+#: app/templates/landing.html:519
 msgid "Open Source and Customizable"
 msgstr "Mã nguồn mở và có thể tùy chỉnh"
 
-#: app/templates/landing.html:552
+#: app/templates/landing.html:521
 msgid ""
 "Adapt Field-TM to your own survey logic, data structures, and integration"
 "\n"
@@ -1323,11 +1065,11 @@ msgstr ""
 "Điều chỉnh Field-TM theo logic khảo sát, cấu trúc dữ liệu và yêu cầu tích"
 " hợp của riêng bạn."
 
-#: app/templates/landing.html:557
+#: app/templates/landing.html:526
 msgid "Entity-Level Tracking"
 msgstr "Theo dõi ở cấp thực thể"
 
-#: app/templates/landing.html:559
+#: app/templates/landing.html:528
 msgid ""
 "Monitor survey progress at task and feature level so managers can make "
 "informed\n"
@@ -1336,19 +1078,19 @@ msgstr ""
 "Theo dõi tiến độ khảo sát ở cấp nhiệm vụ và đối tượng để các nhà quản lý "
 "có thể nhanh chóng đưa ra quyết định chính xác."
 
-#: app/templates/landing.html:567
+#: app/templates/landing.html:536
 msgid "Who is it for?"
 msgstr "Dành cho ai?"
 
-#: app/templates/landing.html:570
+#: app/templates/landing.html:539
 msgid "Project Manager"
 msgstr "Quản lý dự án"
 
-#: app/templates/landing.html:571
+#: app/templates/landing.html:540
 msgid "Create and coordinate field campaigns"
 msgstr "Tạo và điều phối các chiến dịch hiện trường"
 
-#: app/templates/landing.html:573
+#: app/templates/landing.html:542
 msgid ""
 "Project managers use Field-TM to set up mapping projects, define areas of"
 " interest,\n"
@@ -1358,31 +1100,31 @@ msgstr ""
 "định khu vực quan tâm, thiết kế biểu mẫu khảo sát và chia công việc thành"
 " các nhiệm vụ dễ quản lý."
 
-#: app/templates/landing.html:577
+#: app/templates/landing.html:546
 msgid "Define a project area and upload or choose a survey form"
 msgstr "Xác định khu vực dự án và tải lên hoặc chọn biểu mẫu khảo sát"
 
-#: app/templates/landing.html:578
+#: app/templates/landing.html:547
 msgid "Split the area into tasks and generate a data extract"
 msgstr "Chia khu vực thành các nhiệm vụ và tạo bản trích xuất dữ liệu"
 
-#: app/templates/landing.html:579
+#: app/templates/landing.html:548
 msgid "Publish the project to ODK Central or QFieldCloud"
 msgstr "Xuất bản dự án lên ODK Central hoặc QFieldCloud"
 
-#: app/templates/landing.html:580
+#: app/templates/landing.html:549
 msgid "Share a QR code so mappers can start collecting data"
 msgstr "Chia sẻ mã QR để người lập bản đồ có thể bắt đầu thu thập dữ liệu"
 
-#: app/templates/landing.html:584
+#: app/templates/landing.html:553
 msgid "Field Mapper"
 msgstr "Người lập bản đồ hiện trường"
 
-#: app/templates/landing.html:585
+#: app/templates/landing.html:554
 msgid "Collect data in the field with your phone"
 msgstr "Thu thập dữ liệu ngoài hiện trường bằng điện thoại của bạn"
 
-#: app/templates/landing.html:587
+#: app/templates/landing.html:556
 msgid ""
 "Mappers do not need to log in to Field-TM. Once a project manager "
 "publishes a\n"
@@ -1393,35 +1135,35 @@ msgstr ""
 " bản một dự án, họ có thể truy cập trực tiếp từ ứng dụng di động mình "
 "chọn."
 
-#: app/templates/landing.html:591
+#: app/templates/landing.html:560
 msgid "Scan the QR code shared by your project manager"
 msgstr "Quét mã QR do quản lý dự án của bạn chia sẻ"
 
-#: app/templates/landing.html:592
+#: app/templates/landing.html:561
 msgid "The project loads automatically in ODK Collect or QField"
 msgstr "Dự án sẽ tự động tải trong ODK Collect hoặc QField"
 
-#: app/templates/landing.html:593
+#: app/templates/landing.html:562
 msgid "Navigate to your assigned task area and collect data"
 msgstr "Đi tới khu vực nhiệm vụ được giao và thu thập dữ liệu"
 
-#: app/templates/landing.html:594
+#: app/templates/landing.html:563
 msgid "Submit your survey, which goes straight to the server"
 msgstr "Gửi khảo sát của bạn, dữ liệu sẽ đi thẳng đến máy chủ"
 
-#: app/templates/landing.html:601
+#: app/templates/landing.html:570
 msgid "Field-TM Use Cases"
 msgstr "Các trường hợp sử dụng Field-TM"
 
-#: app/templates/landing.html:606
+#: app/templates/landing.html:575
 msgid "Field mapping in progress"
 msgstr "Lập bản đồ hiện trường đang diễn ra"
 
-#: app/templates/landing.html:611
+#: app/templates/landing.html:580
 msgid "1. Community Mapping"
 msgstr "1. Lập bản đồ cộng đồng"
 
-#: app/templates/landing.html:613
+#: app/templates/landing.html:582
 msgid ""
 "Field Tasking Manager empowers communities to map informal settlements, "
 "public\n"
@@ -1431,11 +1173,11 @@ msgstr ""
 "cư không chính thức, cơ sở công cộng và dịch vụ địa phương nhằm phục vụ "
 "quy hoạch bao trùm."
 
-#: app/templates/landing.html:618
+#: app/templates/landing.html:587
 msgid "2. Urban Planning and Management"
 msgstr "2. Quy hoạch và quản lý đô thị"
 
-#: app/templates/landing.html:620
+#: app/templates/landing.html:589
 msgid ""
 "Build smarter cities with coordinated surveys of houses, roads, and "
 "utilities\n"
@@ -1445,11 +1187,11 @@ msgstr ""
 " đường sá và hạ tầng tiện ích thông qua các nhiệm vụ lập bản đồ rõ ràng, "
 "dễ quản lý."
 
-#: app/templates/landing.html:625
+#: app/templates/landing.html:594
 msgid "3. Disaster Response and Recovery"
 msgstr "3. Ứng phó và phục hồi sau thảm họa"
 
-#: app/templates/landing.html:627
+#: app/templates/landing.html:596
 msgid ""
 "Rapidly map damaged infrastructure after disasters, coordinate "
 "volunteers, and\n"
@@ -1458,97 +1200,139 @@ msgstr ""
 "Nhanh chóng lập bản đồ hạ tầng bị hư hại sau thiên tai, điều phối tình "
 "nguyện viên và cung cấp dữ liệu đáng tin cậy cho hoạt động cứu trợ."
 
-#: app/templates/landing.html:636
+#: app/templates/landing.html:605
 msgid "Resources"
 msgstr "Tài nguyên"
 
-#: app/templates/landing.html:644
+#: app/templates/landing.html:613
 msgid "Data Prep"
 msgstr "Chuẩn bị dữ liệu"
 
-#: app/templates/landing.html:645
+#: app/templates/landing.html:614
 msgid "HOT Export Tool"
 msgstr "Công cụ xuất HOT"
 
-#: app/templates/landing.html:647
+#: app/templates/landing.html:616
 msgid "Download task-ready geospatial data extracts for your project area."
 msgstr ""
 "Tải xuống các bản trích xuất dữ liệu địa không gian sẵn sàng cho nhiệm vụ"
 " của khu vực dự án."
 
-#: app/templates/landing.html:656 app/templates/landing.html:668
+#: app/templates/landing.html:625 app/templates/landing.html:637
 msgid "Documentation"
 msgstr "Tài liệu"
 
-#: app/templates/landing.html:657
+#: app/templates/landing.html:626
 msgid "ODK Central Guide"
 msgstr "Hướng dẫn ODK Central"
 
-#: app/templates/landing.html:659
+#: app/templates/landing.html:628
 msgid "Learn how to manage forms, app users, and field submissions in ODK."
 msgstr ""
 "Tìm hiểu cách quản lý biểu mẫu, người dùng ứng dụng và bài nộp ngoài hiện"
 " trường trong ODK."
 
-#: app/templates/landing.html:669
+#: app/templates/landing.html:638
 msgid "QField Guide"
 msgstr "Hướng dẫn QField"
 
-#: app/templates/landing.html:671
+#: app/templates/landing.html:640
 msgid "Set up QFieldCloud projects and mobile workflows for offline mapping."
 msgstr ""
 "Thiết lập các dự án QFieldCloud và quy trình làm việc trên di động cho "
 "lập bản đồ ngoại tuyến."
 
-#: app/templates/landing.html:681
-msgid "Need assistance?"
-msgstr "Cần hỗ trợ?"
+#: app/templates/landing.html:648 app/templates/landing.html:661
+msgid "Join the Community"
+msgstr ""
 
-#: app/templates/landing.html:682
-msgid "Email:"
-msgstr "Thư điện tử:"
+#: app/templates/landing.html:650
+msgid ""
+"Field-TM is built in the open with mappers, developers and partners "
+"around the world.\n"
+"        Come and say hello on the HOTOSM Slack."
+msgstr ""
 
-#: app/templates/layout.html:13
+#: app/templates/layout.html:14
 msgid "Coordinated field mapping for Open Mapping campaigns."
 msgstr "Lập bản đồ hiện trường phối hợp cho các chiến dịch Open Mapping."
 
-#: app/templates/layout.html:197 app/templates/login.html:1
+#: app/templates/layout.html:125
+msgid "Login off (dev)"
+msgstr "Đã tắt đăng nhập (dev)"
+
+#: app/templates/layout.html:151
+msgid "Please confirm"
+msgstr "Vui lòng xác nhận"
+
+#: app/templates/layout.html:154 app/templates/new_project_custom.html:147
+#: app/templates/partials/project_details/fragments/task_sync_confirm.html:36
+#: app/templates/partials/project_details/setup_steps/step5_finalize.html:88
+#: app/templates/partials/project_details/setup_steps/step5_finalize.html:157
+msgid "Cancel"
+msgstr "Hủy"
+
+#: app/templates/layout.html:156
+msgid "Confirm"
+msgstr "Xác nhận"
+
+#: app/templates/layout.html:161
+msgid "Need help or have a request?"
+msgstr "Cần trợ giúp hoặc có yêu cầu?"
+
+#: app/templates/layout.html:163
+msgid "Submit a tech request"
+msgstr "Gửi yêu cầu kỹ thuật"
+
+#: app/templates/layout.html:167 app/templates/layout.html:289
+msgid "Docs"
+msgstr "Tài liệu"
+
+#: app/templates/layout.html:287
+msgid "Create project"
+msgstr "Tạo dự án"
+
+#: app/templates/layout.html:288
+msgid "Task planner"
+msgstr "Trình lập kế hoạch nhiệm vụ"
+
+#: app/templates/layout.html:291
+msgid "Report a bug"
+msgstr "Báo lỗi"
+
+#: app/templates/login.html:1
 msgid "Login"
 msgstr "Đăng nhập"
 
-#: app/templates/layout.html:275
-msgid "Projects"
-msgstr "Dự án"
-
-#: app/templates/layout.html:289
-msgid "QField Admin"
-msgstr "Quản trị QField"
-
-#: app/templates/login.html:5
+#: app/templates/login.html:7
 msgid "Sign in to Field-TM"
 msgstr "Đăng nhập vào Field-TM"
 
-#: app/templates/login.html:8
+#: app/templates/login.html:18
 msgid "Redirecting to the centralized login service."
 msgstr "Đang chuyển hướng đến dịch vụ đăng nhập tập trung."
 
-#: app/templates/login.html:9
+#: app/templates/login.html:20
 msgid "Continue to login"
 msgstr "Tiếp tục đăng nhập"
 
-#: app/templates/login.html:17
+#: app/templates/login.html:30
 msgid "Authentication is disabled on this deployment."
 msgstr "Xác thực đã bị tắt trên bản triển khai này."
 
-#: app/templates/login.html:20
+#: app/templates/login.html:34
 msgid "Back to home"
 msgstr "Quay lại trang chủ"
 
-#: app/templates/new_project_chooser.html:4
+#: app/templates/new_project_chooser.html:7
+msgid "More details about this option"
+msgstr "Thêm chi tiết về tùy chọn này"
+
+#: app/templates/new_project_chooser.html:12
 msgid "What do you want to map?"
 msgstr "Bạn muốn lập bản đồ gì?"
 
-#: app/templates/new_project_chooser.html:6
+#: app/templates/new_project_chooser.html:14
 msgid ""
 "Pick the option that fits your project. You can change your mind later by"
 " starting over."
@@ -1556,72 +1340,38 @@ msgstr ""
 "Chọn tùy chọn phù hợp với dự án của bạn. Bạn có thể đổi ý sau bằng cách "
 "bắt đầu lại."
 
-#: app/templates/new_project_chooser.html:20
-#: app/templates/new_project_chooser.html:32
+#: app/templates/new_project_chooser.html:27
+#: app/templates/new_project_chooser.html:44
 msgid "Add tags to OSM buildings"
 msgstr "Thêm thẻ vào tòa nhà OSM"
 
-#: app/templates/new_project_chooser.html:23
+#: app/templates/new_project_chooser.html:33
 msgid "Quickest way to start. Just draw your area on the map and you're done."
 msgstr ""
 "Cách nhanh nhất để bắt đầu. Chỉ cần vẽ khu vực của bạn trên bản đồ là "
 "xong."
 
-#: app/templates/new_project_chooser.html:27
+#: app/templates/new_project_chooser.html:37
 msgid "Use building outlines already in OpenStreetMap"
 msgstr "Sử dụng đường viền tòa nhà đã có trong OpenStreetMap"
 
-#: app/templates/new_project_chooser.html:28
+#: app/templates/new_project_chooser.html:38
 msgid "Includes a ready-made survey to add OSM tags to existing buildings"
 msgstr ""
 "Bao gồm một cuộc khảo sát được thực hiện sẵn để thêm thẻ OSM vào các tòa "
 "nhà hiện có"
 
-#: app/templates/new_project_chooser.html:29
+#: app/templates/new_project_chooser.html:39
 msgid "Fill in gaps for unmapped buildings during digitisation"
 msgstr ""
 "Lấp đầy khoảng trống cho các tòa nhà chưa được lập bản đồ trong quá trình"
 " số hóa"
 
-#: app/templates/new_project_chooser.html:38
-#: app/templates/new_project_chooser.html:97
-msgid "More details about this option"
-msgstr "Thêm chi tiết về tùy chọn này"
-
-#: app/templates/new_project_chooser.html:44
-msgid "How this option is set up"
-msgstr "Cách thiết lập tùy chọn này"
-
-#: app/templates/new_project_chooser.html:46
-msgid "Mapping happens in QField on Android."
-msgstr "Ánh xạ xảy ra trong QField trên Android."
-
-#: app/templates/new_project_chooser.html:48
-msgid ""
-"The area is split into tasks of ~10 buildings each, using roads, rivers,\n"
-"              railways and airstrips as boundaries."
-msgstr ""
-"Khu vực này được chia thành các nhiệm vụ, mỗi tòa có khoảng 10 tòa nhà, "
-"sử dụng đường, sông,\n"
-"              đường sắt và đường băng làm ranh giới."
-
 #: app/templates/new_project_chooser.html:51
-msgid "Photo upload is enabled but optional."
-msgstr "Tải ảnh lên được bật nhưng tùy chọn."
-
-#: app/templates/new_project_chooser.html:52
-msgid "A basemap is generated automatically for offline use (if available)."
-msgstr "Bản đồ cơ sở được tạo tự động để sử dụng ngoại tuyến (nếu có)."
-
-#: app/templates/new_project_chooser.html:55
-msgid "Preview the building survey in XLSForm Editor →"
-msgstr "Xem trước bản khảo sát tòa nhà trong XLSForm Editor →"
-
-#: app/templates/new_project_chooser.html:71
 msgid "Something else"
 msgstr "Nội dung khác"
 
-#: app/templates/new_project_chooser.html:74
+#: app/templates/new_project_chooser.html:57
 msgid ""
 "For anything that isn't tagging OSM buildings - bring your own survey, or"
 " use one\n"
@@ -1631,7 +1381,7 @@ msgstr ""
 "khảo sát của riêng bạn hoặc sử dụng một bản khảo sát\n"
 "          do cộng đồng đóng góp."
 
-#: app/templates/new_project_chooser.html:80
+#: app/templates/new_project_chooser.html:63
 msgid ""
 "Other OpenStreetMap features - roads, water points, schools, healthcare, "
 "and\n"
@@ -1641,7 +1391,7 @@ msgstr ""
 " sóc sức khỏe và\n"
 "            hơn thế nữa"
 
-#: app/templates/new_project_chooser.html:84
+#: app/templates/new_project_chooser.html:67
 msgid ""
 "Non-OSM surveys - vaccination campaigns, census mapping, healthcare "
 "facility\n"
@@ -1651,35 +1401,71 @@ msgstr ""
 "sở chăm sóc sức khỏe\n"
 "            kiểm toán, kiểm tra cơ sở hạ tầng"
 
-#: app/templates/new_project_chooser.html:87
+#: app/templates/new_project_chooser.html:70
 msgid "Bring your own map data, or start with an empty map"
 msgstr "Mang theo dữ liệu bản đồ của riêng bạn, hoặc bắt đầu với bản đồ trống"
 
-#: app/templates/new_project_chooser.html:88
+#: app/templates/new_project_chooser.html:71
 msgid "Control how the area is divided up for mappers"
 msgstr "Kiểm soát cách chia khu vực cho người lập bản đồ"
 
-#: app/templates/new_project_chooser.html:91
+#: app/templates/new_project_chooser.html:72
+msgid "Use QField, ODK or another app such as Every Door or StreetComplete"
+msgstr "Dùng QField, ODK hoặc ứng dụng khác như Every Door hay StreetComplete"
+
+#: app/templates/new_project_chooser.html:82
 msgid "Set up a custom project"
 msgstr "Tìm dự án…"
 
-#: app/templates/new_project_chooser.html:103
+#: app/templates/new_project_chooser.html:89
+msgid "How this option is set up"
+msgstr "Cách thiết lập tùy chọn này"
+
+#: app/templates/new_project_chooser.html:91
+msgid "Mapping happens in QField on Android."
+msgstr "Ánh xạ xảy ra trong QField trên Android."
+
+#: app/templates/new_project_chooser.html:93
+msgid ""
+"The area is split into tasks of ~10 buildings each, using roads, rivers, "
+"railways\n"
+"          and airstrips as boundaries."
+msgstr ""
+"Khu vực được chia thành các nhiệm vụ khoảng 10 tòa nhà mỗi nhiệm vụ, dùng"
+" đường, sông, đường sắt và đường băng làm ranh giới."
+
+#: app/templates/new_project_chooser.html:96
+msgid "Photo upload is enabled but optional."
+msgstr "Tải ảnh lên được bật nhưng tùy chọn."
+
+#: app/templates/new_project_chooser.html:97
+msgid "A basemap is generated automatically for offline use (if available)."
+msgstr "Bản đồ cơ sở được tạo tự động để sử dụng ngoại tuyến (nếu có)."
+
+#: app/templates/new_project_chooser.html:100
+msgid "Preview the building survey in XLSForm Editor →"
+msgstr "Xem trước bản khảo sát tòa nhà trong XLSForm Editor →"
+
+#: app/templates/new_project_chooser.html:108
 msgid "Where to find a survey"
 msgstr "Tìm khảo sát ở đâu"
 
-#: app/templates/new_project_chooser.html:105
+#: app/templates/new_project_chooser.html:110
 msgid "Upload your own XLSForm, or"
 msgstr "Tải lên XLSForm của riêng bạn hoặc"
 
-#: app/templates/new_project_chooser.html:108
+#: app/templates/new_project_chooser.html:113
 msgid "Browse the community XLSForm gallery →"
 msgstr "Duyệt thư viện XLSForm cộng đồng →"
 
-#: app/templates/new_project_chooser.html:112
-msgid "Mapping can use QField (iOS + Android) or ODK Collect (Android only)."
+#: app/templates/new_project_chooser.html:117
+msgid ""
+"Pick from QField, ODK Collect and other apps. We recommend one based on "
+"what you\n"
+"          map."
 msgstr ""
-"Ánh xạ có thể sử dụng QField (iOS + Android) hoặc ODK Collect (chỉ dành "
-"cho Android)."
+"Chọn từ QField, ODK Collect và các ứng dụng khác. Chúng tôi sẽ gợi ý một "
+"ứng dụng dựa trên những gì bạn lập bản đồ."
 
 #: app/templates/new_project_custom.html:1
 msgid "Create Custom Project"
@@ -1690,19 +1476,19 @@ msgstr "Tạo dự án"
 msgid "Back"
 msgstr "Quay lại"
 
-#: app/templates/new_project_custom.html:7
+#: app/templates/new_project_custom.html:6
 msgid "Set up your project"
 msgstr "Khám phá dự án"
 
-#: app/templates/new_project_custom.html:9
+#: app/templates/new_project_custom.html:8
 msgid ""
 "Just the basics on this page: what you're mapping, where, and which app "
 "mappers will use.\n"
-"    You'll pick your survey questions and map data on the next page."
+"    You'll set up the survey, map data and tasks on the next page."
 msgstr ""
-"Chỉ những thông tin cơ bản trên trang này: bạn đang lập bản đồ gì, ở đâu,"
-" và người lập bản đồ sẽ dùng ứng dụng nào. Bạn sẽ chọn câu hỏi khảo sát "
-"và dữ liệu bản đồ ở trang tiếp theo."
+"Trang này chỉ có những điều cơ bản: bạn lập bản đồ gì, ở đâu và người lập"
+" bản đồ sẽ dùng ứng dụng nào. Bạn sẽ thiết lập khảo sát, dữ liệu bản đồ "
+"và nhiệm vụ ở trang tiếp theo."
 
 #: app/templates/new_project_custom.html:32
 msgid "About your project"
@@ -1717,19 +1503,20 @@ msgstr ""
 "Đặt tên rõ ràng và viết tóm tắt ngắn để người lập bản đồ biết dự án nói "
 "về gì."
 
-#: app/templates/new_project_custom.html:40
+#: app/templates/new_project_custom.html:43
 msgid "Project name"
 msgstr "Tên dự án"
 
-#: app/templates/new_project_custom.html:45
+#: app/templates/new_project_custom.html:44
 msgid "e.g. Buildings in West Nairobi"
 msgstr "ví dụ: Tòa nhà ở Tây Nairobi"
 
 #: app/templates/new_project_custom.html:53
+#: app/templates/new_project_custom.html:82
 msgid "What are you mapping?"
 msgstr "Sẵn sàng lập bản đồ"
 
-#: app/templates/new_project_custom.html:58
+#: app/templates/new_project_custom.html:54
 msgid ""
 "A short description. e.g. Mapping water points and toilets in informal "
 "settlements."
@@ -1737,60 +1524,75 @@ msgstr ""
 "Mô tả ngắn. ví dụ: Lập bản đồ điểm nước và nhà vệ sinh trong các khu định"
 " cư không chính thức."
 
-#: app/templates/new_project_custom.html:67
+#: app/templates/new_project_custom.html:65
 msgid "Which app will mappers use?"
 msgstr "Người lập bản đồ sẽ dùng ứng dụng nào?"
 
-#: app/templates/new_project_custom.html:69
-msgid "Pick the app you want mappers to install on their phone to do the survey."
+#: app/templates/new_project_custom.html:67
+msgid "Answer three quick questions for a recommendation, or pick any app below."
 msgstr ""
-"Chọn ứng dụng bạn muốn người lập bản đồ cài trên điện thoại để thực hiện "
-"khảo sát."
+"Trả lời ba câu hỏi nhanh để nhận gợi ý, hoặc chọn bất kỳ ứng dụng nào bên"
+" dưới."
 
-#: app/templates/new_project_custom.html:88
-#: app/templates/new_project_custom.html:120
-msgid "Available platforms"
-msgstr "Nền tảng có sẵn"
+#: app/templates/new_project_custom.html:85
+msgid "Buildings"
+msgstr "Tòa nhà"
 
-#: app/templates/new_project_custom.html:99
-msgid ""
-"Powerful GIS-style mapping app, including geometry editing, but with a "
-"simple\n"
-"                mapping pathway enabled via our HOT plugin."
-msgstr ""
-"Ứng dụng lập bản đồ kiểu GIS mạnh mẽ, bao gồm chỉnh sửa hình học, nhưng "
-"có quy trình lập bản đồ đơn giản được bật qua plugin HOT của chúng tôi."
+#: app/templates/new_project_custom.html:85
+msgid "Roads"
+msgstr "Đường"
 
-#: app/templates/new_project_custom.html:123
-msgid "Android only"
-msgstr "Chỉ dành cho Android"
+#: app/templates/new_project_custom.html:86
+msgid "Rivers"
+msgstr "Sông"
 
-#: app/templates/new_project_custom.html:127
-msgid ""
-"Simple form-based survey app. Best for straightforward question-and-"
-"answer\n"
-"                surveys."
-msgstr ""
-"Ứng dụng khảo sát đơn giản dựa trên biểu mẫu. Phù hợp nhất cho khảo sát "
-"hỏi đáp trực tiếp."
+#: app/templates/new_project_custom.html:86
+msgid "Points of interest"
+msgstr "Điểm quan tâm"
 
-#: app/templates/new_project_custom.html:136
+#: app/templates/new_project_custom.html:86
+msgid "Other"
+msgstr "Khác"
+
+#: app/templates/new_project_custom.html:93
+msgid "Will the data go into OpenStreetMap?"
+msgstr "Dữ liệu sẽ được đưa vào OpenStreetMap?"
+
+#: app/templates/new_project_custom.html:96
+#: app/templates/new_project_custom.html:105
+msgid "Yes"
+msgstr "Có"
+
+#: app/templates/new_project_custom.html:97
+#: app/templates/new_project_custom.html:106
+msgid "No"
+msgstr "Không"
+
+#: app/templates/new_project_custom.html:102
+msgid "Is it already well mapped in OpenStreetMap?"
+msgstr "Khu vực đã được lập bản đồ tốt trên OpenStreetMap chưa?"
+
+#: app/templates/new_project_custom.html:107
+msgid "Not sure"
+msgstr "Không chắc"
+
+#: app/templates/new_project_custom.html:116
 msgid "Where are you mapping?"
 msgstr "Sẵn sàng lập bản đồ"
 
-#: app/templates/new_project_custom.html:138
+#: app/templates/new_project_custom.html:118
 msgid "Draw the area mappers will cover. Smaller areas are easier to coordinate."
 msgstr "Vẽ khu vực mà người lập bản đồ sẽ phủ. Khu vực nhỏ hơn dễ điều phối hơn."
 
-#: app/templates/new_project_custom.html:145
+#: app/templates/new_project_custom.html:126
 msgid "Tags"
 msgstr "Hashtag"
 
-#: app/templates/new_project_custom.html:147
+#: app/templates/new_project_custom.html:126
 msgid "optional"
 msgstr "tùy chọn"
 
-#: app/templates/new_project_custom.html:151
+#: app/templates/new_project_custom.html:128
 msgid ""
 "Add tags so other people can find your project. Tags are like #buildings "
 "or\n"
@@ -1799,34 +1601,38 @@ msgstr ""
 "Thêm thẻ để người khác có thể tìm thấy dự án của bạn. Thẻ giống như "
 "#buildings hoặc #campaign-2026."
 
-#: app/templates/new_project_custom.html:157
+#: app/templates/new_project_custom.html:135
 msgid "Type a tag and press Enter"
 msgstr "Nhập hashtag và nhấn Enter hoặc dấu phẩy"
 
-#: app/templates/new_project_custom.html:162
+#: app/templates/new_project_custom.html:136
 msgid "Press Enter or comma after each tag. Click × on a tag to remove it."
 msgstr ""
 "Nhập hashtag và nhấn Enter hoặc dấu phẩy để thêm. Nhấp vào × trên thẻ để "
 "xóa."
 
-#: app/templates/new_project_custom.html:168
-#: app/templates/partials/project_details/setup_steps/step2_form.html:82
+#: app/templates/new_project_custom.html:144
+#: app/templates/partials/project_details/setup_steps/step2_form.html:134
 msgid "Continue"
 msgstr "Tiếp tục"
 
-#: app/templates/new_project_custom.html:170
+#: app/templates/new_project_custom.html:150
 msgid "Creating..."
 msgstr "Đang tạo..."
 
-#: app/templates/new_project_custom.html:180
+#: app/templates/new_project_custom.html:158
 msgid "Something went wrong. Please try again."
 msgstr "Đã xảy ra sự cố. Vui lòng thử lại."
 
-#: app/templates/new_project_custom.html:311
+#: app/templates/new_project_custom.html:312
 msgid "A project with this name already exists. Please choose a different name."
 msgstr "Đã có một dự án với tên này. Vui lòng chọn tên khác."
 
-#: app/templates/new_project_custom.html:395
+#: app/templates/new_project_custom.html:386
+msgid "Project name is required."
+msgstr "Bắt buộc nhập tên dự án."
+
+#: app/templates/new_project_custom.html:396
 msgid "Description is required."
 msgstr "Mô tả là bắt buộc."
 
@@ -1834,11 +1640,11 @@ msgstr "Mô tả là bắt buộc."
 msgid "Quick Setup - OSM Buildings"
 msgstr "Cài đặt nhanh - Tòa nhà OSM"
 
-#: app/templates/new_project_simple.html:7
+#: app/templates/new_project_simple.html:6
 msgid "Map buildings"
 msgstr "Công trình OSM"
 
-#: app/templates/new_project_simple.html:9
+#: app/templates/new_project_simple.html:8
 msgid ""
 "Just draw the area you want to map. We'll set everything up for you using"
 " building\n"
@@ -1848,11 +1654,11 @@ msgstr ""
 "bằng đường viền tòa nhà từ OpenStreetMap và biểu mẫu khảo sát sẵn cho tòa"
 " nhà."
 
-#: app/templates/new_project_simple.html:14
+#: app/templates/new_project_simple.html:13
 msgid "This is only for mapping buildings."
 msgstr "Tùy chọn này chỉ dùng để lập bản đồ tòa nhà."
 
-#: app/templates/new_project_simple.html:15
+#: app/templates/new_project_simple.html:14
 msgid ""
 "If you want to map something else (like roads or water points), use your "
 "own survey\n"
@@ -1861,15 +1667,15 @@ msgstr ""
 "Nếu bạn muốn lập bản đồ nội dung khác (như đường hoặc điểm nước), dùng "
 "câu hỏi khảo sát của riêng bạn, hoặc mang dữ liệu bản đồ của riêng bạn,"
 
-#: app/templates/new_project_simple.html:17
+#: app/templates/new_project_simple.html:16
 msgid "set up a custom project instead"
 msgstr "hãy thiết lập dự án tùy chỉnh thay thế"
 
-#: app/templates/new_project_simple.html:46
+#: app/templates/new_project_simple.html:45
 msgid "Switch to Custom Project"
 msgstr "Gắn vào dự án QField"
 
-#: app/templates/new_project_simple.html:55
+#: app/templates/new_project_simple.html:48
 msgid "Creating project and preparing map..."
 msgstr "Đang tạo dự án và chuẩn bị bản đồ..."
 
@@ -1877,151 +1683,135 @@ msgstr "Đang tạo dự án và chuẩn bị bản đồ..."
 msgid "Creating Project"
 msgstr "Đang tạo dự án"
 
-#: app/templates/partials/new_project/creating_fragment.html:11
-#: app/templates/project_details.html:6 app/templates/project_details.html:294
-#: app/templates/project_details.html:305
+#: app/templates/partials/new_project/creating_fragment.html:10
+#: app/templates/project_details.html:4
 msgid "Back to Projects"
 msgstr "Quay lại dự án"
 
-#: app/templates/project_details.html:41
+#: app/templates/project_details.html:34
 msgid ""
-"Trigger a fresh QFieldCloud package and download the project data as a "
-"single GeoJSON file."
+"Download all submissions as a single GeoJSON file, for QGIS, uMap and "
+"other tools."
 msgstr ""
-"Kích hoạt gói QFieldCloud mới và tải xuống dữ liệu dự án dưới dạng một "
-"tệp GeoJSON."
 
-#: app/templates/project_details.html:44
+#: app/templates/project_details.html:38
 msgid "Export Data"
 msgstr "Xuất dữ liệu"
 
-#: app/templates/project_details.html:87 app/templates/project_details.html:95
-msgid ""
-"Packaging project on QFieldCloud - this may take a minute, please be "
-"patient..."
-msgstr "Dự án đóng gói trên QFieldCloud - quá trình này có thể mất một phút, hãy kiên nhẫn..."
+#: app/templates/project_details.html:45
+msgid "This project is still being created. Refresh the page in a minute or two."
+msgstr "Dự án này vẫn đang được tạo. Hãy tải lại trang sau một hai phút."
 
-#: app/templates/project_details.html:96
+#: app/templates/partials/new_project/creating_fragment.html:4
+#: app/templates/project_details.html:49
+msgid "Project creation failed."
+msgstr "Tạo dự án thất bại."
+
+#: app/templates/partials/new_project/creating_fragment.html:5
+#: app/templates/project_details.html:50
+msgid "An unexpected error occurred."
+msgstr "Đã xảy ra lỗi không mong muốn."
+
+#: app/templates/project_details.html:51
+msgid "Create the project again, or contact an admin if this keeps happening."
+msgstr ""
+"Hãy tạo lại dự án, hoặc liên hệ quản trị viên nếu điều này tiếp tục xảy "
+"ra."
+
+#: app/templates/project_details.html:61
+msgid "Gathering submissions - this may take a minute, please be patient..."
+msgstr ""
+
+#: app/templates/project_details.html:62
 msgid "✓ Download started."
 msgstr "✓ Bắt đầu tải xuống."
 
-#: app/templates/project_details.html:97
+#: app/templates/project_details.html:63
 msgid "Export failed:"
 msgstr "Xuất không thành công:"
 
-#: app/templates/project_details.html:98
+#: app/templates/project_details.html:64
 msgid "Network error while exporting. Please try again."
 msgstr "Lỗi mạng khi xuất. Vui lòng thử lại."
 
-#: app/templates/project_details.html:174
-msgid "Project Metadata"
-msgstr "Siêu dữ liệu dự án"
-
-#: app/templates/project_details.html:176
-msgid "Project metadata and setup information for managers."
-msgstr "Siêu dữ liệu dự án và thông tin thiết lập dành cho quản lý."
-
-#: app/templates/project_details.html:194
+#: app/templates/project_details.html:123
 msgid "Project ID"
 msgstr "ID dự án"
 
-#: app/templates/project_details.html:205
+#: app/templates/project_details.html:128
+msgid "Manager"
+msgstr "Quản lý"
+
+#: app/templates/project_details.html:133
 msgid "Created"
 msgstr "Đã tạo"
 
-#: app/templates/project_details.html:212
+#: app/templates/project_details.html:138
 msgid "Last Updated"
 msgstr "Cập nhật lần cuối"
 
-#: app/templates/project_details.html:223
-msgid "Hashtags"
-msgstr "Hashtag"
-
-#: app/templates/project_details.html:235
+#: app/templates/project_details.html:143
 msgid "External Project"
 msgstr "Dự án bên ngoài"
 
-#: app/templates/project_details.html:237
-msgid "Instance:"
-msgstr "Phiên bản:"
-
-#: app/templates/project_details.html:239
-msgid "Project ID:"
-msgstr "ID dự án:"
-
-#: app/templates/project_details.html:249
-#: app/templates/project_details.html:257
+#: app/templates/project_details.html:150
 msgid "View Project in ODK Central →"
 msgstr "Xem dự án trong ODK Central →"
 
-#: app/templates/project_details.html:264
-msgid "Manage QFieldCloud Project →"
-msgstr "Quản lý dự án QFieldCloud →"
+#: app/templates/project_details.html:153
+msgid "View Project in QFieldCloud →"
+msgstr "Xem dự án trên QFieldCloud →"
 
-#: app/templates/project_details.html:272
+#: app/templates/project_details.html:157
 msgid "View Project Externally →"
 msgstr "Xem dự án bên ngoài →"
 
-#: app/templates/project_details.html:288
-msgid "Delete this project in downstream and Field-TM? This cannot be undone."
-msgstr ""
-"Xóa dự án này ở hệ thống hạ nguồn và Field-TM? Không thể hoàn tác thao "
-"tác này."
+#: app/templates/project_details.html:175
+msgid "This project is not ready for mapping yet."
+msgstr "Dự án này chưa sẵn sàng để lập bản đồ."
 
-#: app/templates/project_details.html:291
-msgid "Delete Project"
+#: app/templates/project_details.html:185
+msgid ""
+"You can't change this form in Field-TM. To change it, edit the project in"
+" QGIS and sync\n"
+"    the updates."
+msgstr ""
+
+#: app/templates/project_details.html:189
+#: app/templates/project_details.html:207
+msgid "Delete project"
 msgstr "Xóa dự án"
 
-#: app/templates/project_details.html:302
+#: app/templates/project_details.html:192
+msgid ""
+"Deletes the project here and in the mapping app (ODK Central or "
+"QFieldCloud), including\n"
+"      data collected there. This cannot be undone."
+msgstr ""
+"Xóa dự án ở đây và trong ứng dụng lập bản đồ (ODK Central hoặc "
+"QFieldCloud), bao gồm cả dữ liệu đã thu thập ở đó. Không thể hoàn tác."
+
+#: app/templates/project_details.html:195
+msgid ""
+"Delete this project in Field-TM and in the mapping app, including\n"
+"    collected data? This cannot be undone."
+msgstr ""
+"Xóa dự án này trong Field-TM và trong ứng dụng lập bản đồ, bao gồm dữ "
+"liệu đã thu thập? Không thể hoàn tác."
+
+#: app/templates/project_details.html:197
+msgid "Deletes the project and its tasks. This cannot be undone."
+msgstr "Xóa dự án và các nhiệm vụ của dự án. Không thể hoàn tác."
+
+#: app/templates/project_details.html:198
+msgid "Delete this project and its tasks? This cannot be undone."
+msgstr "Xóa dự án này và các nhiệm vụ của nó? Không thể hoàn tác."
+
+#: app/templates/project_details.html:214
 msgid ""
 "The project you're looking for doesn't exist or you don't have permission"
-" to view\n"
-"        it."
-msgstr "Dự án bạn đang tìm không tồn tại hoặc bạn không có quyền xem."
-
-#: app/templates/qfc_admin.html:1 app/templates/qfc_admin.html:15
-msgid "QFieldCloud Admin"
-msgstr "Quản trị QFieldCloud"
-
-#: app/templates/qfc_admin.html:21
-msgid ""
-"This page is for managing the users in your QField project, after "
-"creation."
-msgstr ""
-"Trang này dùng để quản lý người dùng trong dự án QField của bạn sau khi "
-"tạo."
-
-#: app/templates/qfc_admin.html:25
-msgid "Enter your QFieldCloud credentials to manage collaborators."
-msgstr "Nhập thông tin QFieldCloud của bạn để quản lý cộng tác viên."
-
-#: app/templates/partials/project_details/setup_steps/step5_finalize.html:128
-#: app/templates/qfc_admin.html:36
-msgid "QField Cloud URL"
-msgstr "URL QField Cloud"
-
-#: app/templates/qfc_admin.html:46
-msgid "The base URL of your QFieldCloud instance (without /api/v1)."
-msgstr "URL gốc của phiên bản QFieldCloud của bạn (không có /api/v1)."
-
-#: app/templates/qfc_admin.html:54
-msgid "admin"
-msgstr "admin"
-
-#: app/templates/partials/project_details/setup_steps/step5_finalize.html:103
-#: app/templates/partials/project_details/setup_steps/step5_finalize.html:109
-#: app/templates/partials/project_details/setup_steps/step5_finalize.html:152
-#: app/templates/qfc_admin.html:59
-msgid "Password"
-msgstr "Mật khẩu"
-
-#: app/templates/qfc_admin.html:70
-msgid "Connect"
-msgstr "Kết nối"
-
-#: app/templates/qfc_admin.html:76
-msgid "Connecting…"
-msgstr "Đang kết nối…"
+" to view it."
+msgstr "Dự án bạn tìm không tồn tại hoặc bạn không có quyền xem."
 
 #: app/templates/partials/metrics.html:5
 msgid "Features Surveyed (Approximate)"
@@ -2043,23 +1833,33 @@ msgstr "Người dùng đã đăng ký"
 msgid "Supported Mapping Apps"
 msgstr "Ứng dụng lập bản đồ được hỗ trợ"
 
-#: app/templates/partials/new_project/creating_fragment.html:4
-msgid "Project creation failed."
-msgstr "Tạo dự án thất bại."
+#: app/templates/partials/new_project/app_picker.html:20
+msgid "Recommended"
+msgstr "Được đề xuất"
 
-#: app/templates/partials/new_project/creating_fragment.html:6
-msgid "An unexpected error occurred."
-msgstr "Đã xảy ra lỗi không mong muốn."
+#: app/templates/partials/new_project/app_picker.html:24
+msgid "Good for:"
+msgstr "Phù hợp cho:"
 
-#: app/templates/partials/new_project/creating_fragment.html:10
+#: app/templates/partials/new_project/app_picker.html:26
+msgid "Tasks sync to the app."
+msgstr "Nhiệm vụ được đồng bộ với ứng dụng."
+
+#: app/templates/partials/new_project/app_picker.html:26
+msgid ""
+"Mappers download task\n"
+"          files."
+msgstr "Người lập bản đồ tải tệp nhiệm vụ xuống."
+
+#: app/templates/partials/new_project/creating_fragment.html:8
 msgid "Try Again"
 msgstr "Thử lại"
 
-#: app/templates/partials/new_project/creating_fragment.html:23
+#: app/templates/partials/new_project/creating_fragment.html:24
 msgid "Setting up your project..."
 msgstr "Đang thiết lập dự án của bạn..."
 
-#: app/templates/partials/new_project/creating_fragment.html:25
+#: app/templates/partials/new_project/creating_fragment.html:26
 msgid ""
 "Downloading map data, splitting tasks, and preparing the QField project. "
 "This can take a\n"
@@ -2105,47 +1905,82 @@ msgstr "Không có GeoJSON nào được trả về từ quá trình xác thực
 msgid "You must draw or upload a project area on the map before submitting."
 msgstr "Bạn phải vẽ hoặc tải lên Area of Interest (AOI) trên bản đồ trước khi gửi."
 
-#: app/templates/partials/new_project/map_section.html:3
-msgid "Project Area"
-msgstr "Khu vực dự án"
+#: app/templates/partials/new_project/map_script.html:12
+msgid "Enter a Tasking Manager project ID first."
+msgstr "Hãy nhập ID dự án Tasking Manager trước."
 
-#: app/templates/partials/new_project/map_section.html:6
-msgid "Draw the area you want to map on the map below."
-msgstr "Vẽ khu vực bạn muốn lập bản đồ trên bản đồ bên dưới."
+#: app/templates/partials/new_project/map_script.html:13
+msgid "Could not load AOI from Tasking Manager."
+msgstr "Không thể tải khu vực quan tâm từ Tasking Manager."
 
-#: app/templates/partials/new_project/map_section.html:15
+#: app/templates/partials/new_project/map_script.html:14
+msgid ""
+"This looks like a task plan. After the project is created, upload the "
+"same file in the Tasks section to keep your tasks and assignments."
+msgstr ""
+
+#: app/templates/partials/new_project/map_section.html:5
 msgid "Draw Area"
 msgstr "Vẽ khu vực"
 
-#: app/templates/partials/new_project/map_section.html:18
+#: app/templates/partials/new_project/map_section.html:8
 msgid "Clear"
 msgstr "Xóa"
 
-#: app/templates/partials/new_project/map_section.html:32
-#: app/templates/partials/project_details/setup_steps/step2_form.html:89
-#: app/templates/partials/project_details/setup_steps/step3_data.html:72
-#: app/templates/partials/project_details/setup_steps/step4_split.html:36
+#: app/templates/partials/new_project/map_section.html:11
+msgid "Project Area"
+msgstr "Khu vực dự án"
+
+#: app/templates/partials/new_project/map_section.html:11
+msgid ""
+"Draw the area you want to\n"
+"      map on the map below."
+msgstr "Vẽ khu vực bạn muốn lập bản đồ trên bản đồ bên dưới."
+
+#: app/templates/partials/new_project/map_section.html:21
+#: app/templates/partials/project_details/setup_steps/step2_form.html:78
+#: app/templates/partials/project_details/setup_steps/step3_data.html:44
 msgid "More options"
 msgstr "Tùy chọn biểu mẫu:"
 
-#: app/templates/partials/new_project/map_section.html:39
-msgid "Upload your own map file (GeoJSON)"
-msgstr "Tải GeoJSON tùy chỉnh"
+#: app/templates/partials/new_project/map_section.html:24
+msgid "Upload a GeoJSON file"
+msgstr "Tải lên tệp GeoJSON"
 
-#: app/templates/partials/new_project/map_section.html:43
+#: app/templates/partials/new_project/map_section.html:26
 msgid ""
 "If you already have a map file with your area boundary, upload it here "
 "instead of\n"
-"        drawing."
+"          drawing."
 msgstr ""
-"Nếu bạn đã có tệp bản đồ với ranh giới khu vực, hãy tải lên tại đây thay "
-"vì vẽ."
+"Nếu bạn đã có tệp bản đồ chứa ranh giới khu vực, hãy tải lên tại đây thay"
+" vì vẽ."
 
-#: app/templates/partials/new_project/map_section.html:50
+#: app/templates/partials/new_project/map_section.html:32
+msgid "Upload your own map file (GeoJSON)"
+msgstr "Tải GeoJSON tùy chỉnh"
+
+#: app/templates/partials/new_project/map_section.html:40
+msgid "Load from a HOT Tasking Manager project"
+msgstr "Tải từ dự án HOT Tasking Manager"
+
+#: app/templates/partials/new_project/map_section.html:42
+msgid "Enter a HOT Tasking Manager project ID to load its area of interest."
+msgstr "Nhập ID dự án HOT Tasking Manager để tải khu vực quan tâm của dự án."
+
+#: app/templates/partials/new_project/map_section.html:51
+msgid "Tasking Manager project ID"
+msgstr "ID dự án Tasking Manager"
+
+#: app/templates/partials/new_project/map_section.html:54
+msgid "Load AOI"
+msgstr "Tải khu vực"
+
+#: app/templates/partials/new_project/map_section.html:61
 msgid "Combine multiple shapes into one"
 msgstr "Gộp nhiều hình thành một"
 
-#: app/templates/partials/new_project/map_section.html:55
+#: app/templates/partials/new_project/map_section.html:65
 msgid ""
 "Keep areas under 100 km² for best results. Very large areas (over 200 "
 "km²) may not\n"
@@ -2154,124 +1989,112 @@ msgstr ""
 "Giữ khu vực dưới 100 km² để có kết quả tốt nhất. Khu vực rất lớn (trên "
 "200 km²) có thể không tự động tải xuống toàn bộ dữ liệu bản đồ."
 
-#: app/templates/partials/project_details/basemap_section.html:2
+#: app/templates/partials/project_details/basemap_section.html:13
 msgid "Offline Basemap"
 msgstr "Bản đồ nền ngoại tuyến"
 
-#: app/templates/partials/project_details/basemap_section.html:4
+#: app/templates/partials/project_details/basemap_section.html:15
 msgid ""
 "Search HOT OpenAerialMap imagery for this AOI and generate an MBTiles "
 "basemap."
 msgstr "Tìm ảnh HOT OpenAerialMap cho AOI này và tạo một bản đồ nền MBTiles."
 
-#: app/templates/partials/project_details/basemap_section.html:32
-msgid ""
-"A basemap job is currently in progress. Wait for it to finish before "
-"starting a new search."
-msgstr ""
-"Hiện có một tác vụ bản đồ nền đang chạy. Hãy chờ tác vụ hoàn tất trước "
-"khi bắt đầu tìm kiếm mới."
-
-#: app/templates/partials/project_details/basemap_section.html:37
+#: app/templates/partials/project_details/basemap_section.html:27
 msgid "Search OAM Imagery"
 msgstr "Tìm ảnh OAM"
 
-#: app/templates/partials/project_details/basemap_section.html:41
+#: app/templates/partials/project_details/basemap_section.html:30
 msgid "Search is disabled while a basemap job is running."
 msgstr "Tìm kiếm bị tắt trong khi tác vụ bản đồ nền đang chạy."
 
-#: app/templates/partials/project_details/basemap_section.html:56
+#: app/templates/partials/project_details/basemap_section.html:44
 msgid "Basemap generation previously failed. Please search again and retry."
 msgstr "Việc tạo bản đồ nền trước đó đã thất bại. Vui lòng tìm lại và thử lại."
 
-#: app/templates/partials/project_details/basemap_section.html:60
+#: app/templates/partials/project_details/basemap_section.html:47
 msgid "No basemap selected yet."
 msgstr "Chưa có bản đồ nền nào được chọn."
 
-#: app/templates/partials/project_details/manager_setup_summary.html:3
+#: app/templates/partials/project_details/manager_setup_summary.html:1
 msgid "Manager Setup Summary"
 msgstr "Tóm tắt thiết lập quản lý"
 
-#: app/templates/partials/project_details/manager_setup_summary.html:6
+#: app/templates/partials/project_details/manager_setup_summary.html:4
 msgid "The project setup flow is complete and shown below for reference."
 msgstr ""
 "Quy trình thiết lập dự án đã hoàn tất và được hiển thị bên dưới để tham "
 "khảo."
 
-#: app/templates/partials/project_details/manager_setup_summary.html:14
-msgid "Project Location"
-msgstr "Vị trí dự án"
-
-#: app/templates/partials/project_details/manager_setup_summary.html:25
-#: app/templates/partials/project_details/setup_steps.html:65
+#: app/templates/partials/project_details/manager_setup_summary.html:7
+#: app/templates/partials/project_details/setup_steps.html:44
 msgid "Survey Form"
 msgstr "Biểu mẫu khảo sát"
 
-#: app/templates/partials/project_details/manager_setup_summary.html:28
-#: app/templates/partials/project_details/manager_setup_summary.html:39
-#: app/templates/partials/project_details/manager_setup_summary.html:50
-#: app/templates/partials/project_details/manager_setup_summary.html:61
-msgid "Complete"
-msgstr "Hoàn tất"
-
-#: app/templates/partials/project_details/manager_setup_summary.html:36
+#: app/templates/partials/project_details/manager_setup_summary.html:7
 msgid "Map Data"
 msgstr "Dữ liệu bản đồ"
 
-#: app/templates/partials/project_details/manager_setup_summary.html:47
+#: app/templates/partials/project_details/manager_setup_summary.html:7
+#: app/templates/partials/project_details/setup_steps.html:45
+#: app/templates/partials/project_details/setup_steps.html:46
+#: app/templates/partials/project_details/tasks_section.html:8
 msgid "Tasks"
-msgstr "ID nhiệm vụ"
+msgstr "Nhiệm vụ"
 
-#: app/templates/partials/project_details/manager_setup_summary.html:58
+#: app/templates/partials/project_details/manager_setup_summary.html:7
 msgid "Project Created"
 msgstr "Dự án đã tạo"
 
-#: app/templates/partials/project_details/manager_setup_summary.html:69
+#: app/templates/partials/project_details/manager_setup_summary.html:10
+msgid "Complete"
+msgstr "Hoàn tất"
+
+#: app/templates/partials/project_details/manager_setup_summary.html:16
 msgid ""
 "If you need to upload additional media files to this project, such as "
-"images and\n"
-"          videos, log into ODK Central and upload them in the form "
-"settings."
+"images and videos,\n"
+"      log into ODK Central and upload them in the form settings."
 msgstr ""
-"Nếu bạn cần tải lên thêm các tệp phương tiện như hình ảnh và video cho dự"
-" án này, hãy đăng nhập vào ODK Central và tải chúng lên trong phần cài "
-"đặt biểu mẫu."
+"Nếu bạn cần tải lên thêm tệp đa phương tiện cho dự án này, như hình ảnh "
+"và video, hãy đăng nhập ODK Central và tải lên trong phần cài đặt biểu "
+"mẫu."
 
 #: app/templates/partials/project_details/setup_steps.html:14
 msgid "Ready for Mapping"
 msgstr "Sẵn sàng lập bản đồ"
 
-#: app/templates/partials/project_details/setup_steps.html:25
+#: app/templates/partials/project_details/setup_steps.html:23
 msgid "Loading QR code..."
 msgstr "Đang tải mã QR..."
 
-#: app/templates/partials/project_details/setup_steps.html:37
-msgid "Loading collaborator form..."
-msgstr "Đang tải biểu mẫu cộng tác viên..."
+#: app/templates/partials/project_details/setup_steps.html:33
+msgid "Get the app"
+msgstr "Tải ứng dụng"
 
-#: app/templates/partials/project_details/setup_steps.html:44
+#: app/templates/partials/project_details/setup_steps.html:42
 msgid "Project Setup"
 msgstr "Thiết lập dự án"
 
-#: app/templates/partials/project_details/setup_steps.html:56
-msgid "Project setup progress"
-msgstr "Thiết lập dự án"
-
-#: app/templates/partials/project_details/setup_steps.html:59
+#: app/templates/partials/project_details/setup_steps.html:44
+#: app/templates/partials/project_details/setup_steps.html:46
 msgid "Project Details"
 msgstr "AOI của dự án"
 
-#: app/templates/partials/project_details/setup_steps.html:71
+#: app/templates/partials/project_details/setup_steps.html:45
 msgid "Get Data"
 msgstr "Bước 3: Lấy dữ liệu"
 
-#: app/templates/partials/project_details/setup_steps.html:77
-msgid "Split Tasks"
-msgstr "Chia AOI"
-
-#: app/templates/partials/project_details/setup_steps.html:81
+#: app/templates/partials/project_details/setup_steps.html:45
 msgid "Finalise"
 msgstr "Hoàn tất dự án"
+
+#: app/templates/partials/project_details/setup_steps.html:47
+msgid "Publish"
+msgstr "Xuất bản"
+
+#: app/templates/partials/project_details/setup_steps.html:48
+msgid "Project setup progress"
+msgstr "Thiết lập dự án"
 
 #: app/templates/partials/project_details/style_and_scripts.html:8
 msgid "Select a survey type..."
@@ -2354,61 +2177,23 @@ msgstr ""
 "Nguồn được khuyến nghị đã được cập nhật (%(geom_label)s). Xem lại dữ liệu"
 " trên bản đồ, sau đó tiếp tục."
 
-#: app/templates/partials/project_details/style_and_scripts.html:24
-msgid "Downloading..."
-msgstr "Đang tải xuống..."
-
-#: app/templates/partials/project_details/setup_steps/step3_data.html:27
 #: app/templates/partials/project_details/style_and_scripts.html:25
-msgid "Use OSM data"
-msgstr "Tải dữ liệu OSM"
-
-#: app/templates/partials/project_details/style_and_scripts.html:27
-msgid "Confirm No Splitting"
-msgstr "Xác nhận không chia"
-
-#: app/templates/partials/project_details/style_and_scripts.html:28
-msgid "Split by grid"
-msgstr "Chia theo ô vuông"
-
-#: app/templates/partials/project_details/style_and_scripts.html:29
-msgid "Split by buildings"
-msgstr "Chia theo công trình"
-
-#: app/templates/partials/project_details/setup_steps/step4_split.html:164
-#: app/templates/partials/project_details/style_and_scripts.html:30
-msgid "Split area"
-msgstr "Chia lại"
-
-#: app/templates/partials/project_details/style_and_scripts.html:31
-msgid "Select Option"
-msgstr "Chọn tùy chọn"
-
-#: app/templates/partials/project_details/style_and_scripts.html:32
-msgid "Confirming..."
-msgstr "Đang xác nhận..."
-
-#: app/templates/partials/project_details/style_and_scripts.html:33
-msgid "Splitting..."
-msgstr "Đang chia..."
-
-#: app/templates/partials/project_details/style_and_scripts.html:34
 msgid "ODK Central"
 msgstr "ODK Central"
 
-#: app/templates/partials/project_details/style_and_scripts.html:35
+#: app/templates/partials/project_details/style_and_scripts.html:26
 msgid "QField"
 msgstr "QField"
 
-#: app/templates/partials/project_details/style_and_scripts.html:36
+#: app/templates/partials/project_details/style_and_scripts.html:27
 msgid "the mapping tool"
 msgstr "công cụ lập bản đồ"
 
-#: app/templates/partials/project_details/style_and_scripts.html:37
+#: app/templates/partials/project_details/style_and_scripts.html:28
 msgid "Project type not set. Please set the field mapping app first."
 msgstr "Chưa đặt loại dự án. Vui lòng đặt ứng dụng lập bản đồ hiện trường trước."
 
-#: app/templates/partials/project_details/style_and_scripts.html:38
+#: app/templates/partials/project_details/style_and_scripts.html:29
 #, python-format
 msgid ""
 "Are you sure you want to finalise this project in %(project_type)s? This "
@@ -2417,123 +2202,188 @@ msgstr ""
 "Bạn có chắc muốn hoàn tất dự án này trong %(project_type)s không? Thao "
 "tác này sẽ tạo dự án, tải biểu mẫu lên và tạo tất cả các tệp cần thiết."
 
-#: app/templates/partials/project_details/style_and_scripts.html:39
+#: app/templates/partials/project_details/style_and_scripts.html:30
 msgid "Custom ODK Credentials"
 msgstr "Thông tin xác thực ODK tùy chỉnh"
 
-#: app/templates/partials/project_details/style_and_scripts.html:40
+#: app/templates/partials/project_details/style_and_scripts.html:31
 msgid "Custom QField Credentials"
 msgstr "Thông tin xác thực QField tùy chỉnh"
 
-#: app/templates/partials/project_details/style_and_scripts.html:41
+#: app/templates/partials/project_details/style_and_scripts.html:32
 msgid "Please fill in all fields."
 msgstr "Vui lòng điền tất cả các trường."
 
-#: app/templates/partials/project_details/style_and_scripts.html:42
-msgid "Testing..."
-msgstr "Đang kiểm tra..."
-
-#: app/templates/partials/project_details/style_and_scripts.html:43
+#: app/templates/partials/project_details/style_and_scripts.html:33
 msgid "Testing credentials..."
 msgstr "Đang kiểm tra thông tin xác thực..."
 
-#: app/templates/partials/project_details/style_and_scripts.html:44
+#: app/templates/partials/project_details/style_and_scripts.html:34
 msgid "✓ Credentials are valid!"
 msgstr "✓ Thông tin xác thực hợp lệ!"
 
-#: app/templates/partials/project_details/style_and_scripts.html:45
+#: app/templates/partials/project_details/style_and_scripts.html:35
 msgid "Invalid credentials. Please check and try again."
 msgstr "Thông tin xác thực không hợp lệ. Vui lòng kiểm tra và thử lại."
 
-#: app/templates/partials/project_details/style_and_scripts.html:46
+#: app/templates/partials/project_details/style_and_scripts.html:36
 #, python-format
 msgid "Error testing credentials: %(message)s"
 msgstr "Lỗi khi kiểm tra thông tin xác thực: %(message)s"
 
-#: app/templates/partials/project_details/setup_steps/step5_finalize.html:180
-#: app/templates/partials/project_details/style_and_scripts.html:47
-msgid "Test Credentials"
-msgstr "Kiểm tra thông tin xác thực"
-
-#: app/templates/partials/project_details/style_and_scripts.html:48
+#: app/templates/partials/project_details/style_and_scripts.html:37
 msgid "Please test credentials first before continuing."
 msgstr "Vui lòng kiểm tra thông tin xác thực trước khi tiếp tục."
 
-#: app/templates/partials/project_details/style_and_scripts.html:49
+#: app/templates/partials/project_details/style_and_scripts.html:38
 #, python-format
 msgid "Creating project in %(project_type)s... This may take a moment."
 msgstr "Đang tạo dự án trong %(project_type)s... Việc này có thể mất một lúc."
 
-#: app/templates/partials/project_details/style_and_scripts.html:50
+#: app/templates/partials/project_details/style_and_scripts.html:39
 msgid "Error:"
 msgstr "Lỗi:"
 
-#: app/templates/partials/project_details/fragments/basemap_progress.html:5
+#: app/templates/partials/project_details/tasks_section.html:11
+#, python-format
+msgid "%(count)s tasks"
+msgstr "%(count)s nhiệm vụ"
+
+#: app/templates/partials/project_details/tasks_section.html:17
+#, python-format
+msgid "%(count)s tasks, %(assigned)s assigned."
+msgstr "%(count)s nhiệm vụ, %(assigned)s đã giao."
+
+#: app/templates/partials/project_details/tasks_section.html:19
+msgid "The whole area is one task."
+msgstr "Toàn bộ khu vực là một nhiệm vụ."
+
+#: app/templates/partials/project_details/tasks_section.html:19
+msgid ""
+"Split the area into tasks\n"
+"      and assign them to teams or people in the task planner. Or use the "
+"whole area as one task."
+msgstr ""
+"Chia khu vực thành các nhiệm vụ và giao chúng cho nhóm hoặc người trong "
+"trình lập kế hoạch nhiệm vụ. Hoặc dùng toàn bộ khu vực làm một nhiệm vụ."
+
+#: app/templates/partials/project_details/tasks_section.html:21
+msgid "No tasks yet."
+msgstr "Chưa có nhiệm vụ nào."
+
+#: app/templates/partials/project_details/tasks_section.html:27
+msgid "Task map"
+msgstr "Bản đồ nhiệm vụ"
+
+#: app/templates/partials/project_details/tasks_section.html:33
+msgid "Open tasks for download and sharing (GPX, GeoJSON, QR codes)"
+msgstr "Mở nhiệm vụ để tải xuống và chia sẻ (GPX, GeoJSON, mã QR)"
+
+#: app/templates/partials/project_details/tasks_section.html:50
+msgid "Edit tasks"
+msgstr "Chỉnh sửa nhiệm vụ"
+
+#: app/templates/partials/project_details/tasks_section.html:50
+msgid "Split & assign tasks"
+msgstr "Chia & giao nhiệm vụ"
+
+#: app/templates/partials/project_details/tasks_section.html:59
+msgid "Use whole area as one task"
+msgstr "Dùng toàn bộ khu vực làm một nhiệm vụ"
+
+#: app/templates/partials/project_details/fragments/task_sync_confirm.html:33
+#: app/templates/partials/project_details/tasks_section.html:68
+#, python-format
+msgid "Re-sync tasks to %(app)s"
+msgstr "Đồng bộ lại nhiệm vụ với %(app)s"
+
+#: app/templates/partials/project_details/tasks_section.html:79
+msgid "Or upload a task plan file (GeoJSON):"
+msgstr "Hoặc tải lên tệp kế hoạch nhiệm vụ (GeoJSON):"
+
+#: app/templates/partials/project_details/tasks_section.html:85
+msgid ""
+"After editing tasks, re-sync to update them in the mapping app. Changing "
+"task areas\n"
+"      resets task progress in the app."
+msgstr ""
+"Sau khi chỉnh sửa nhiệm vụ, hãy đồng bộ lại để cập nhật chúng trong ứng "
+"dụng lập bản đồ. Thay đổi khu vực nhiệm vụ sẽ đặt lại tiến độ nhiệm vụ "
+"trong ứng dụng."
+
+#: app/templates/partials/project_details/update_form_section.html:2
+#: app/templates/partials/project_details/update_form_section.html:17
+msgid "Update survey form"
+msgstr ""
+
+#: app/templates/partials/project_details/update_form_section.html:7
+msgid "Replace the survey form? Mappers will receive the new version."
+msgstr ""
+
+#: app/templates/partials/project_details/update_form_section.html:11
+msgid ""
+"Upload your edited form. Mappers receive it automatically and collected "
+"data is kept.\n"
+"      Only include your survey questions, as Field-TM adds its own fields."
+msgstr ""
+
+#: app/templates/partials/project_details/fragments/basemap_progress.html:4
 msgid ""
 "Basemap attach failed for now. Your project is ready to\n"
-"      use. Please retry attach."
+"    use. Please retry attach."
 msgstr ""
 "Việc đính kèm bản đồ nền hiện chưa thành công. Dự án của bạn đã sẵn sàng "
 "để sử dụng. Vui lòng thử đính kèm lại."
 
-#: app/templates/partials/project_details/fragments/basemap_progress.html:20
+#: app/templates/partials/project_details/fragments/basemap_progress.html:15
 msgid "Retry Attach"
 msgstr "Thử đính kèm lại"
 
-#: app/templates/partials/project_details/fragments/basemap_progress.html:26
+#: app/templates/partials/project_details/fragments/basemap_progress.html:20
 msgid ""
 "Basemap is attaching to the QField project. This can take a minute; click"
 " below to check\n"
-"      the latest status."
+"    the latest status."
 msgstr ""
 "Bản đồ nền đang được đính kèm vào dự án QField. Việc này có thể mất một "
-"phút; nhấp bên dưới để kiểm tra\n"
-"      trạng thái mới nhất."
+"phút; nhấp bên dưới để xem trạng thái mới nhất."
 
-#: app/templates/partials/project_details/fragments/basemap_progress.html:41
-#: app/templates/partials/project_details/fragments/basemap_progress.html:104
-msgid "Checking..."
-msgstr "Đang kiểm tra..."
-
-#: app/templates/partials/project_details/fragments/basemap_progress.html:42
-#: app/templates/partials/project_details/fragments/basemap_progress.html:45
-#: app/templates/partials/project_details/fragments/basemap_progress.html:105
-#: app/templates/partials/project_details/fragments/basemap_progress.html:108
+#: app/templates/partials/project_details/fragments/basemap_progress.html:35
+#: app/templates/partials/project_details/fragments/basemap_progress.html:82
 msgid "Check Status"
 msgstr "Trạng thái dự án"
 
-#: app/templates/partials/project_details/fragments/basemap_progress.html:62
+#: app/templates/partials/project_details/fragments/basemap_progress.html:40
 msgid ""
 "Basemap generation is in progress on the imagery server. Click below to "
-"check whether\n"
-"      it's ready."
+"check whether it's\n"
+"    ready."
 msgstr ""
-"Quá trình tạo bản đồ nền đang chạy trên máy chủ ảnh. Nhấp bên dưới để "
-"kiểm tra xem\n"
-"      đã sẵn sàng chưa."
+"Bản đồ nền đang được tạo trên máy chủ ảnh. Nhấp bên dưới để kiểm tra xem "
+"đã sẵn sàng chưa."
 
-#: app/templates/partials/project_details/fragments/basemap_progress.html:63
+#: app/templates/partials/project_details/fragments/basemap_progress.html:41
 msgid "STAC item"
 msgstr "Mục STAC"
 
-#: app/templates/partials/project_details/fragments/basemap_progress.html:64
-#: app/templates/partials/project_details/fragments/basemap_search_results.html:15
+#: app/templates/partials/project_details/fragments/basemap_progress.html:42
+#: app/templates/partials/project_details/fragments/basemap_search_results.html:12
 msgid "Zoom"
 msgstr "Thu phóng"
 
-#: app/templates/partials/project_details/fragments/basemap_ready.html:4
+#: app/templates/partials/project_details/fragments/basemap_ready.html:3
 msgid ""
 "Basemap attached to\n"
 "    QField project."
 msgstr "Đã đính kèm bản đồ nền vào dự án QField."
 
-#: app/templates/partials/project_details/fragments/basemap_ready.html:5
+#: app/templates/partials/project_details/fragments/basemap_ready.html:4
 msgid ""
 "Basemap is\n"
 "    ready. Attaching to QField project in progress."
 msgstr "Bản đồ nền đã sẵn sàng. Việc gắn vào dự án QField đang được thực hiện."
 
-#: app/templates/partials/project_details/fragments/basemap_ready.html:7
+#: app/templates/partials/project_details/fragments/basemap_ready.html:6
 msgid ""
 "Basemap is ready, but attach to the QField project failed.\n"
 "    Please retry attach."
@@ -2541,7 +2391,7 @@ msgstr ""
 "Bản đồ nền đã sẵn sàng, nhưng đính kèm vào dự án QField thất bại.\n"
 "    Vui lòng thử đính kèm lại."
 
-#: app/templates/partials/project_details/fragments/basemap_ready.html:8
+#: app/templates/partials/project_details/fragments/basemap_ready.html:7
 msgid ""
 "Basemap is ready. Not yet attached to QField\n"
 "    project."
@@ -2549,11 +2399,11 @@ msgstr ""
 "Bản đồ nền đã sẵn sàng. Chưa được đính kèm vào dự án\n"
 "    QField."
 
-#: app/templates/partials/project_details/fragments/basemap_ready.html:9
+#: app/templates/partials/project_details/fragments/basemap_ready.html:8
 msgid "Basemap is ready."
 msgstr "Bản đồ nền đã sẵn sàng."
 
-#: app/templates/partials/project_details/fragments/basemap_ready.html:10
+#: app/templates/partials/project_details/fragments/basemap_ready.html:9
 msgid ""
 "Total\n"
 "    size"
@@ -2561,25 +2411,24 @@ msgstr ""
 "Tổng\n"
 "    dung lượng"
 
-#: app/templates/partials/project_details/fragments/basemap_ready.html:12
+#: app/templates/partials/project_details/fragments/basemap_ready.html:11
 msgid "Available Zoom"
 msgstr "Mức thu phóng khả dụng"
 
-#: app/templates/partials/project_details/fragments/basemap_ready.html:24
+#: app/templates/partials/project_details/fragments/basemap_ready.html:25
 msgid "Download MBTiles"
 msgstr "Tải xuống MBTiles"
 
-#: app/templates/partials/project_details/fragments/basemap_ready.html:33
-#: app/templates/partials/project_details/fragments/basemap_search_results.html:26
+#: app/templates/partials/project_details/fragments/basemap_ready.html:36
+#: app/templates/partials/project_details/fragments/basemap_search_results.html:31
 msgid "View Metadata"
 msgstr "Xem siêu dữ liệu"
 
-#: app/templates/partials/project_details/fragments/basemap_ready.html:46
-#: app/templates/partials/project_details/fragments/basemap_ready.html:57
+#: app/templates/partials/project_details/fragments/basemap_ready.html:47
 msgid "Attach to QField Project"
 msgstr "Gắn vào dự án QField"
 
-#: app/templates/partials/project_details/fragments/basemap_ready.html:64
+#: app/templates/partials/project_details/fragments/basemap_ready.html:54
 msgid ""
 "Use the ODK offline maps documentation to configure this MBTiles file in "
 "Collect."
@@ -2587,114 +2436,216 @@ msgstr ""
 "Sử dụng tài liệu bản đồ ngoại tuyến của ODK để cấu hình tệp MBTiles này "
 "trong Collect."
 
-#: app/templates/partials/project_details/fragments/basemap_search_results.html:3
+#: app/templates/partials/project_details/fragments/basemap_search_results.html:2
 msgid "Select one imagery item to start MBTiles generation."
 msgstr "Chọn một mục ảnh để bắt đầu tạo MBTiles."
 
-#: app/templates/partials/project_details/fragments/basemap_search_results.html:13
+#: app/templates/partials/project_details/fragments/basemap_search_results.html:10
 msgid "Cloud"
 msgstr "Đóng"
 
-#: app/templates/partials/project_details/fragments/basemap_search_results.html:49
+#: app/templates/partials/project_details/fragments/basemap_search_results.html:45
 msgid "Use this image"
 msgstr "Dùng ảnh này"
 
-#: app/templates/partials/project_details/fragments/basemap_search_results.html:59
+#: app/templates/partials/project_details/fragments/basemap_search_results.html:52
 msgid "No imagery items were found for this AOI."
 msgstr "Không tìm thấy mục ảnh nào cho AOI này."
 
-#: app/templates/partials/project_details/fragments/data_extract_preview.html:24
+#: app/templates/partials/project_details/fragments/data_extract_preview.html:16
 msgid "Accept Data Extract"
 msgstr "Chấp nhận trích xuất dữ liệu"
 
-#: app/templates/partials/project_details/fragments/finalize_error.html:7
+#: app/templates/partials/project_details/fragments/data_extract_preview.html:25
+msgid "Discard the downloaded data extract?"
+msgstr "Hủy trích xuất dữ liệu đã tải xuống?"
+
+#: app/templates/partials/project_details/fragments/data_extract_preview.html:27
+msgid "Discard"
+msgstr "Hủy"
+
+#: app/templates/partials/project_details/fragments/finalize_error.html:4
 msgid "View technical details"
 msgstr "Xem chi tiết kỹ thuật"
 
-#: app/templates/partials/project_details/fragments/finalize_success_odk.html:5
+#: app/templates/partials/project_details/fragments/finalize_success_odk.html:2
 msgid "Project created in ODK Central."
 msgstr "Dự án đã được tạo trong ODK Central."
 
-#: app/templates/partials/project_details/fragments/finalize_success_odk.html:8
+#: app/templates/partials/project_details/fragments/finalize_success_odk.html:4
 msgid "Manager Access (ODK Central UI)"
 msgstr "Quyền truy cập quản lý (Giao diện ODK Central)"
 
-#: app/templates/partials/project_details/fragments/finalize_success_odk.html:11
+#: app/templates/partials/project_details/fragments/finalize_success_odk.html:6
 msgid "Open project in ODK Central"
 msgstr "Mở dự án trong ODK Central"
 
-#: app/templates/partials/project_details/fragments/finalize_success_odk.html:21
-#: app/templates/partials/project_details/fragments/finalize_success_qfield.html:22
+#: app/templates/partials/project_details/fragments/finalize_success_odk.html:8
+msgid "Username:"
+msgstr "Tên người dùng:"
+
+#: app/templates/partials/project_details/fragments/finalize_success_odk.html:9
+msgid "Password:"
+msgstr "Mật khẩu:"
+
+#: app/templates/partials/project_details/fragments/finalize_success_odk.html:10
 msgid "Save these credentials now. They will only be shown once."
 msgstr ""
 "Hãy lưu các thông tin xác thực này ngay bây giờ. Chúng sẽ chỉ được hiển "
 "thị một lần."
 
-#: app/templates/partials/project_details/fragments/finalize_success_odk.html:26
-#: app/templates/partials/project_details/fragments/finalize_success_qfield.html:33
+#: app/templates/partials/project_details/fragments/finalize_success_odk.html:14
+#: app/templates/partials/project_details/fragments/finalize_success_qfield.html:15
 msgid "View FieldTM Project"
 msgstr "Xem dự án FieldTM"
 
-#: app/templates/partials/project_details/fragments/finalize_success_qfield.html:5
+#: app/templates/partials/project_details/fragments/finalize_success_qfield.html:2
 msgid "Project created in QFieldCloud."
 msgstr "Dự án đã được tạo trong QFieldCloud."
 
-#: app/templates/partials/project_details/fragments/finalize_success_qfield.html:8
-msgid "Manager Access (QFieldCloud)"
-msgstr "Quyền truy cập quản lý (QFieldCloud)"
+#: app/templates/partials/project_details/fragments/finalize_success_qfield.html:4
+msgid "QFieldCloud"
+msgstr "QFieldCloud"
 
-#: app/templates/partials/project_details/fragments/finalize_success_qfield.html:11
+#: app/templates/partials/project_details/fragments/finalize_success_qfield.html:6
 msgid "Open project in QFieldCloud"
 msgstr "Mở dự án trong QFieldCloud"
 
-#: app/templates/partials/project_details/fragments/finalize_success_qfield.html:26
+#: app/templates/partials/project_details/fragments/finalize_success_qfield.html:9
 msgid ""
-"Manager account could not be created automatically. Log in to QFieldCloud"
-" as admin to\n"
-"      manage the project."
+"The project is public: anyone logged in to QFieldCloud can open it in "
+"QField and sync\n"
+"      their data. No invites needed."
 msgstr ""
-"Không thể tạo tài khoản quản lý tự động. Hãy đăng nhập QFieldCloud với tư"
-" cách admin để quản lý dự án."
+"Dự án là công khai: bất kỳ ai đã đăng nhập QFieldCloud đều có thể mở nó "
+"trong QField và đồng bộ dữ liệu của mình. Không cần lời mời."
 
-#: app/templates/partials/project_details/fragments/split_preview.html:27
-msgid "Accept Task Choices"
-msgstr "Chấp nhận lựa chọn nhiệm vụ"
+#: app/templates/partials/project_details/fragments/qr_panel.html:3
+msgid "Scan QR Code"
+msgstr "Quét mã QR"
+
+#: app/templates/partials/project_details/fragments/qr_panel.html:5
+#, python-format
+msgid "Use %(app_name)s to scan this QR code and load the project."
+msgstr "Dùng %(app_name)s để quét mã QR này và tải dự án."
+
+#: app/templates/partials/project_details/fragments/qr_panel.html:10
+msgid "Project QR Code"
+msgstr "Mã QR của dự án"
+
+#: app/templates/partials/project_details/fragments/qr_panel.html:17
+#, python-format
+msgid "Open in %(app_name)s"
+msgstr "Mở trong %(app_name)s"
+
+#: app/templates/partials/project_details/fragments/qr_panel.html:35
+msgid "Download QR Code"
+msgstr "Tải mã QR"
+
+#: app/templates/partials/project_details/fragments/qr_panel.html:40
+#, python-format
+msgid "If %(app_name)s is installed on this device."
+msgstr "Nếu %(app_name)s được cài đặt trên thiết bị này."
+
+#: app/templates/partials/project_details/fragments/qr_panel.html:44
+msgid "Log in to QField with your own QFieldCloud account, then scan the QR code."
+msgstr "Đăng nhập QField bằng tài khoản QFieldCloud của riêng bạn, rồi quét mã QR."
+
+#: app/templates/partials/project_details/fragments/qr_panel.html:46
+msgid "Create a free account"
+msgstr "Tạo tài khoản miễn phí"
+
+#: app/templates/partials/project_details/fragments/task_sync_confirm.html:10
+msgid "Task areas have changed since the last sync."
+msgstr "Khu vực nhiệm vụ đã thay đổi kể từ lần đồng bộ gần nhất."
+
+#: app/templates/partials/project_details/fragments/task_sync_confirm.html:12
+msgid ""
+"The task entities in ODK Central will be replaced and every task status\n"
+"      reset to ready. Mapping progress in ODK Collect will be lost. "
+"Submissions are kept in ODK\n"
+"      Central."
+msgstr ""
+"Các thực thể nhiệm vụ trong ODK Central sẽ được thay thế và trạng thái "
+"của mọi nhiệm vụ được đặt lại thành sẵn sàng. Tiến độ lập bản đồ trong "
+"ODK Collect sẽ bị mất. Các bài nộp vẫn được giữ trong ODK Central."
+
+#: app/templates/partials/project_details/fragments/task_sync_confirm.html:14
+msgid ""
+"The task layer of the QField project will be regenerated and\n"
+"      re-uploaded to QFieldCloud. Mappers must sync or re-download the "
+"project. Task progress and\n"
+"      survey data already synced to QFieldCloud are kept."
+msgstr ""
+"Lớp nhiệm vụ của dự án QField sẽ được tạo lại và tải lại lên QFieldCloud."
+" Người lập bản đồ phải đồng bộ hoặc tải lại dự án. Tiến độ nhiệm vụ và dữ"
+" liệu khảo sát đã đồng bộ lên QFieldCloud vẫn được giữ."
+
+#: app/templates/partials/project_details/fragments/task_sync_confirm.html:18
+msgid "Use with caution, after coordinating with your field mappers."
+msgstr "Sử dụng thận trọng, sau khi đã phối hợp với người lập bản đồ thực địa."
+
+#: app/templates/partials/project_details/fragments/task_sync_confirm.html:21
+msgid "I understand that task progress in the app will be reset."
+msgstr "Tôi hiểu rằng tiến độ nhiệm vụ trong ứng dụng sẽ bị đặt lại."
+
+#: app/templates/partials/project_details/fragments/task_sync_confirm.html:26
+msgid ""
+"This will overwrite any assignment updates made by mappers in the app. "
+"Use with caution\n"
+"    after coordinating with your field mappers."
+msgstr ""
+"Thao tác này sẽ ghi đè mọi thay đổi phân công do người lập bản đồ thực "
+"hiện trong ứng dụng. Sử dụng thận trọng, sau khi đã phối hợp với người "
+"lập bản đồ thực địa."
+
+#: app/templates/partials/project_details/fragments/task_sync_confirm.html:27
+msgid ""
+"Mappers must sync the\n"
+"    QField project to get the changes."
+msgstr "Người lập bản đồ phải đồng bộ dự án QField để nhận các thay đổi."
 
 #: app/templates/partials/project_details/setup_steps/step2_form.html:4
 msgid "Survey form ready"
 msgstr "Biểu mẫu khảo sát đã sẵn sàng"
 
-#: app/templates/partials/project_details/setup_steps/step2_form.html:9
+#: app/templates/partials/project_details/setup_steps/step2_form.html:8
 msgid "Choose Your Survey Form"
 msgstr "Chọn loại khảo sát:"
 
-#: app/templates/partials/project_details/setup_steps/step2_form.html:12
+#: app/templates/partials/project_details/setup_steps/step2_form.html:11
 msgid ""
 "Pick a ready-made survey that matches what you're mapping. You can upload"
-" your own survey\n"
-"    file if none of these fit."
+" your own\n"
+"      survey file if none of these fit."
 msgstr ""
-"Chọn một khảo sát có sẵn phù hợp với nội dung bạn đang lập bản đồ. Bạn có"
-" thể tải lên tệp khảo sát của riêng mình nếu không có mẫu nào phù hợp."
+"Chọn một khảo sát dựng sẵn phù hợp với những gì bạn lập bản đồ. Bạn có "
+"thể tải lên tệp khảo sát của riêng mình nếu không có cái nào phù hợp."
 
-#: app/templates/partials/project_details/setup_steps/step2_form.html:25
+#: app/templates/partials/project_details/setup_steps/step2_form.html:18
+msgid ""
+"You can't change the form in Field-TM after publishing. To change it "
+"later, edit the\n"
+"      project in QGIS and sync the updates."
+msgstr ""
+
+#: app/templates/partials/project_details/setup_steps/step2_form.html:32
 msgid "Survey form"
 msgstr "Biểu mẫu khảo sát"
 
-#: app/templates/partials/project_details/setup_steps/step2_form.html:28
+#: app/templates/partials/project_details/setup_steps/step2_form.html:34
 msgid "Loading survey types..."
 msgstr "Đang tải loại khảo sát..."
 
-#: app/templates/partials/project_details/setup_steps/step2_form.html:34
-#: app/templates/partials/project_details/setup_steps/step3_data.html:59
+#: app/templates/partials/project_details/setup_steps/step2_form.html:39
 msgid "or"
 msgstr "hoặc"
 
-#: app/templates/partials/project_details/setup_steps/step2_form.html:36
+#: app/templates/partials/project_details/setup_steps/step2_form.html:42
 msgid "upload your own survey file (.xls / .xlsx)"
 msgstr "tải lên tệp khảo sát của riêng bạn (.xls / .xlsx)"
 
-#: app/templates/partials/project_details/setup_steps/step2_form.html:49
+#: app/templates/partials/project_details/setup_steps/step2_form.html:48
 msgid ""
 "Heads up: Field-TM auto-adds fields for tasks and feature selection. Your"
 " form should\n"
@@ -2705,58 +2656,70 @@ msgstr ""
 " hỏi khảo sát mà bạn muốn hỏi (không bao gồm các trường "
 "select_one_from_file cho nhiệm vụ/đối tượng)."
 
-#: app/templates/partials/project_details/setup_steps/step2_form.html:97
+#: app/templates/partials/project_details/setup_steps/step2_form.html:81
 msgid "Form language"
 msgstr "Ngôn ngữ"
 
-#: app/templates/partials/project_details/setup_steps/step2_form.html:100
+#: app/templates/partials/project_details/setup_steps/step2_form.html:83
 msgid "English"
 msgstr "Tiếng Anh"
 
-#: app/templates/partials/project_details/setup_steps/step2_form.html:101
+#: app/templates/partials/project_details/setup_steps/step2_form.html:84
 msgid "Spanish"
 msgstr "Tiếng Tây Ban Nha"
 
-#: app/templates/partials/project_details/setup_steps/step2_form.html:102
+#: app/templates/partials/project_details/setup_steps/step2_form.html:85
 msgid "French"
 msgstr "Tiếng Pháp"
 
-#: app/templates/partials/project_details/setup_steps/step2_form.html:103
+#: app/templates/partials/project_details/setup_steps/step2_form.html:86
 msgid "Portuguese"
 msgstr "Tiếng Bồ Đào Nha"
 
-#: app/templates/partials/project_details/setup_steps/step2_form.html:104
+#: app/templates/partials/project_details/setup_steps/step2_form.html:87
 msgid "Swahili"
 msgstr "Tiếng Swahili"
 
-#: app/templates/partials/project_details/setup_steps/step2_form.html:105
+#: app/templates/partials/project_details/setup_steps/step2_form.html:88
 msgid "Hindi"
 msgstr "Tiếng Hindi"
 
-#: app/templates/partials/project_details/setup_steps/step2_form.html:109
+#: app/templates/partials/project_details/setup_steps/step2_form.html:94
+msgid "New points"
+msgstr "Điểm mới"
+
+#: app/templates/partials/project_details/setup_steps/step2_form.html:96
+msgid "Mappers tap the location on a map"
+msgstr "Người lập bản đồ chạm vào vị trí trên bản đồ"
+
+#: app/templates/partials/project_details/setup_steps/step2_form.html:97
+msgid "Mappers capture their GPS location"
+msgstr "Người lập bản đồ ghi lại vị trí GPS của mình"
+
+#: app/templates/partials/project_details/setup_steps/step2_form.html:102
 msgid "Form questions"
 msgstr "Tùy chọn biểu mẫu:"
 
-#: app/templates/partials/project_details/setup_steps/step2_form.html:113
-msgid "Ask for a photo"
-msgstr "Yêu cầu chụp ảnh"
-
-#: app/templates/partials/project_details/setup_steps/step2_form.html:115
+#: app/templates/partials/project_details/setup_steps/step2_form.html:106
 msgid "Mappers will be asked to take a photo at the location."
 msgstr "Yêu cầu người dùng chụp ảnh tại vị trí của họ."
 
-#: app/templates/partials/project_details/setup_steps/step2_form.html:128
+#: app/templates/partials/project_details/setup_steps/step2_form.html:107
+msgid "Ask for a photo"
+msgstr "Yêu cầu chụp ảnh"
+
+#: app/templates/partials/project_details/setup_steps/step2_form.html:114
 msgid "Make photo mandatory"
 msgstr "Bắt buộc có ảnh"
 
-#: app/templates/partials/project_details/setup_steps/step2_form.html:135
-msgid "Ask to verify existing features"
+#: app/templates/partials/project_details/setup_steps/step2_form.html:119
+msgid "Mappers confirm whether existing OSM features are correctly digitised."
 msgstr ""
 "Yêu cầu người lập bản đồ xác minh xem các đối tượng hiện có đã được số "
 "hóa đúng chưa."
 
-#: app/templates/partials/project_details/setup_steps/step2_form.html:137
-msgid "Mappers confirm whether existing OSM features are correctly digitised."
+#: app/templates/partials/project_details/setup_steps/step2_form.html:120
+msgid "Ask to verify existing features"
 msgstr ""
 "Yêu cầu người lập bản đồ xác minh xem các đối tượng hiện có đã được số "
 "hóa đúng chưa."
@@ -2765,224 +2728,145 @@ msgstr ""
 msgid "Data extract ready"
 msgstr "Bản trích xuất dữ liệu OSM đã sẵn sàng"
 
-#: app/templates/partials/project_details/setup_steps/step3_data.html:9
+#: app/templates/partials/project_details/setup_steps/step3_data.html:8
 msgid "Add Your Data"
 msgstr "Tải dữ liệu OSM"
 
-#: app/templates/partials/project_details/setup_steps/step3_data.html:12
+#: app/templates/partials/project_details/setup_steps/step3_data.html:11
 msgid ""
 "Pull existing features from OpenStreetMap for your project area, or start"
 " with an empty\n"
-"    map so mappers can collect everything from scratch."
+"      map so mappers can collect everything from scratch."
 msgstr ""
-"Lấy các đối tượng hiện có từ OpenStreetMap cho khu vực dự án của bạn, "
-"hoặc bắt đầu với bản đồ trống để người lập bản đồ thu thập mọi thứ từ "
-"đầu."
+"Lấy các đối tượng có sẵn từ OpenStreetMap cho khu vực dự án, hoặc bắt đầu"
+" với bản đồ trống để người lập bản đồ thu thập mọi thứ từ đầu."
 
-#: app/templates/partials/project_details/setup_steps/step3_data.html:53
+#: app/templates/partials/project_details/setup_steps/step3_data.html:26
+msgid "Use OSM data"
+msgstr "Tải dữ liệu OSM"
+
+#: app/templates/partials/project_details/setup_steps/step3_data.html:36
 msgid "Start with empty map"
 msgstr "Bắt đầu với bản đồ trống"
 
-#: app/templates/partials/project_details/setup_steps/step3_data.html:61
+#: app/templates/partials/project_details/setup_steps/step3_data.html:40
 msgid "upload your own map file (GeoJSON)"
 msgstr "Tải GeoJSON tùy chỉnh"
 
-#: app/templates/partials/project_details/setup_steps/step3_data.html:79
+#: app/templates/partials/project_details/setup_steps/step3_data.html:46
 msgid "Override the default OSM source for this project."
 msgstr "Các cài đặt mặc định được khuyến nghị đang áp dụng cho dự án này."
 
-#: app/templates/partials/project_details/setup_steps/step3_data.html:85
+#: app/templates/partials/project_details/setup_steps/step3_data.html:49
 msgid "What to download"
 msgstr "Nội dung cần tải xuống"
 
-#: app/templates/partials/project_details/setup_steps/step3_data.html:88
+#: app/templates/partials/project_details/setup_steps/step3_data.html:51
 msgid "OSM Buildings"
 msgstr "Công trình OSM"
 
-#: app/templates/partials/project_details/setup_steps/step3_data.html:89
+#: app/templates/partials/project_details/setup_steps/step3_data.html:52
 msgid "OSM Highways"
 msgstr "Đường OSM"
 
-#: app/templates/partials/project_details/setup_steps/step3_data.html:90
-msgid "OSM Healthcare"
+#: app/templates/partials/project_details/setup_steps/step3_data.html:53
+msgid "OSM Health Centers"
 msgstr "Y tế OSM"
 
-#: app/templates/partials/project_details/setup_steps/step3_data.html:91
+#: app/templates/partials/project_details/setup_steps/step3_data.html:54
 msgid "OSM Toilets"
 msgstr "Nhà vệ sinh OSM"
 
-#: app/templates/partials/project_details/setup_steps/step3_data.html:92
+#: app/templates/partials/project_details/setup_steps/step3_data.html:55
 msgid "OSM Religious"
 msgstr "Tôn giáo OSM"
 
-#: app/templates/partials/project_details/setup_steps/step3_data.html:93
+#: app/templates/partials/project_details/setup_steps/step3_data.html:56
 msgid "OSM Landuse"
 msgstr "Sử dụng đất OSM"
 
-#: app/templates/partials/project_details/setup_steps/step3_data.html:94
+#: app/templates/partials/project_details/setup_steps/step3_data.html:57
 msgid "OSM Waterways"
 msgstr "Đường thủy OSM"
 
-#: app/templates/partials/project_details/setup_steps/step3_data.html:95
+#: app/templates/partials/project_details/setup_steps/step3_data.html:58
 msgid "OSM Water Points"
 msgstr "Điểm nước OSM"
 
-#: app/templates/partials/project_details/setup_steps/step3_data.html:96
+#: app/templates/partials/project_details/setup_steps/step3_data.html:59
 msgid "OSM Waste Disposal"
 msgstr "Xử lý chất thải OSM"
 
-#: app/templates/partials/project_details/setup_steps/step3_data.html:97
+#: app/templates/partials/project_details/setup_steps/step3_data.html:60
 msgid "OSM Education"
 msgstr "Giáo dục OSM"
 
-#: app/templates/partials/project_details/setup_steps/step3_data.html:98
+#: app/templates/partials/project_details/setup_steps/step3_data.html:61
 msgid "OSM Cemeteries"
 msgstr "Nghĩa trang OSM"
 
-#: app/templates/partials/project_details/setup_steps/step3_data.html:99
+#: app/templates/partials/project_details/setup_steps/step3_data.html:62
 msgid "OSM Amenities"
 msgstr "Tiện ích OSM"
 
-#: app/templates/partials/project_details/setup_steps/step3_data.html:104
+#: app/templates/partials/project_details/setup_steps/step3_data.html:66
 msgid "Feature shape"
 msgstr "đối tượng"
 
-#: app/templates/partials/project_details/setup_steps/step3_data.html:107
+#: app/templates/partials/project_details/setup_steps/step3_data.html:68
 msgid "Polygon (area)"
 msgstr "Đa giác"
 
-#: app/templates/partials/project_details/setup_steps/step3_data.html:108
+#: app/templates/partials/project_details/setup_steps/step3_data.html:69
 msgid "Line"
 msgstr "Đường gấp khúc"
 
-#: app/templates/partials/project_details/setup_steps/step3_data.html:109
+#: app/templates/partials/project_details/setup_steps/step3_data.html:70
 msgid "Point"
 msgstr "Điểm"
 
-#: app/templates/partials/project_details/setup_steps/step3_data.html:116
-msgid "Use centroids"
-msgstr "Dùng trọng tâm"
+#: app/templates/partials/project_details/setup_steps/step3_data.html:76
+msgid "Use Centroids (For OSM Data Download)"
+msgstr "Dùng trọng tâm (Để tải dữ liệu OSM)"
 
-#: app/templates/partials/project_details/setup_steps/step3_data.html:118
+#: app/templates/partials/project_details/setup_steps/step3_data.html:77
 msgid "Convert polygons to single points."
 msgstr "Chuyển đa giác thành các điểm đơn."
 
-#: app/templates/partials/project_details/setup_steps/step3_data.html:140
+#: app/templates/partials/project_details/setup_steps/step3_data.html:85
 msgid "Generating OSM data extract... This may take a moment."
 msgstr "Đang tạo bản trích xuất dữ liệu OSM... Việc này có thể mất một lúc."
 
-#: app/templates/partials/project_details/setup_steps/step4_split.html:6
-msgid ""
-"Task splitting skipped (no existing\n"
-"    data)"
-msgstr "✓ Không cần chia nhiệm vụ nếu không có dữ liệu hiện có"
-
-#: app/templates/partials/project_details/setup_steps/step4_split.html:7
-msgid "Task areas ready"
-msgstr "Bản đồ nền đã sẵn sàng."
-
-#: app/templates/partials/project_details/setup_steps/step4_split.html:13
-msgid "Split into Tasks"
-msgstr "Bước 4: Chia thành nhiệm vụ"
-
-#: app/templates/partials/project_details/setup_steps/step4_split.html:14
-msgid "Optional"
-msgstr "Tùy chọn"
-
-#: app/templates/partials/project_details/setup_steps/step4_split.html:17
-msgid ""
-"Divide your area into smaller tasks so multiple mappers can work in "
-"parallel. Pick how to\n"
-"    split below, preview the result, then accept it. Or skip to use the "
-"whole area as one task."
-msgstr ""
-"Chia khu vực của bạn thành các nhiệm vụ nhỏ hơn để nhiều người lập bản đồ"
-" có thể làm song song. Chọn cách chia bên dưới, xem trước kết quả rồi "
-"chấp nhận. Hoặc bỏ qua để dùng toàn bộ khu vực làm một nhiệm vụ."
-
-#: app/templates/partials/project_details/setup_steps/step4_split.html:29
-msgid "Skip splitting"
-msgstr "Đang chia..."
-
-#: app/templates/partials/project_details/setup_steps/step4_split.html:50
-msgid ""
-"When splitting by building count, these linear features are used as "
-"natural task\n"
-"          boundaries."
-msgstr ""
-"Khi chia theo số lượng tòa nhà, các đối tượng tuyến tính này được dùng "
-"làm ranh giới nhiệm vụ tự nhiên."
-
-#: app/templates/partials/project_details/setup_steps/step4_split.html:75
-msgid "Include roads"
-msgstr "Bao gồm đường"
-
-#: app/templates/partials/project_details/setup_steps/step4_split.html:84
-msgid "Include rivers"
-msgstr "Bao gồm sông"
-
-#: app/templates/partials/project_details/setup_steps/step4_split.html:93
-msgid "Include railways"
-msgstr "Bao gồm đường sắt"
-
-#: app/templates/partials/project_details/setup_steps/step4_split.html:102
-msgid "Include aeroways"
-msgstr "Bao gồm đường hàng không"
-
-#: app/templates/partials/project_details/setup_steps/step4_split.html:109
-msgid "How to split"
-msgstr "Cách chia"
-
-#: app/templates/partials/project_details/setup_steps/step4_split.html:111
-msgid "Choose a method..."
-msgstr "Chọn phương pháp..."
-
-#: app/templates/partials/project_details/setup_steps/step4_split.html:112
-msgid "By number of buildings (faster)"
-msgstr "Theo số lượng tòa nhà (nhanh hơn)"
-
-#: app/templates/partials/project_details/setup_steps/step4_split.html:114
-msgid "By number of buildings (cleaner shapes)"
-msgstr "Theo số lượng tòa nhà (hình dạng gọn hơn)"
-
-#: app/templates/partials/project_details/setup_steps/step4_split.html:116
-msgid "By a regular grid"
-msgstr "Theo lưới đều"
-
-#: app/templates/partials/project_details/setup_steps/step4_split.html:117
-msgid "Into a fixed number of tasks"
-msgstr "Chia theo số lượng nhiệm vụ cụ thể (Sắp có)"
-
-#: app/templates/partials/project_details/setup_steps/step4_split.html:122
-msgid "Buildings per task"
-msgstr "Số công trình trung bình mỗi nhiệm vụ:"
-
-#: app/templates/partials/project_details/setup_steps/step4_split.html:133
-msgid "Number of tasks"
-msgstr "Số lượng nhiệm vụ:"
-
-#: app/templates/partials/project_details/setup_steps/step4_split.html:145
-msgid "Grid square size (metres)"
-msgstr "Kích thước ô lưới (mét)"
-
-#: app/templates/partials/project_details/setup_steps/step4_split.html:164
-msgid "Split Again"
-msgstr "Chia lại"
-
-#: app/templates/partials/project_details/setup_steps/step4_split.html:199
-msgid "Splitting area into tasks... This may take a moment."
-msgstr "Đang chia AOI thành các nhiệm vụ... Việc này có thể mất một lúc."
-
 #: app/templates/partials/project_details/setup_steps/step5_finalize.html:4
-#: app/templates/partials/project_details/setup_steps/step5_finalize.html:19
-msgid "Finalise Project"
-msgstr "Hoàn tất dự án"
+#: app/templates/partials/project_details/setup_steps/step5_finalize.html:20
+msgid "Publish Project"
+msgstr "Xuất bản dự án"
 
 #: app/templates/partials/project_details/setup_steps/step5_finalize.html:5
+#: app/templates/partials/project_details/setup_steps/step5_finalize.html:30
 msgid "Ready"
 msgstr "Sẵn sàng"
 
-#: app/templates/partials/project_details/setup_steps/step5_finalize.html:8
+#: app/templates/partials/project_details/setup_steps/step5_finalize.html:9
+#, python-format
+msgid ""
+"Publish the project so your team can open the tasks, download them and "
+"share links.\n"
+"      Nothing is sent to %(app)s; your team coordinates there."
+msgstr ""
+"Xuất bản dự án để nhóm của bạn có thể mở nhiệm vụ, tải xuống và chia sẻ "
+"liên kết. Không có gì được gửi tới %(app)s; nhóm của bạn phối hợp ở đó."
+
+#: app/templates/partials/project_details/setup_steps/step5_finalize.html:11
+msgid "the app"
+msgstr "ứng dụng"
+
+#: app/templates/partials/project_details/setup_steps/step5_finalize.html:29
+#: app/templates/partials/project_details/setup_steps/step5_finalize.html:45
+msgid "Finalise Project"
+msgstr "Hoàn tất dự án"
+
+#: app/templates/partials/project_details/setup_steps/step5_finalize.html:34
 msgid ""
 "Everything's ready. Click below to create the project in your chosen "
 "mapping tool."
@@ -2990,66 +2874,77 @@ msgstr ""
 "Tất cả các điều kiện tiên quyết đã hoàn tất! Hãy tạo dự án trong công cụ "
 "lập bản đồ bạn chọn."
 
-#: app/templates/partials/project_details/setup_steps/step5_finalize.html:27
+#: app/templates/partials/project_details/setup_steps/step5_finalize.html:48
 msgid "Use custom credentials"
 msgstr "Thông tin xác thực tùy chỉnh"
 
-#: app/templates/partials/project_details/setup_steps/step5_finalize.html:60
+#: app/templates/partials/project_details/setup_steps/step5_finalize.html:85
 msgid "Confirm Project Finalisation"
 msgstr "Xác nhận hoàn tất dự án"
 
-#: app/templates/partials/project_details/setup_steps/step5_finalize.html:64
+#: app/templates/partials/project_details/setup_steps/step5_finalize.html:86
 msgid "Are you sure you want to finalise this project?"
 msgstr "Bạn có chắc muốn hoàn tất dự án này không?"
 
-#: app/templates/partials/project_details/setup_steps/step5_finalize.html:68
+#: app/templates/partials/project_details/setup_steps/step5_finalize.html:91
 msgid "Confirm & Finalise"
 msgstr "Xác nhận và hoàn tất"
 
-#: app/templates/partials/project_details/setup_steps/step5_finalize.html:74
+#: app/templates/partials/project_details/setup_steps/step5_finalize.html:95
 msgid "Custom Credentials"
 msgstr "Thông tin xác thực tùy chỉnh"
 
-#: app/templates/partials/project_details/setup_steps/step5_finalize.html:79
+#: app/templates/partials/project_details/setup_steps/step5_finalize.html:102
 msgid "ODK Central URL"
 msgstr "URL ODK Central"
 
-#: app/templates/partials/project_details/setup_steps/step5_finalize.html:85
+#: app/templates/partials/project_details/setup_steps/step5_finalize.html:103
 msgid "https://your-odk-central.com"
 msgstr "https://your-odk-central.com"
 
-#: app/templates/partials/project_details/setup_steps/step5_finalize.html:118
+#: app/templates/partials/project_details/setup_steps/step5_finalize.html:108
+#: app/templates/partials/project_details/setup_steps/step5_finalize.html:138
+msgid "Username"
+msgstr "Tên người dùng"
+
+#: app/templates/partials/project_details/setup_steps/step5_finalize.html:114
+#: app/templates/partials/project_details/setup_steps/step5_finalize.html:144
+msgid "Password"
+msgstr "Mật khẩu"
+
+#: app/templates/partials/project_details/setup_steps/step5_finalize.html:121
 msgid "Where should this project live?"
 msgstr "Dự án này nên được đặt ở đâu?"
 
-#: app/templates/partials/project_details/setup_steps/step5_finalize.html:122
+#: app/templates/partials/project_details/setup_steps/step5_finalize.html:124
 msgid "Use my account on app.qfield.cloud"
 msgstr "Sử dụng tài khoản của tôi trên app.qfield.cloud"
 
-#: app/templates/partials/project_details/setup_steps/step5_finalize.html:123
+#: app/templates/partials/project_details/setup_steps/step5_finalize.html:125
 msgid "Use a custom-hosted QFieldCloud instance"
 msgstr "Sử dụng một phiên bản QFieldCloud tự lưu trữ"
 
-#: app/templates/partials/project_details/setup_steps/step5_finalize.html:134
+#: app/templates/partials/project_details/setup_steps/step5_finalize.html:131
+msgid "QField Cloud URL"
+msgstr "URL QField Cloud"
+
+#: app/templates/partials/project_details/setup_steps/step5_finalize.html:132
 msgid "https://qfield.cloud"
 msgstr "https://qfield.cloud"
 
-#: app/templates/partials/project_details/setup_steps/step5_finalize.html:146
-msgid "qfield_username"
-msgstr "qfield_username"
-
-#: app/templates/partials/project_details/setup_steps/step5_finalize.html:158
-msgid "qfield_password"
-msgstr "qfield_password"
-
-#: app/templates/partials/project_details/setup_steps/step5_finalize.html:163
+#: app/templates/partials/project_details/setup_steps/step5_finalize.html:149
 msgid "Organisation name"
 msgstr "Tên tổ chức"
 
-#: app/templates/partials/project_details/setup_steps/step5_finalize.html:168
+#: app/templates/partials/project_details/setup_steps/step5_finalize.html:150
 msgid "Optional - leave blank to create under your username"
 msgstr "Tùy chọn - để trống để tạo dưới tên người dùng của bạn"
 
-#: app/templates/partials/project_details/setup_steps/step5_finalize.html:183
+#: app/templates/partials/project_details/setup_steps/step5_finalize.html:160
+msgid "Test Credentials"
+msgstr "Kiểm tra thông tin xác thực"
+
+#: app/templates/partials/project_details/setup_steps/step5_finalize.html:163
 msgid "Save & Continue"
 msgstr "Lưu và tiếp tục"
+

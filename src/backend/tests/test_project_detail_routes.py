@@ -18,22 +18,29 @@
 """Unit tests for HTMX project detail routes."""
 
 import json
-from contextlib import asynccontextmanager
-from types import SimpleNamespace
-from unittest.mock import Mock
+from io import BytesIO
+from unittest.mock import AsyncMock, Mock
 
 import pytest
 from litestar import status_codes as status
+from litestar.exceptions import HTTPException
 
-from app.db.enums import FieldMappingApp
+from app.db.enums import FieldMappingApp, ProjectStatus, ProjectVisibility
 from app.db.models import DbProject
+from app.errors import ServiceError
 from app.htmx import project_detail_routes
+from app.htmx.htmx_schemas import XLSFormUploadData
 
 
 async def test_project_details_includes_form_templates_json(monkeypatch):
     """The HTMX page should inline form template options for step 1."""
-    project = Mock(id=7, xlsform_content=None)
+    project = Mock(id=7, xlsform_content=None, visibility=ProjectVisibility.PUBLIC)
     forms = [{"id": 1, "title": "OSM Buildings"}]
+
+    async def fake_is_manager(*_args):
+        return True
+
+    monkeypatch.setattr(project_detail_routes, "_is_project_manager", fake_is_manager)
 
     async def fake_one(_db, project_id):
         assert project_id == project.id
@@ -63,13 +70,22 @@ async def test_project_details_includes_form_templates_json(monkeypatch):
 
 async def test_project_details_allows_delete_for_project_creator(monkeypatch):
     """Project creator should get delete controls in HTMX context."""
-    project = Mock(id=9, xlsform_content=b"sheet", created_by_sub="fieldtm|7")
+    project = Mock(
+        id=9,
+        xlsform_content=b"sheet",
+        created_by_sub="fieldtm|7",
+        visibility=ProjectVisibility.PUBLIC,
+    )
 
     async def fake_one(_db, project_id):
         assert project_id == project.id
         return project
 
+    async def fake_is_manager(*_args):
+        return True
+
     monkeypatch.setattr(project_detail_routes.DbProject, "one", fake_one)
+    monkeypatch.setattr(project_detail_routes, "_is_project_manager", fake_is_manager)
 
     response = await project_detail_routes.project_details.fn(
         request=Mock(),
@@ -100,6 +116,7 @@ async def test_project_details_renders_location_and_manager_metadata(
     assert response.status_code == 200
     assert "📍 Nairobi, Kenya" in response.text
     assert "Location</h4>" not in response.text
+    # The local admin (auth disabled) may delete, so the control is shown.
     assert f'hx-delete="/projects/{project.id}"' in response.text
 
 
@@ -124,220 +141,210 @@ def test_can_delete_project_denies_non_manager():
     assert project_detail_routes._can_delete_project(auth_user, project) is False
 
 
-def test_parse_collaborator_usernames_handles_commas_and_dedupes():
-    """Comma-separated input is parsed, stripped and de-duplicated."""
-    result = project_detail_routes._parse_collaborator_usernames(
-        " alice , bob,, charlie ,Alice"
-    )
-    assert result == ["alice", "bob", "charlie"]
-
-
-def test_parse_collaborator_usernames_returns_empty_for_blank_input():
-    """Blank input yields an empty list."""
-    assert project_detail_routes._parse_collaborator_usernames("") == []
-    assert project_detail_routes._parse_collaborator_usernames("   ,, , ") == []
-
-
-def test_show_qfc_collaborator_form_requires_default_instance(monkeypatch):
-    """The collaborator panel is only shown for default-instance QFC projects."""
-    monkeypatch.setattr(
-        "app.qfield.qfield_utils.settings.QFIELDCLOUD_URL",
-        "https://default-qfc.example.org/api/v1/",
-    )
-
-    default_project = SimpleNamespace(
-        field_mapping_app=FieldMappingApp.QFIELD,
-        external_project_id="qfc-1",
-        external_project_instance_url="https://default-qfc.example.org/projects/1",
-    )
-    custom_project = SimpleNamespace(
-        field_mapping_app=FieldMappingApp.QFIELD,
-        external_project_id="qfc-2",
-        external_project_instance_url="https://custom-qfc.example.org/projects/2",
-    )
-    odk_project = SimpleNamespace(
-        field_mapping_app=FieldMappingApp.ODK,
-        external_project_id="odk-1",
-        external_project_instance_url="https://default-qfc.example.org/projects/3",
-    )
-    missing_id_project = SimpleNamespace(
-        field_mapping_app=FieldMappingApp.QFIELD,
-        external_project_id=None,
-        external_project_instance_url="https://default-qfc.example.org/projects/4",
-    )
-
-    assert project_detail_routes._show_qfc_collaborator_form(default_project) is True
-    assert project_detail_routes._show_qfc_collaborator_form(custom_project) is False
-    assert project_detail_routes._show_qfc_collaborator_form(odk_project) is False
-    assert (
-        project_detail_routes._show_qfc_collaborator_form(missing_id_project) is False
-    )
-
-
-async def test_add_qfc_collaborators_adds_multiple_users(monkeypatch):
-    """Comma-separated input adds each user as EDITOR and reports success."""
-    project = SimpleNamespace(
-        id=42,
-        field_mapping_app=FieldMappingApp.QFIELD,
-        external_project_id="qfc-project-42",
-        external_project_instance_url="https://default-qfc.example.org/projects/42",
-    )
-    captured: list[tuple[str, str, str]] = []
-
-    async def fake_project_one(_db, project_id):
-        assert project_id == project.id
-        return project
-
-    @asynccontextmanager
-    async def fake_qfield_client():
-        yield object()
-
-    async def fake_add_collaborator(_client, qfc_project_id, username, role):
-        captured.append((qfc_project_id, username, role.value))
-
-    monkeypatch.setattr(
-        "app.qfield.qfield_utils.settings.QFIELDCLOUD_URL",
-        "https://default-qfc.example.org/api/v1/",
-    )
-    monkeypatch.setattr(project_detail_routes.DbProject, "one", fake_project_one)
-    monkeypatch.setattr(project_detail_routes, "qfield_client", fake_qfield_client)
-    monkeypatch.setattr(
-        project_detail_routes,
-        "add_qfc_project_collaborator",
-        fake_add_collaborator,
-    )
-
-    response = await project_detail_routes.add_qfc_collaborators_htmx.fn(
-        request=Mock(),
-        db=Mock(),
-        current_user={"project": project},
-        auth_user=Mock(),
-        project_id=project.id,
-        data={"qfc_usernames": "alice, bob, charlie"},
-    )
-
-    body = str(response.content)
-    assert response.status_code == status.HTTP_200_OK
-    assert [(c[1], c[2]) for c in captured] == [
-        ("alice", "editor"),
-        ("bob", "editor"),
-        ("charlie", "editor"),
-    ]
-    assert "alice, bob, charlie" in body
-
-
-async def test_add_qfc_collaborators_reports_per_user_failures(monkeypatch):
-    """Per-user failures are reported alongside successes; submitted HTML is escaped."""
-    from litestar.exceptions import HTTPException
-
-    project = SimpleNamespace(
-        id=43,
-        field_mapping_app=FieldMappingApp.QFIELD,
-        external_project_id="qfc-project-43",
-        external_project_instance_url="https://default-qfc.example.org/projects/43",
-    )
-
-    async def fake_project_one(_db, project_id):
-        assert project_id == project.id
-        return project
-
-    @asynccontextmanager
-    async def fake_qfield_client():
-        yield object()
-
-    async def fake_add_collaborator(_client, _qfc_project_id, username, _role):
-        if username == "bad":
-            raise HTTPException(
-                status_code=status.HTTP_404_NOT_FOUND,
-                detail="QFC user '<script>x</script>' not found.",
-            )
-
-    monkeypatch.setattr(
-        "app.qfield.qfield_utils.settings.QFIELDCLOUD_URL",
-        "https://default-qfc.example.org/api/v1/",
-    )
-    monkeypatch.setattr(project_detail_routes.DbProject, "one", fake_project_one)
-    monkeypatch.setattr(project_detail_routes, "qfield_client", fake_qfield_client)
-    monkeypatch.setattr(
-        project_detail_routes,
-        "add_qfc_project_collaborator",
-        fake_add_collaborator,
-    )
-
-    response = await project_detail_routes.add_qfc_collaborators_htmx.fn(
-        request=Mock(),
-        db=Mock(),
-        current_user={"project": project},
-        auth_user=Mock(),
-        project_id=project.id,
-        data={"qfc_usernames": "alice, bad"},
-    )
-
-    body = str(response.content)
-    assert response.status_code == status.HTTP_200_OK
-    assert "alice" in body
-    assert "Could not add &#x27;bad&#x27;" in body
-    assert "<script>x</script>" not in body
-    assert "&lt;script&gt;x&lt;/script&gt;" in body
-
-
-async def test_add_qfc_collaborators_blocks_custom_instance(monkeypatch):
-    """Custom QFC instance projects must not target the default credentials."""
-    project = SimpleNamespace(
-        id=44,
-        field_mapping_app=FieldMappingApp.QFIELD,
-        external_project_id="qfc-project-44",
-        external_project_instance_url="https://custom-qfc.example.org/projects/44",
-    )
-    add_collaborator = Mock()
-
-    async def fake_project_one(_db, project_id):
-        assert project_id == project.id
-        return project
-
-    monkeypatch.setattr(
-        "app.qfield.qfield_utils.settings.QFIELDCLOUD_URL",
-        "https://default-qfc.example.org/api/v1/",
-    )
-    monkeypatch.setattr(project_detail_routes.DbProject, "one", fake_project_one)
-    monkeypatch.setattr(
-        project_detail_routes,
-        "add_qfc_project_collaborator",
-        add_collaborator,
-    )
-
-    response = await project_detail_routes.add_qfc_collaborators_htmx.fn(
-        request=Mock(),
-        db=Mock(),
-        current_user={"project": project},
-        auth_user=Mock(),
-        project_id=project.id,
-        data={"qfc_usernames": "alice"},
-    )
-
-    assert response.status_code == status.HTTP_400_BAD_REQUEST
-    assert "custom QFieldCloud instance" in str(response.content)
-    add_collaborator.assert_not_called()
-
-
-async def test_add_qfc_collaborators_requires_input():
-    """Blank input re-renders the form with an error message."""
-    project = SimpleNamespace(id=45)
-
-    response = await project_detail_routes.add_qfc_collaborators_htmx.fn(
-        request=Mock(),
-        db=Mock(),
-        current_user={"project": project},
-        auth_user=Mock(),
-        project_id=project.id,
-        data={"qfc_usernames": ""},
-    )
-
-    body = str(response.content)
-    assert response.status_code == status.HTTP_200_OK
-    assert "at least one" in body.lower()
-
-
 if __name__ == "__main__":
     """Main func if file invoked directly."""
     pytest.main()
+
+
+def _published_odk_project(**overrides) -> Mock:
+    fields = {
+        "id": 9,
+        "created_by_sub": "fieldtm|7",
+        "field_mapping_app": FieldMappingApp.ODK,
+        "status": ProjectStatus.PUBLISHED,
+    }
+    return Mock(**(fields | overrides))
+
+
+async def _post_form(monkeypatch, project, auth_user=None, update_form=None):
+    """Call the route with a stub upload, returning the response and service mock."""
+    update_form = update_form or AsyncMock()
+    monkeypatch.setattr(
+        project_detail_routes.DbProject, "one", AsyncMock(return_value=project)
+    )
+    monkeypatch.setattr(
+        project_detail_routes,
+        "resolve_uploaded_xlsform_bytes",
+        AsyncMock(return_value=(BytesIO(b"form"), None)),
+    )
+    monkeypatch.setattr(project_detail_routes, "update_odk_project_form", update_form)
+    response = await project_detail_routes.update_project_form_htmx.fn(
+        db=Mock(),
+        project_id=project.id,
+        auth_user=auth_user or Mock(sub="fieldtm|7", is_admin=False),
+        data=XLSFormUploadData(),
+    )
+    return response, update_form
+
+
+async def test_update_form_publishes_for_project_creator(monkeypatch):
+    """The project creator can update a published ODK form."""
+    project = _published_odk_project()
+
+    response, update_form = await _post_form(monkeypatch, project)
+
+    assert response.status_code == status.HTTP_200_OK
+    update_form.assert_awaited_once()
+    assert update_form.await_args.args[1] is project
+
+
+async def test_update_form_denies_other_managers(monkeypatch):
+    """Only those who can delete the project can update its form."""
+    with pytest.raises(HTTPException) as exc_info:
+        await _post_form(
+            monkeypatch,
+            _published_odk_project(),
+            Mock(sub="fieldtm|8", is_admin=False),
+        )
+
+    assert exc_info.value.status_code == status.HTTP_403_FORBIDDEN
+
+
+@pytest.mark.parametrize(
+    "overrides",
+    [
+        {"field_mapping_app": FieldMappingApp.QFIELD},
+        {"status": ProjectStatus.DRAFT},
+    ],
+)
+async def test_update_form_rejects_unsupported_projects(monkeypatch, overrides):
+    """QField and unpublished projects have no ODK form to update."""
+    response, update_form = await _post_form(
+        monkeypatch, _published_odk_project(**overrides)
+    )
+
+    assert response.status_code == status.HTTP_400_BAD_REQUEST
+    update_form.assert_not_awaited()
+
+
+async def test_update_form_shows_service_errors(monkeypatch):
+    """Failures reach the user with the service error's status."""
+    response, _ = await _post_form(
+        monkeypatch,
+        _published_odk_project(),
+        update_form=AsyncMock(side_effect=ServiceError("Central said no")),
+    )
+
+    assert response.status_code == ServiceError.status_code
+    assert "Central said no" in response.content
+
+
+@pytest.mark.parametrize(
+    ("mapping_app", "shows_upload", "shows_qfield_manager"),
+    [(FieldMappingApp.ODK, True, False), (FieldMappingApp.QFIELD, False, True)],
+)
+async def test_published_project_form_controls(
+    client, db, project, mapping_app, shows_upload, shows_qfield_manager
+):
+    """The creator gets the ODK form upload, or QFieldCloud manager access."""
+    await DbProject.update(
+        db,
+        project.id,
+        DbProject(field_mapping_app=mapping_app, status=ProjectStatus.PUBLISHED),
+    )
+    await db.commit()
+
+    response = await client.get(
+        f"/projects/{project.id}",
+        headers={"HX-Request": "true"},
+    )
+
+    assert (f'hx-post="/projects/{project.id}/form"' in response.text) is shows_upload
+    manager_form = f'hx-post="/projects/{project.id}/qfield-manager"'
+    assert (manager_form in response.text) is shows_qfield_manager
+
+
+def _published_qfield_project(**overrides) -> Mock:
+    fields = {
+        "id": 9,
+        "created_by_sub": "fieldtm|7",
+        "field_mapping_app": FieldMappingApp.QFIELD,
+        "external_project_id": "qfc-1",
+    }
+    return Mock(**(fields | overrides))
+
+
+async def _post_qfield_manager(
+    monkeypatch, project, username="mapper1", auth_user=None, add_manager=None
+):
+    """Call the route with a stubbed service, returning the response and mock."""
+    add_manager = add_manager or AsyncMock()
+    monkeypatch.setattr(
+        project_detail_routes.DbProject, "one", AsyncMock(return_value=project)
+    )
+    monkeypatch.setattr(
+        project_detail_routes, "add_qfield_project_manager", add_manager
+    )
+    response = await project_detail_routes.add_qfield_manager_htmx.fn(
+        db=Mock(),
+        project_id=project.id,
+        auth_user=auth_user or Mock(sub="fieldtm|7", is_admin=False),
+        data={"qfield_username": username},
+    )
+    return response, add_manager
+
+
+async def test_qfield_manager_added_for_project_creator(monkeypatch):
+    """The trimmed QFieldCloud username is made a manager."""
+    project = _published_qfield_project()
+
+    response, add_manager = await _post_qfield_manager(
+        monkeypatch, project, username="  mapper1 "
+    )
+
+    assert response.status_code == status.HTTP_200_OK
+    add_manager.assert_awaited_once_with(project, "mapper1")
+
+
+async def test_qfield_manager_denies_other_users(monkeypatch):
+    """Only the project creator or an admin can add QFieldCloud managers."""
+    with pytest.raises(HTTPException) as exc_info:
+        await _post_qfield_manager(
+            monkeypatch,
+            _published_qfield_project(),
+            auth_user=Mock(sub="fieldtm|8", is_admin=False),
+        )
+
+    assert exc_info.value.status_code == status.HTTP_403_FORBIDDEN
+
+
+@pytest.mark.parametrize(
+    ("overrides", "username"),
+    [
+        ({"field_mapping_app": FieldMappingApp.ODK}, "mapper1"),
+        ({"external_project_id": None}, "mapper1"),
+        ({}, "   "),
+    ],
+)
+async def test_qfield_manager_rejects_bad_requests(monkeypatch, overrides, username):
+    """ODK, unsynced and blank-username requests never reach QFieldCloud."""
+    response, add_manager = await _post_qfield_manager(
+        monkeypatch, _published_qfield_project(**overrides), username=username
+    )
+
+    assert response.status_code == status.HTTP_400_BAD_REQUEST
+    add_manager.assert_not_awaited()
+
+
+async def test_qfield_manager_shows_service_errors(monkeypatch):
+    """QFieldCloud failures reach the user with the service error's status."""
+    response, _ = await _post_qfield_manager(
+        monkeypatch,
+        _published_qfield_project(),
+        add_manager=AsyncMock(side_effect=ServiceError("No such user")),
+    )
+
+    assert response.status_code == ServiceError.status_code
+    assert "No such user" in response.content
+
+
+async def test_qfield_manager_shows_unreachable_qfieldcloud(monkeypatch):
+    """Login and network failures still show the user a message."""
+    response, _ = await _post_qfield_manager(
+        monkeypatch,
+        _published_qfield_project(),
+        add_manager=AsyncMock(side_effect=ConnectionError("timed out")),
+    )
+
+    assert response.status_code == status.HTTP_502_BAD_GATEWAY
+    assert "Could not reach QFieldCloud" in response.content

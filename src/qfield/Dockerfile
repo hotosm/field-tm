@@ -1,4 +1,4 @@
-ARG QFIELDCLOUD_TAG=26.3
+ARG QFIELDCLOUD_TAG=26.31
 FROM ghcr.io/opengisch/qfieldcloud-qgis:${QFIELDCLOUD_TAG} AS build
 USER root
 RUN apt-get update --quiet \
@@ -10,9 +10,8 @@ RUN apt-get update --quiet \
     && rm -rf /var/lib/apt/lists/*
 RUN pip install --no-warn-script-location --break-system-packages \
       --no-cache-dir \
-      # Switch to master branch after https://github.com/opengisch/convert2qgis/pull/79 merged
-      git+https://github.com/opengisch/xlsform2qgis.git#use_tabs_imp \
-      git+https://github.com/opengisch/libqfieldsync.git \
+      # Not on PyPI, so pinned to a SHA
+      git+https://github.com/opengisch/xlsform2qgis.git@f7fdecc1a0c0249aa56b2258158bd234f7e85010 \
       psycopg[c]
 
 

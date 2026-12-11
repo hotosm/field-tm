@@ -1,10 +1,13 @@
 """Tests for app bootstrap helpers."""
 
+import base64
 import os
 from types import SimpleNamespace
 
+import pytest
 from litestar import status_codes as status
 from litestar.exceptions import HTTPException
+from pydantic import ValidationError
 
 from app import main
 from app.auth.auth_routes import auth_router
@@ -45,9 +48,6 @@ def test_settings_hotosm_provider_sets_centralized_login_url():
     settings = Settings(
         FTM_DOMAIN="localhost",
         ENCRYPTION_KEY="MDEyMzQ1Njc4OWFiY2RlZjAxMjM0NTY3ODlhYmNkZWY=",
-        OSM_CLIENT_ID="test",
-        OSM_CLIENT_SECRET="test",
-        OSM_SECRET_KEY="test",
         AUTH_PROVIDER=AuthProvider.HOTOSM,
     )
 
@@ -60,14 +60,22 @@ def test_settings_disabled_provider_keeps_auth_urls_optional():
     settings = Settings(
         FTM_DOMAIN="localhost",
         ENCRYPTION_KEY="MDEyMzQ1Njc4OWFiY2RlZjAxMjM0NTY3ODlhYmNkZWY=",
-        OSM_CLIENT_ID="test",
-        OSM_CLIENT_SECRET="test",
-        OSM_SECRET_KEY="test",
         AUTH_PROVIDER=AuthProvider.DISABLED,
     )
 
     assert settings.HANKO_API_URL is None
     assert settings.LOGIN_URL is None
+
+
+def test_settings_require_auth_provider(monkeypatch):
+    """AUTH_PROVIDER has no default, so a deploy can't silently pick a login."""
+    monkeypatch.delenv("AUTH_PROVIDER", raising=False)
+    with pytest.raises(ValidationError, match="AUTH_PROVIDER"):
+        Settings(
+            _env_file=None,
+            FTM_DOMAIN="localhost",
+            ENCRYPTION_KEY=base64.b64encode(b"0" * 32).decode(),
+        )
 
 
 def test_otel_settings_exclude_static_urls(monkeypatch):
@@ -179,3 +187,46 @@ def test_template_engine_config_handles_disabled_auth_without_hanko_urls(monkeyp
     assert engine.engine.globals["hanko_public_url"] == ""
     assert engine.engine.globals["login_url"] == ""
     assert engine.engine.globals["auth_enabled"] is False
+
+
+def _fake_template_engine():
+    """Minimal stand-in for JinjaTemplateEngine that records globals."""
+
+    class _FakeInnerEngine:
+        def __init__(self):
+            self.globals = {}
+
+        def add_extension(self, _extension):
+            return None
+
+        def install_gettext_callables(self, *_args):
+            return None
+
+    return SimpleNamespace(engine=_FakeInnerEngine())
+
+
+def test_template_engine_config_bundled_auth_uses_own_login_page(monkeypatch):
+    """Bundled Hanko has no login web app, so login_url defaults to /login."""
+    monkeypatch.setattr(main.settings, "AUTH_PROVIDER", AuthProvider.BUNDLED)
+    monkeypatch.setattr(main.settings, "HANKO_PUBLIC_URL", "https://login.field.test")
+    monkeypatch.setattr(main.settings, "LOGIN_URL", None)
+    monkeypatch.setattr(main.settings, "FTM_DOMAIN", "field.test")
+    monkeypatch.setattr(main.settings, "FTM_DEV_PORT", None)
+
+    engine = _fake_template_engine()
+    _configure_template_engine(engine)
+
+    assert engine.engine.globals["login_url"] == "https://field.test/login"
+    assert engine.engine.globals["hanko_public_url"] == "https://login.field.test"
+
+
+def test_template_engine_config_bundled_auth_respects_login_url(monkeypatch):
+    """An explicit LOGIN_URL still overrides the bundled default."""
+    monkeypatch.setattr(main.settings, "AUTH_PROVIDER", AuthProvider.BUNDLED)
+    monkeypatch.setattr(main.settings, "HANKO_PUBLIC_URL", "https://login.field.test")
+    monkeypatch.setattr(main.settings, "LOGIN_URL", "https://auth.example.org/app")
+
+    engine = _fake_template_engine()
+    _configure_template_engine(engine)
+
+    assert engine.engine.globals["login_url"] == "https://auth.example.org/app"

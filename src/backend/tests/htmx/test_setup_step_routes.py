@@ -4,13 +4,17 @@ import json
 from types import SimpleNamespace
 from unittest.mock import Mock
 
+import pytest
 from litestar import Router
 from litestar import status_codes as status
 
 from app.db.models import DbProject
+from app.errors import ValidationError as SvcValidationError
 from app.htmx.setup_steps import (
     setup_step_extract_handlers,
+    setup_step_extract_routes,
     setup_step_finalize_routes,
+    setup_step_validate_routes,
 )
 from app.htmx.setup_steps.setup_step_extract_routes import (
     accept_data_extract_htmx,
@@ -20,24 +24,18 @@ from app.htmx.setup_steps.setup_step_extract_routes import (
 from app.htmx.setup_steps.setup_step_finalize_routes import (
     create_project_htmx,
 )
-from app.htmx.setup_steps.setup_step_map_layers import (
-    build_split_preview_response,
-    task_boundaries_layer,
-)
 from app.htmx.setup_steps.setup_step_responses import (
     build_finalize_error_html,
     build_odk_finalize_success_html,
     build_qfield_finalize_success_html,
-    step4_completion_response,
 )
-from app.projects.project_services import (
+from app.projects.odk_services import (
     ODKFinalizeResult,
 )
-from app.projects.project_services import ValidationError as SvcValidationError
 
 # We patch where project_crud is used/defined.
 # htmx_routes imports `from app.projects import project_crud`
-# so we patch `app.projects.project_crud.get_project_qrcode`
+# so we patch `app.projects.project_crud.get_project_qr_data`
 
 
 def test_step5_dispatch_route_is_registered():
@@ -82,7 +80,14 @@ async def test_project_setup_shows_step2_advanced_config_options(client, db, pro
     assert "Use OSM data" in response.text
     assert "Start with empty map" in response.text
     assert "upload your own map file (GeoJSON)" in response.text
-    assert response.text.index("data-advanced-config-toggle") < response.text.index(
+    assert (
+        'hx-include="#osm-category-select, #osm-geom-type-select, '
+        '#osm-centroid-checkbox"' in response.text
+    )
+    assert 'id="osm-category-select" name="osm_category"' in response.text
+    assert 'id="osm-geom-type-select" name="geom_type"' in response.text
+    assert 'id="osm-centroid-checkbox" name="centroid" value="true"' in response.text
+    assert response.text.index("data-advanced-config-panel") < response.text.index(
         'id="osm-data-status"'
     )
 
@@ -114,6 +119,46 @@ async def test_project_setup_hides_step2_actions_when_data_extract_is_complete(
     assert 'id="preview-data-extract-btn"' not in response.text
 
 
+def _point_feature_collection(count: int) -> dict:
+    return {
+        "type": "FeatureCollection",
+        "features": [
+            {
+                "type": "Feature",
+                "geometry": {"type": "Point", "coordinates": [85.3, 27.71]},
+                "properties": {"osm_id": i},
+            }
+            for i in range(count)
+        ],
+    }
+
+
+async def test_project_setup_tasks_step_links_to_planner(client, db, project):
+    """Once form and data are ready, the Tasks step opens the planner."""
+    await DbProject.update(
+        db,
+        project.id,
+        DbProject(
+            xlsform_content=b"test xlsform",
+            data_extract_geojson=_point_feature_collection(3),
+        ),
+    )
+    await db.commit()
+
+    response = await client.get(f"/projects/{project.id}")
+
+    assert response.status_code == status.HTTP_200_OK
+    api = f"%2Fapi%2Fv1%2Fprojects%2F{project.id}%2F"
+    view = f'src="/planner/?aoi={api}aoi&amp;tasks={api}task-plan&amp;name='
+    assert view in response.text
+    assert "edit=none" in response.text
+    assert f"edit=tasks&amp;features={api}data-extract" in response.text
+    assert f"save_to={api}task-plan" in response.text
+    assert "Use whole area as one task" in response.text
+    # Finalise waits until tasks are decided.
+    assert 'id="step-5-container"' not in response.text
+
+
 async def test_collect_new_data_only_htmx_sets_empty_feature_collection(
     client, db, project
 ):
@@ -132,14 +177,12 @@ async def test_collect_new_data_only_htmx_sets_empty_feature_collection(
     assert trigger_payload["nextStep"] == 4
     assert trigger_payload["code"] == "collect_new_data_enabled"
     assert "Collect-new-data mode selected" in response.text
-    assert "Task splitting is skipped" in response.text
 
     updated_project = await DbProject.one(db, project.id)
     assert updated_project.data_extract_geojson == {
         "type": "FeatureCollection",
         "features": [],
     }
-    assert updated_project.task_areas_geojson == {}
 
 
 async def test_download_osm_data_htmx_returns_requested_no_data_message(monkeypatch):
@@ -171,6 +214,50 @@ async def test_download_osm_data_htmx_returns_requested_no_data_message(monkeypa
         "No data found in OSM. Please continue with the Collect New Data Only option."
         in str(response.content)
     )
+
+
+async def test_download_osm_data_htmx_form_values_override_stale_query(monkeypatch):
+    """Included HTMX form controls should win over the default polygon URL."""
+    project = Mock(id=42)
+    captured: dict = {}
+
+    async def fake_handle_download_osm_data(
+        db, project_id, osm_category, geom_type, centroid
+    ):
+        captured["db"] = db
+        captured["project_id"] = project_id
+        captured["osm_category"] = osm_category
+        captured["geom_type"] = geom_type
+        captured["centroid"] = centroid
+        return Mock(status_code=status.HTTP_200_OK)
+
+    monkeypatch.setattr(
+        setup_step_extract_routes,
+        "handle_download_osm_data",
+        fake_handle_download_osm_data,
+    )
+
+    response = await download_osm_data_htmx.fn(
+        request=Mock(),
+        db=Mock(),
+        current_user={"project": project},
+        auth_user=Mock(),
+        project_id=project.id,
+        osm_category="buildings",
+        geom_type="POLYGON",
+        centroid=False,
+        data={
+            "osm_category": "buildings",
+            "geom_type": "POINT",
+            "centroid": "true",
+        },
+    )
+
+    assert response.status_code == status.HTTP_200_OK
+    assert captured["project_id"] == project.id
+    assert captured["osm_category"] == "buildings"
+    assert captured["geom_type"] == "POINT"
+    assert captured["centroid"] is True
 
 
 async def test_upload_geojson_htmx_accepts_multipolygon_with_utf8_tags(monkeypatch):
@@ -229,10 +316,16 @@ async def test_upload_geojson_htmx_accepts_multipolygon_with_utf8_tags(monkeypat
         async def read(self):
             return uploaded_bytes
 
+    async def fake_db_project_one(_db, _project_id):
+        return SimpleNamespace(task_areas_geojson=None)
+
     monkeypatch.setattr(setup_step_extract_handlers, "parse_aoi", fake_parse_aoi)
     monkeypatch.setattr(setup_step_extract_handlers, "check_crs", fake_check_crs)
     monkeypatch.setattr(
         setup_step_extract_handlers, "save_data_extract", fake_save_data_extract
+    )
+    monkeypatch.setattr(
+        setup_step_extract_handlers.DbProject, "one", fake_db_project_one
     )
 
     response = await upload_geojson_htmx.fn(
@@ -252,10 +345,49 @@ async def test_upload_geojson_htmx_accepts_multipolygon_with_utf8_tags(monkeypat
         in response.context["status_message"]
     )
     assert "Accept Data Extract" in response.context["preview_message"]
+    assert response.context["warning_message"] is None
     assert captured["payload"] == uploaded_bytes
     assert captured["merge"] is False
     assert saved["project_id"] == project.id
     assert saved["geojson_data"] == uploaded_geojson
+
+
+async def test_download_osm_data_warns_when_tasks_exist(monkeypatch):
+    """A new extract keeps planned tasks but warns that they are stale."""
+    featcol = {
+        "type": "FeatureCollection",
+        "features": [{"type": "Feature", "geometry": None, "properties": {}}],
+    }
+
+    async def fake_download_osm_data(**_kwargs):
+        return featcol
+
+    async def fake_save_data_extract(**_kwargs):
+        return 1
+
+    async def fake_db_project_one(_db, _project_id):
+        return SimpleNamespace(task_areas_geojson=featcol)
+
+    monkeypatch.setattr(
+        setup_step_extract_handlers, "download_osm_data", fake_download_osm_data
+    )
+    monkeypatch.setattr(
+        setup_step_extract_handlers, "save_data_extract", fake_save_data_extract
+    )
+    monkeypatch.setattr(
+        setup_step_extract_handlers.DbProject, "one", fake_db_project_one
+    )
+
+    response = await setup_step_extract_handlers.handle_download_osm_data(
+        db=Mock(),
+        project_id=42,
+        osm_category="buildings",
+        geom_type="POLYGON",
+        centroid=False,
+    )
+
+    assert response.status_code == status.HTTP_200_OK
+    assert "reopen the task planner" in response.context["warning_message"]
 
 
 async def test_accept_data_extract_htmx_confirms_staged_extract(monkeypatch):
@@ -311,29 +443,6 @@ async def test_accept_data_extract_htmx_404_without_staged_extract(monkeypatch):
     assert response.status_code == status.HTTP_404_NOT_FOUND
 
 
-def test_task_boundaries_layer_uses_translated_popup_labels():
-    """Task boundary popups should show translated labels without layer name."""
-    layer = task_boundaries_layer(
-        {
-            "type": "FeatureCollection",
-            "features": [
-                {
-                    "type": "Feature",
-                    "geometry": None,
-                    "properties": {"task_id": 3, "building_count": 14},
-                }
-            ],
-        }
-    )
-
-    assert layer["popup_options"]["showLayerName"] is False
-    assert layer["popup_options"]["propertyLabels"] == {
-        "task_id": "Task ID",
-        "building_count": "Building Count",
-    }
-    assert layer["popup_options"]["propertyOrder"] == ["task_id", "building_count"]
-
-
 def test_build_odk_finalize_success_html_includes_manager_credentials():
     """ODK finalize helper should return template context with manager credentials."""
     result = ODKFinalizeResult(
@@ -377,8 +486,6 @@ def test_build_qfield_finalize_success_html_emits_finalize_event():
     """QField finalize helper should emit explicit finalize-complete trigger."""
     result = SimpleNamespace(
         qfield_url="https://app.qfield.cloud/projects/99",
-        manager_username="manager@fieldtm.org",
-        manager_password="Pass123!",
     )
 
     response_template = build_qfield_finalize_success_html(result, project_id=99)
@@ -389,73 +496,6 @@ def test_build_qfield_finalize_success_html_emits_finalize_event():
     assert trigger_payload is not None
     assert trigger_payload["provider"] == "QField"
     assert trigger_payload["projectId"] == 99
-
-
-def test_build_split_preview_response_emits_step4_preview_event(monkeypatch):
-    """Split preview helper should emit explicit step4-preview-ready trigger."""
-    monkeypatch.setattr(
-        "app.htmx.setup_steps.setup_step_map_layers.render_leaflet_map",
-        lambda **_kwargs: "<div id='leaflet-map-split-preview'></div>",
-    )
-
-    project = SimpleNamespace(
-        outline={
-            "type": "Polygon",
-            "coordinates": [
-                [[0.0, 0.0], [0.0, 1.0], [1.0, 1.0], [1.0, 0.0], [0.0, 0.0]]
-            ],
-        }
-    )
-    tasks_featcol = {
-        "type": "FeatureCollection",
-        "features": [
-            {
-                "type": "Feature",
-                "geometry": {
-                    "type": "Polygon",
-                    "coordinates": [
-                        [[0.0, 0.0], [0.0, 0.5], [0.5, 0.5], [0.5, 0.0], [0.0, 0.0]]
-                    ],
-                },
-                "properties": {"task_id": 1, "building_count": 5},
-            }
-        ],
-    }
-    data_extract = {"type": "FeatureCollection", "features": []}
-
-    response_template = build_split_preview_response(
-        project_id=44,
-        algorithm="TOTAL_TASKS",
-        tasks_featcol=tasks_featcol,
-        data_extract=data_extract,
-        project=project,
-    )
-
-    hx_trigger = json.loads(response_template.headers.get("HX-Trigger", "{}"))
-    trigger_payload = hx_trigger.get("project-setup:step4-preview-ready")
-    assert trigger_payload is not None
-    assert trigger_payload["projectId"] == 44
-    assert trigger_payload["taskCount"] == 1
-
-
-def test_step4_completion_response_uses_explicit_project_id_in_trigger():
-    """Step4 completion helper should emit provided project id in trigger payload."""
-    request = Mock()
-    request.template_context = {}
-
-    response = step4_completion_response(
-        request=request,
-        project_id=77,
-        message="done",
-        mode="refresh",
-    )
-
-    hx_trigger = json.loads(response.headers.get("HX-Trigger", "{}"))
-    trigger_payload = hx_trigger.get("project-setup:step4-complete")
-    assert trigger_payload is not None
-    assert trigger_payload["projectId"] == 77
-    assert trigger_payload["step"] == 4
-    assert trigger_payload["nextStep"] == 5
 
 
 def test_build_finalize_error_html_prefers_friendly_text_for_plain_errors():
@@ -481,3 +521,32 @@ def test_build_finalize_error_html_uses_generic_text_for_json_payload():
     assert response_template.template_name.endswith("finalize_error.html")
     assert "Project finalisation failed." in response_template.context["user_message"]
     assert '"detail"' in response_template.context["technical_details"]
+
+
+@pytest.mark.parametrize(
+    ("area_km2", "expected"),
+    [
+        (50, None),
+        (500, "may take longer"),
+        (5000, "only for very sparse data collection"),
+        (60000, "exceeds the 50000 km² limit"),
+    ],
+)
+async def test_area_warning_tiers(monkeypatch, area_km2, expected):
+    """Large areas get a strong warning; only areas over the hard limit are refused."""
+
+    async def fake_area(_db, _geometry):
+        return area_km2
+
+    monkeypatch.setattr(setup_step_validate_routes, "geojson_area_km2", fake_area)
+    polygon = {"type": "Polygon", "coordinates": [[[0, 0], [1, 0], [1, 1], [0, 0]]]}
+    feature = {"type": "Feature", "geometry": polygon, "properties": {}}
+
+    body = await setup_step_validate_routes._normalize_geojson_response_body(
+        None, feature
+    )
+
+    if expected is None:
+        assert body["warning"] is None
+    else:
+        assert expected in body["warning"]

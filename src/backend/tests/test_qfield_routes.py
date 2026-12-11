@@ -20,25 +20,26 @@
 import base64
 from contextlib import asynccontextmanager
 from io import BytesIO
+from pathlib import Path
 from types import SimpleNamespace
+from unittest.mock import AsyncMock, Mock
 
 import pytest
+from qfieldcloud_sdk.interfaces import QfcRequestException
+from qfieldcloud_sdk.sdk import ProjectCollaboratorRole
 
+from app.errors import UpstreamError, ValidationError
 from app.qfield import qfield_crud
 from app.qfield.qfield_crud import (
-    _build_qfc_service_account_email,
-    _create_qfc_user,
-    _is_org_owned_project,
-    _resolve_backend_qfc_url,
+    _build_tasks_geojson,
     _resolve_qfield_project_url,
     _sanitize_qfc_project_name,
     _should_open_in_edit_mode,
     _strip_feature_properties_for_qfield,
     clean_tags_for_qgis,
 )
-from app.qfield.qfield_routes import qfield_router
 from app.qfield.qfield_schemas import QFieldCloud
-from app.qfield.qfield_utils import normalise_qfc_url
+from app.qfield.qfield_utils import normalise_qfc_url, resolve_backend_qfc_url
 
 
 async def test_qfield_creds_test_invalid_credentials_returns_400(client):
@@ -53,16 +54,6 @@ async def test_qfield_creds_test_invalid_credentials_returns_400(client):
     )
 
     assert response.status_code == 400
-
-
-def test_legacy_qfield_add_collaborator_api_is_removed():
-    """Collaborator management belongs to the token-based QFC admin HTMX flow."""
-    route_paths = [route.path for route in qfield_router.routes]
-
-    assert "/api/v1/qfield/test-credentials" in route_paths
-    assert (
-        "/api/v1/qfield/projects/{qfc_project_id:str}/collaborators" not in route_paths
-    )
 
 
 def test_clean_tags_for_qgis_stringifies_nested_properties():
@@ -92,6 +83,105 @@ def test_clean_tags_for_qgis_stringifies_nested_properties():
         "building": "yes",
         "levels": "2",
     }
+
+
+def test_build_tasks_geojson_keeps_stored_ids_and_stamps_legacy_rows():
+    """Stored task ids win; legacy unstamped features get non-colliding ids."""
+    project = SimpleNamespace(
+        task_areas_geojson={
+            "type": "FeatureCollection",
+            "features": [
+                {"type": "Feature", "geometry": None, "properties": {}},
+                {"type": "Feature", "geometry": None, "properties": {"task_id": 1}},
+                {"type": "Feature", "geometry": None, "properties": {"task_id": 4}},
+                {"type": "Feature", "geometry": None, "properties": {}},
+            ],
+        },
+        outline=None,
+    )
+
+    tasks_geojson = _build_tasks_geojson(project)
+
+    stored_ids = [
+        feature["properties"]["task_id"] for feature in tasks_geojson["features"]
+    ]
+    assert stored_ids == [2, 1, 4, 3]
+
+
+def test_build_tasks_geojson_maps_assigned_group_to_group():
+    """Only task_id and group reach QField; status lives in tasks_events."""
+    project = SimpleNamespace(
+        task_areas_geojson={
+            "type": "FeatureCollection",
+            "features": [
+                {
+                    "type": "Feature",
+                    "geometry": None,
+                    "properties": {
+                        "task_id": 3,
+                        "assigned_group": "team-a",
+                        "comment": "Start Monday",
+                        "colour": "#d63f3f",
+                        "status": "completed",
+                        "building_count": 4,
+                    },
+                },
+                {"type": "Feature", "geometry": None, "properties": {"task_id": 1}},
+            ],
+        },
+        outline=None,
+    )
+
+    first, second = (f["properties"] for f in _build_tasks_geojson(project)["features"])
+
+    assert first == {"task_id": 3, "group": "team-a"}
+    assert second == {"task_id": 1, "group": None}
+
+
+def test_build_tasks_geojson_restamps_duplicate_and_invalid_ids():
+    """Duplicate or malformed stored ids must come out as unique integers."""
+    project = SimpleNamespace(
+        task_areas_geojson={
+            "type": "FeatureCollection",
+            "features": [
+                {"type": "Feature", "geometry": None, "properties": {"task_id": 1}},
+                {"type": "Feature", "geometry": None, "properties": {"task_id": 1}},
+                {"type": "Feature", "geometry": None, "properties": {"task_id": "2"}},
+                {"type": "Feature", "geometry": None, "properties": {"task_id": "abc"}},
+            ],
+        },
+        outline=None,
+    )
+
+    tasks_geojson = _build_tasks_geojson(project)
+
+    stored_ids = [
+        feature["properties"]["task_id"] for feature in tasks_geojson["features"]
+    ]
+    assert stored_ids == [1, 3, 2, 4]
+    assert all(isinstance(task_id, int) for task_id in stored_ids)
+
+
+def test_build_tasks_geojson_falls_back_to_single_outline_task():
+    """No stored task areas should yield a single outline task with id 1."""
+    project = SimpleNamespace(
+        task_areas_geojson={},
+        outline={"type": "Point", "coordinates": [85.3, 27.7]},
+    )
+
+    tasks_geojson = _build_tasks_geojson(project)
+
+    assert len(tasks_geojson["features"]) == 1
+    assert tasks_geojson["features"][0]["properties"]["task_id"] == 1
+
+
+def test_build_tasks_geojson_returns_empty_collection_without_outline():
+    """No task areas and no outline should produce an empty FeatureCollection."""
+    project = SimpleNamespace(task_areas_geojson=None, outline=None)
+
+    tasks_geojson = _build_tasks_geojson(project)
+
+    assert tasks_geojson == {"type": "FeatureCollection", "features": []}
 
 
 def test_resolve_qfield_project_url_prefers_absolute_api_url():
@@ -130,7 +220,7 @@ def test_resolve_backend_qfc_url_prefers_internal_url_for_local_public_hostname(
         "http://qfield-app:8000",
     )
 
-    resolved = _resolve_backend_qfc_url("http://qfield.field.localhost:7050")
+    resolved = resolve_backend_qfc_url("http://qfield.field.localhost:7050")
 
     assert resolved == "http://qfield-app:8000/api/v1/"
 
@@ -142,7 +232,7 @@ def test_resolve_backend_qfc_url_prefers_internal_for_dev_test_hostname(monkeypa
         "http://qfield-app:8000/api/v1/",
     )
 
-    resolved = _resolve_backend_qfc_url("https://qfield.field-tm.dev.test")
+    resolved = resolve_backend_qfc_url("https://qfield.field-tm.dev.test")
 
     assert resolved == "http://qfield-app:8000/api/v1/"
 
@@ -154,7 +244,7 @@ def test_resolve_backend_qfc_url_keeps_remote_custom_url(monkeypatch):
         "http://qfield-app:8000/api/v1/",
     )
 
-    resolved = _resolve_backend_qfc_url("https://app.qfield.cloud")
+    resolved = resolve_backend_qfc_url("https://app.qfield.cloud")
 
     assert resolved == "https://app.qfield.cloud/api/v1/"
 
@@ -212,103 +302,6 @@ def test_sanitize_qfc_project_name_handles_unicode_and_symbols():
     assert sanitized == "FieldTM-Kathmandu-1"
 
 
-def test_build_qfc_service_account_email_uses_fieldtm_domain():
-    """Provisioned QField users should always get a non-empty email."""
-    email = _build_qfc_service_account_email("ftm_manager_14")
-
-    assert email == "ftm_manager_14@fieldtm.org"
-
-
-def test_build_qfc_service_account_email_sanitizes_local_part():
-    """Usernames should be normalized into valid email local parts."""
-    email = _build_qfc_service_account_email("ftm mapper 14")
-
-    assert email == "ftm-mapper-14@fieldtm.org"
-
-
-@pytest.mark.asyncio
-async def test_create_qfc_user_passes_generated_email_to_sdk():
-    """User creation should send a concrete email to QFieldCloud."""
-
-    class FakeClient:
-        def __init__(self):
-            self.calls = []
-
-        def create_user(self, username, password, email="", exist_ok=False):
-            self.calls.append(
-                {
-                    "username": username,
-                    "password": password,
-                    "email": email,
-                    "exist_ok": exist_ok,
-                }
-            )
-            return {"username": username}
-
-    client = FakeClient()
-
-    created = await _create_qfc_user("ftm_mapper_14", "secret", client)
-
-    assert created is True
-    assert client.calls == [
-        {
-            "username": "ftm_mapper_14",
-            "password": "secret",
-            "email": "ftm_mapper_14@fieldtm.org",
-            "exist_ok": True,
-        }
-    ]
-
-
-@pytest.mark.asyncio
-async def test_add_qfc_project_collaborator_user_not_found_in_org():
-    """404 from add_organization_member should surface as a clean user-not-found."""
-    from unittest.mock import MagicMock
-
-    from litestar.exceptions import HTTPException
-    from qfieldcloud_sdk.interfaces import QfcRequestException
-    from qfieldcloud_sdk.sdk import ProjectCollaboratorRole
-
-    from app.qfield.qfield_crud import add_qfc_project_collaborator
-
-    response = MagicMock()
-    response.status_code = 404
-    response.url = "http://qfield-app:8000/api/v1/members/HOTOSM/?limit=20&offset=0"
-    response.reason = "Not Found"
-    response.json.return_value = {
-        "code": "object_not_found",
-        "message": "Object not found",
-    }
-    response.content = b'{"detail": "User matching query does not exist."}'
-
-    class FakeClient:
-        username = "svcftm"
-
-        def get_project(self, _project_id):
-            return {"owner": "HOTOSM"}
-
-        def get_organization_members(self, _organization):
-            return []
-
-        def add_organization_member(self, *_args, **_kwargs):
-            raise QfcRequestException(response)
-
-    with pytest.raises(HTTPException) as excinfo:
-        await add_qfc_project_collaborator(
-            FakeClient(),
-            "qfc-project-7",
-            "spwoodcock",
-            ProjectCollaboratorRole.EDITOR,
-        )
-
-    assert excinfo.value.status_code == 404
-    assert "spwoodcock" in str(excinfo.value.detail)
-    assert "does not exist" in str(excinfo.value.detail)
-    # Make sure the noisy "Could not add ... to the organization: ..." wrapper
-    # did not get re-applied on top of the friendly message.
-    assert "Could not add" not in str(excinfo.value.detail)
-
-
 def test_strip_feature_properties_for_qfield_removes_seed_attributes():
     """Seed geometries should not leak raw source attributes into the QField layer."""
     stripped = _strip_feature_properties_for_qfield(
@@ -331,12 +324,6 @@ def test_strip_feature_properties_for_qfield_removes_seed_attributes():
         "coordinates": [1, 2],
     }
     assert stripped["features"][0]["properties"] == {}
-
-
-def test_org_owned_project_detection_only_triggers_for_different_owner():
-    """Only org-owned projects need organization membership before sharing."""
-    assert _is_org_owned_project("HOTOSM", "svcftm") is True
-    assert _is_org_owned_project("svcftm", "svcftm") is False
 
 
 @pytest.mark.asyncio
@@ -474,13 +461,7 @@ async def test_create_qfield_project_passes_resolved_language_to_qgis_wrapper(
         return None
 
     async def fake_upload_to_qfieldcloud(**kwargs):
-        return qfield_crud.QFieldProjectResult(
-            qfield_url="https://app.qfield.cloud/project/demo",
-            manager_username=None,
-            manager_password=None,
-            mapper_username=None,
-            mapper_password=None,
-        )
+        return "https://app.qfield.cloud/project/demo"
 
     monkeypatch.setattr(
         qfield_crud, "modify_form_for_qfield", fake_modify_form_for_qfield
@@ -521,6 +502,213 @@ async def test_create_qfield_project_passes_resolved_language_to_qgis_wrapper(
     assert captured["language"] == "french(fr)"
 
 
+async def test_resync_qfield_tasks_uploads_only_task_layers(monkeypatch, tmp_path):
+    """Re-sync regenerates the project but uploads only the task layers."""
+
+    class DummyDb:
+        async def commit(self):
+            return None
+
+    captured: dict = {}
+
+    async def fake_call_qgis_wrapper(**kwargs):
+        captured["wrapper"] = kwargs
+
+    async def fake_read_qgis_job_outputs(*args, **kwargs):
+        names = ["project.qgz", "survey.gpkg", "tasks.gpkg", "project-area.gpkg"]
+        return {name: base64.b64encode(b"x").decode() for name in names}
+
+    @asynccontextmanager
+    async def fake_qfield_client(_creds=None):
+        class FakeClient:
+            def upload_files(self, **kwargs):
+                captured["project_id"] = kwargs["project_id"]
+                captured["files"] = sorted(
+                    p.name for p in Path(kwargs["project_path"]).iterdir()
+                )
+
+        yield FakeClient()
+
+    monkeypatch.setattr(qfield_crud, "_insert_qgis_job", AsyncMock())
+    monkeypatch.setattr(qfield_crud, "_delete_qgis_job", AsyncMock())
+    monkeypatch.setattr(qfield_crud, "_call_qgis_wrapper", fake_call_qgis_wrapper)
+    monkeypatch.setattr(
+        qfield_crud, "_read_qgis_job_outputs", fake_read_qgis_job_outputs
+    )
+    monkeypatch.setattr(qfield_crud, "qfield_client", fake_qfield_client)
+
+    project = SimpleNamespace(
+        id=11,
+        project_name="demo",
+        description="description",
+        created_by_sub="user",
+        outline={"type": "Polygon", "coordinates": [[[85.3, 27.7], [85.4, 27.7]]]},
+        xlsform_content=b"qfield-xlsform",
+        data_extract_geojson={"type": "FeatureCollection", "features": []},
+        task_areas_geojson={},
+        external_project_id="qfc-123",
+        external_project_instance_url=None,
+        external_project_username=None,
+        external_project_password_encrypted=None,
+    )
+
+    await qfield_crud.resync_qfield_tasks(DummyDb(), project)
+
+    assert captured["wrapper"]["title"] == "demo"
+    assert captured["project_id"] == "qfc-123"
+    assert captured["files"] == ["project-area.gpkg", "tasks.gpkg"]
+
+
+def _fake_upload_client(calls: dict):
+    @asynccontextmanager
+    async def fake_qfield_client(creds=None):
+        class FakeClient:
+            username = "hotosm-bot"
+
+            def create_project(self, name, **kwargs):
+                calls["create_project"] = {"name": name, **kwargs}
+                return {"id": "qfc-9", "owner": kwargs["owner"]}
+
+            def _request(self, method, path, data):
+                calls["request"] = (method, path, data)
+
+            def upload_files(self, **kwargs):
+                calls["upload_project_id"] = kwargs["project_id"]
+
+        calls["creds"] = creds
+        yield FakeClient()
+
+    return fake_qfield_client
+
+
+async def _run_upload(monkeypatch, custom_creds):
+    calls: dict = {}
+    updates = []
+
+    async def fake_update(_db, project_id, payload):
+        updates.append(payload)
+
+    class DummyDb:
+        async def commit(self):
+            return None
+
+    monkeypatch.setattr(qfield_crud, "qfield_client", _fake_upload_client(calls))
+    monkeypatch.setattr(qfield_crud, "_wait_for_projectfile_processing", AsyncMock())
+    monkeypatch.setattr(qfield_crud.DbProject, "update", fake_update)
+    monkeypatch.setattr(qfield_crud.settings, "QFIELDCLOUD_PROJECT_OWNER", "HOTOSM")
+
+    url = await qfield_crud._upload_to_qfieldcloud(
+        project=SimpleNamespace(id=5),
+        description="demo",
+        qfc_project_name="FieldTM-demo",
+        final_project_dir="unused-dir",
+        custom_qfield_creds=custom_creds,
+        db=DummyDb(),
+    )
+    return url, calls, updates[0]
+
+
+async def test_upload_creates_public_project_with_editor_role(monkeypatch):
+    """Anyone can sync as editor, only managers change project files."""
+    _url, calls, update = await _run_upload(monkeypatch, None)
+
+    assert calls["create_project"]["owner"] == "HOTOSM"
+    assert calls["create_project"]["is_public"] is True
+    assert (
+        calls["create_project"]["public_collaborator_role"]
+        == ProjectCollaboratorRole.EDITOR
+    )
+    assert calls["request"] == (
+        "PATCH",
+        "projects/qfc-9",
+        {"has_restricted_projectfiles": True},
+    )
+    assert calls["upload_project_id"] == "qfc-9"
+    assert update.external_project_id == "qfc-9"
+    assert update.external_project_username is None
+    assert update.external_project_password_encrypted is None
+
+
+async def test_upload_stores_custom_credentials_for_later_calls(monkeypatch):
+    """Custom-instance credentials are kept (encrypted) for resync and exports."""
+    from app.config import decrypt_value
+
+    creds = QFieldCloud(
+        qfield_cloud_url="https://qfc.example.org",
+        qfield_cloud_user="manager",
+        qfield_cloud_password="secret",  # gitleaks:allow
+        qfield_cloud_org="my-org",
+    )
+
+    _url, calls, update = await _run_upload(monkeypatch, creds)
+
+    assert calls["create_project"]["owner"] == "my-org"
+    assert update.external_project_username == "manager"
+    assert decrypt_value(update.external_project_password_encrypted) == "secret"
+    restored = qfield_crud._resolve_project_qfield_credentials(
+        SimpleNamespace(
+            id=5,
+            external_project_instance_url="https://qfc.example.org/a/my-org/demo",
+            external_project_username=update.external_project_username,
+            external_project_password_encrypted=(
+                update.external_project_password_encrypted
+            ),
+        )
+    )
+    assert restored.qfield_cloud_url == "https://qfc.example.org/api/v1/"
+    assert restored.qfield_cloud_user == "manager"
+
+
 if __name__ == "__main__":
     """Main func if file invoked directly."""
     pytest.main()
+
+
+def _fake_collaborator_client(calls: list, status_code: int | None = None):
+    @asynccontextmanager
+    async def fake_qfield_client(_creds=None):
+        class FakeClient:
+            def add_project_collaborator(self, project_id, username, role):
+                calls.append((project_id, username, role))
+                if status_code:
+                    raise QfcRequestException(Mock(status_code=status_code))
+
+        yield FakeClient()
+
+    return fake_qfield_client
+
+
+def _qfield_project() -> SimpleNamespace:
+    return SimpleNamespace(
+        id=3,
+        external_project_id="qfc-3",
+        external_project_instance_url=None,
+        external_project_username=None,
+        external_project_password_encrypted=None,
+    )
+
+
+async def test_add_qfield_project_manager_adds_manager_role(monkeypatch):
+    """The user is added to the project as a QFieldCloud manager."""
+    calls: list = []
+    monkeypatch.setattr(qfield_crud, "qfield_client", _fake_collaborator_client(calls))
+
+    await qfield_crud.add_qfield_project_manager(_qfield_project(), "mapper1")
+
+    assert calls == [("qfc-3", "mapper1", ProjectCollaboratorRole.MANAGER)]
+
+
+@pytest.mark.parametrize(
+    ("status_code", "error"),
+    [(400, ValidationError), (401, UpstreamError), (503, UpstreamError)],
+)
+async def test_add_qfield_project_manager_maps_qfc_errors(
+    monkeypatch, status_code, error
+):
+    """Only a rejected username is for the user to fix. Other failures are upstream."""
+    monkeypatch.setattr(
+        qfield_crud, "qfield_client", _fake_collaborator_client([], status_code)
+    )
+
+    with pytest.raises(error):
+        await qfield_crud.add_qfield_project_manager(_qfield_project(), "mapper1")

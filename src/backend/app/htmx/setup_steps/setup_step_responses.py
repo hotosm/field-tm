@@ -9,15 +9,13 @@ from litestar import status_codes as status
 from litestar.response import Response, Template
 
 from app.db.models import DbProject
+from app.errors import ServiceError
+from app.errors import ValidationError as SvcValidationError
 from app.i18n import _
-from app.projects.project_services import (
-    ODKFinalizeResult,
-    QFieldFinalizeResult,
-    ServiceError,
-)
-from app.projects.project_services import ValidationError as SvcValidationError
+from app.projects.odk_services import ODKFinalizeResult
+from app.projects.project_services import QFieldFinalizeResult
 
-from ..htmx_helpers import callout as _callout
+from ..htmx_helpers import callout
 
 if TYPE_CHECKING:
     from app.auth.auth_schemas import ProjectUserDict
@@ -87,7 +85,7 @@ def unexpected_error_message() -> str:
 
 def project_not_found_response() -> Response:
     return Response(
-        content=_callout("danger", _("Project not found or access denied.")),
+        content=callout("danger", _("Project not found or access denied.")),
         media_type="text/html",
         status_code=status.HTTP_404_NOT_FOUND,
     )
@@ -95,7 +93,7 @@ def project_not_found_response() -> Response:
 
 def html_error_response(message: str, status_code: int) -> Response:
     return Response(
-        content=_callout("danger", message),
+        content=callout("danger", message),
         media_type="text/html",
         status_code=status_code,
         headers={"Vary": "HX-Request"},
@@ -118,7 +116,7 @@ def service_error_response(error: ServiceError) -> Response:
         else status.HTTP_500_INTERNAL_SERVER_ERROR
     )
     return Response(
-        content=_callout("danger", error.message),
+        content=callout("danger", error.message),
         media_type="text/html",
         status_code=status_code,
         headers={"Vary": "HX-Request"},
@@ -228,8 +226,8 @@ def build_data_extract_preview_response(
     *,
     status_message: str,
     preview_message: str,
-    map_html_content: str,
     project_id: int,
+    warning_message: str | None = None,
 ) -> Template:
     return Template(
         template_name="partials/project_details/fragments/data_extract_preview.html",
@@ -237,49 +235,10 @@ def build_data_extract_preview_response(
             "status_variant": "success",
             "status_message": status_message,
             "preview_message": preview_message,
-            "map_html_content": map_html_content,
+            "warning_message": warning_message,
             "project_id": project_id,
         },
         media_type="text/html",
         status_code=status.HTTP_200_OK,
         headers={"Vary": "HX-Request"},
-    )
-
-
-def is_fragment_mode(mode: str | None) -> bool:
-    return (mode or "").strip().lower() == "fragment"
-
-
-def step4_completion_response(
-    *,
-    request: object,
-    project_id: int,
-    message: str,
-    mode: str | None,
-    project: "DbProject | None" = None,
-) -> Response:
-    trigger_payload = {
-        "projectId": project_id,
-        "step": 4,
-        "nextStep": 5,
-        "code": "step4_complete",
-        "message": message,
-    }
-    if not is_fragment_mode(mode):
-        return Response(
-            content=_callout("success", message),
-            media_type="text/html",
-            status_code=status.HTTP_200_OK,
-            headers=_hx_trigger_header("project-setup:step4-complete", trigger_payload),
-        )
-
-    return Template(
-        template_name="partials/project_details/setup_steps.html",
-        context={"project": project},
-        media_type="text/html",
-        status_code=status.HTTP_200_OK,
-        headers={
-            "Vary": "HX-Request",
-            **_hx_trigger_header("project-setup:step4-complete", trigger_payload),
-        },
     )

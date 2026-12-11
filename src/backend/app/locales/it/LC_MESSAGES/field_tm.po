@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Field-TM VERSION\n"
 "Report-Msgid-Bugs-To: tech@hotosm.org\n"
-"POT-Creation-Date: 2026-06-01 17:10+0100\n"
+"POT-Creation-Date: 2026-11-05 16:09+0000\n"
 "PO-Revision-Date: 2026-03-18 17:03+0000\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: it\n"
@@ -18,65 +18,56 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Generated-By: Babel 2.18.0\n"
 
-#: app/main.py:144
+#: app/main.py:159
 msgid "Validation failed"
 msgstr "Convalida non riuscita"
 
-#: app/main.py:168
+#: app/main.py:183
 msgid "An unexpected error occurred. Please contact an admin."
 msgstr "Si è verificato un errore imprevisto. Contatta un amministratore."
 
-#: app/main.py:313
+#: app/main.py:329
 msgid "Could not connect to database"
 msgstr "Impossibile connettersi al database"
 
-#: app/auth/auth_deps.py:73
+#: app/auth/auth_deps.py:81
 msgid "Authenticated user is missing a valid identifier."
 msgstr "All'utente autenticato manca un identificatore valido."
 
-#: app/auth/roles.py:142
-msgid "User must be an administrator"
-msgstr "L'utente deve essere un amministratore"
-
-#: app/auth/roles.py:163
+#: app/auth/roles.py:120
 msgid "User does not have permission to access the project."
 msgstr "L'utente non dispone dell'autorizzazione per accedere al progetto."
 
-#: app/auth/roles.py:234
-#, python-format
-msgid "Project is locked since it is in %(state)s state."
-msgstr "è bloccato poiché si trova nello stato %(state)s."
+#: app/auth/roles.py:178
+msgid "You must be logged in to view this project."
+msgstr "Devi accedere per vedere questo progetto."
 
-#: app/auth/user_crud.py:88
+#: app/auth/user_crud.py:84
 #, python-format
 msgid "User (%(user_sub)s) could not be inserted in db"
 msgstr "(%(user_sub)s) nel db"
 
-#: app/central/central_crud.py:153
-#, python-format
-msgid "Error listing projects on ODK Central: %(error)s"
-msgstr "Errore durante l’elenco dei progetti in ODK Central: %(error)s"
-
-#: app/central/central_crud.py:184
+#: app/central/central_crud.py:166
 #, python-format
 msgid "Error creating project on ODK Central: %(error)s"
 msgstr "Errore durante la creazione del progetto in ODK Central: %(error)s"
 
-#: app/central/central_crud.py:246
+#: app/central/central_crud.py:218
 #, python-format
 msgid "Failed to upload form to ODK Central: %(error)s"
 msgstr "Impossibile caricare il modulo su ODK Central: %(error)s"
 
-#: app/central/central_crud.py:261
-msgid "form_id is required to list submissions with pyodk."
-msgstr "form_id per elencare gli invii con pyodk."
+#: app/central/central_crud.py:239
+#, python-format
+msgid "Failed to update form in ODK Central: %(error)s"
+msgstr ""
 
-#: app/central/central_crud.py:309
+#: app/central/central_crud.py:287
 #, python-format
 msgid "Could not read XLSForm file: %(error)s"
 msgstr "Impossibile leggere il file XLSForm: %(error)s"
 
-#: app/central/central_crud.py:349
+#: app/central/central_crud.py:312
 #, python-format
 msgid ""
 "XLSForm has select questions referencing lists that aren't defined in the"
@@ -86,57 +77,57 @@ msgstr ""
 "sono definiti nel foglio delle scelte: %(rows)s. Controlla il sondaggio e"
 " i fogli delle scelte."
 
-#: app/central/central_crud.py:375
+#: app/central/central_crud.py:331
 #, python-format
 msgid "XLSForm is invalid: %(error)s"
 msgstr "XLSForm non valido: %(error)s"
 
-#: app/central/central_crud.py:507
-msgid "Conversion GeoJSON --> CSV failed"
-msgstr "Conversione GeoJSON --> CSV non riuscita"
-
-#: app/central/central_crud.py:578
-msgid "Project contains no submissions yet"
-msgstr "non contiene ancora contributi"
-
-#: app/central/central_crud.py:640
+#: app/central/central_crud.py:420
 msgid "'geometry' data field is mandatory"
 msgstr "è obbligatorio"
 
-#: app/central/central_crud.py:908
+#: app/central/central_crud.py:734
 msgid "ODK project_id is missing; cannot create/merge entity lists."
 msgstr "ID_progetto ODK mancante; non può creare/unire elenchi di entità."
 
-#: app/central/central_crud.py:1041
+#: app/central/central_crud.py:788
 msgid "Could not generate token for app user."
 msgstr "Impossibile generare il token per l'utente dell'app."
 
-#: app/central/central_crud.py:1073 app/central/central_crud.py:1079
+#: app/central/central_crud.py:816 app/central/central_crud.py:821
 msgid "An error occurred while creating the app user token."
 msgstr "Si è verificato un errore imprevisto durante la generazione del codice QR."
 
-#: app/central/central_crud.py:1093
+#: app/central/central_crud.py:834
 #, python-format
 msgid "Could not assign %(scope)s role to app user."
 msgstr "Impossibile assegnare il ruolo %(scope)s all'utente dell'app."
 
-#: app/central/central_crud.py:1132
+#: app/central/central_crud.py:871
 msgid "Could not find 'Project Manager' role in ODK Central."
 msgstr "Apri progetto in ODK Central"
 
-#: app/central/central_crud.py:1157
+#: app/central/central_crud.py:893
 msgid "ODK Central returned no user ID after creation."
 msgstr "ODK Central non ha restituito alcun ID utente dopo la creazione."
 
-#: app/central/central_crud.py:1290
+#: app/central/central_crud.py:1009
 msgid "Failed to create ODK Central manager user."
 msgstr "Impossibile creare l'utente gestore ODK Central."
 
-#: app/central/central_crud.py:1310
+#: app/central/central_crud.py:1024
+msgid "ODK credentials are invalid, or may have changed."
+msgstr "Le credenziali ODK non sono valide o potrebbero essere cambiate."
+
+#: app/central/central_crud.py:1029
+msgid "Failed to connect to Central. Is the URL valid?"
+msgstr "Impossibile connettersi a Central. L'URL è valido?"
+
+#: app/central/central_crud.py:1034
 msgid "Unexpected error while testing ODK Central credentials."
 msgstr "Si è verificato un errore imprevisto durante la generazione del codice QR."
 
-#: app/central/central_deps.py:199
+#: app/central/central_deps.py:144
 #: app/htmx/project_create/project_create_templates.py:104
 msgid "Provide a valid .xls or .xlsx file"
 msgstr "Fornisci un file .xls o .xlsx valido"
@@ -145,226 +136,7 @@ msgstr "Fornisci un file .xls o .xlsx valido"
 msgid "No data provided."
 msgstr "Nessun estratto dati fornito."
 
-#: app/helpers/basemap_services.py:26
-#, python-format
-msgid "%(action)s failed with HTTP %(status_code)s."
-msgstr "%(action)s non riuscito con HTTP %(status_code)s."
-
-#: app/helpers/basemap_services.py:40
-#, python-format
-msgid "%(action)s failed due to upstream connection error."
-msgstr "%(action)s non riuscito a causa di un errore di connessione upstream."
-
-#: app/helpers/basemap_services.py:181
-#, python-format
-msgid "Tilepack API returned HTTP %(status_code)s."
-msgstr "ha restituito HTTP %(status_code)s."
-
-#: app/helpers/helper_routes.py:78
-msgid "Failed to convert YAML form to XLSForm."
-msgstr "Impossibile convertire il modulo YAML in XLSForm."
-
-#: app/helpers/helper_routes.py:101
-msgid "Provide a valid .json or .geojson file"
-msgstr "Fornisci un file .xls o .xlsx valido"
-
-#: app/helpers/helper_routes.py:139
-msgid "Provide a valid .csv"
-msgstr "Fornisci un file .xls o .xlsx valido"
-
-#: app/helpers/helper_routes.py:193
-msgid "Provide a valid .json file"
-msgstr "Fornisci un file .xls o .xlsx valido"
-
-#: app/helpers/helper_routes.py:228
-msgid "Could not login to raw-data-api"
-msgstr "Impossibile accedere a raw-data-api"
-
-#: app/helpers/helper_routes.py:252
-msgid "No geometries present"
-msgstr "Nessuna geometria presente"
-
-#: app/helpers/helper_routes.py:269
-msgid "Your geojson file is invalid."
-msgstr "Il tuo file geojson non è valido."
-
-#: app/htmx/project_detail_routes.py:118
-msgid "Mapper Login (QFieldCloud)"
-msgstr "Accesso rilevatore (QFieldCloud)"
-
-#: app/htmx/project_detail_routes.py:121
-#: app/templates/partials/project_details/fragments/finalize_success_odk.html:15
-#: app/templates/partials/project_details/fragments/finalize_success_qfield.html:16
-msgid "Username:"
-msgstr "Nome utente:"
-
-#: app/htmx/project_detail_routes.py:124
-#: app/templates/partials/project_details/fragments/finalize_success_odk.html:18
-#: app/templates/partials/project_details/fragments/finalize_success_qfield.html:19
-msgid "Password:"
-msgstr "Parola d'accesso:"
-
-#: app/htmx/project_detail_routes.py:127
-msgid "Scan the QR code, then enter these credentials in QField."
-msgstr "Scansiona il codice QR, poi inserisci queste credenziali in QField."
-
-#: app/htmx/project_detail_routes.py:140
-msgid "Scan QR Code"
-msgstr "Scansiona il codice QR"
-
-#: app/htmx/project_detail_routes.py:142
-#, python-format
-msgid "Use %(app_name)s to scan this QR code and load the project."
-msgstr "Usa %(app_name)s per scansionare questo codice QR e caricare il progetto."
-
-#: app/htmx/project_detail_routes.py:144
-msgid "Project QR Code"
-msgstr "Codice QR del progetto"
-
-#: app/htmx/project_detail_routes.py:145
-msgid "Download QR Code"
-msgstr "Scarica il codice QR"
-
-#: app/htmx/project_detail_routes.py:148
-#, python-format
-msgid "Open in %(app_name)s"
-msgstr "Apri tra %(app_name)s"
-
-#: app/htmx/project_detail_routes.py:149
-#, python-format
-msgid "If %(app_name)s is installed on this device."
-msgstr "Se %(app_name)s è installato su questo dispositivo."
-
-#: app/htmx/project_detail_routes.py:215
-msgid ""
-"Cannot reach the mapping server. Check that ODK Central or QFieldCloud is"
-" running."
-msgstr ""
-"Impossibile raggiungere il server di mappatura. Verifica che ODK Central "
-"o QFieldCloud sia in esecuzione."
-
-#: app/htmx/project_detail_routes.py:219
-msgid "The mapping server returned an error. Check its logs for details."
-msgstr ""
-"Il server di mappatura ha restituito un errore. Controlla i log per "
-"maggiori dettagli."
-
-#: app/htmx/project_detail_routes.py:222
-msgid ""
-"Authentication failed connecting to the mapping server. Check the "
-"configured credentials."
-msgstr ""
-"Autenticazione non riuscita durante la connessione al server di "
-"mappatura. Controlla le credenziali configurate."
-
-#: app/htmx/project_detail_routes.py:225
-msgid "An unexpected error occurred while generating the QR code."
-msgstr "Si è verificato un errore imprevisto durante la generazione del codice QR."
-
-#: app/htmx/project_detail_routes.py:298
-#, python-format
-msgid "Project (%(project_id)s) not found."
-msgstr "Progetto (%(project_id)s) non trovato."
-
-#: app/htmx/project_detail_routes.py:305
-msgid "Only the project manager can delete this project."
-msgstr "Solo il responsabile del progetto può eliminare questo progetto."
-
-#: app/htmx/project_detail_routes.py:343 app/templates/project_details.html:300
-msgid "Project not found."
-msgstr "Progetto non trovato."
-
-#: app/htmx/project_detail_routes.py:379
-#: app/htmx/setup_steps/setup_step_responses.py:70
-#, python-format
-msgid "Error: %(error_msg)s"
-msgstr "Errore: %(error_msg)s"
-
-#: app/htmx/project_detail_routes.py:413
-#, python-format
-msgid "Added the following user(s) as project editors: %(names)s."
-msgstr "Aggiunti i seguenti utenti come editor del progetto: %(names)s."
-
-#: app/htmx/project_detail_routes.py:417
-#, python-format
-msgid "Could not add '%(username)s': %(reason)s"
-msgstr "Impossibile aggiungere '%(username)s': %(reason)s"
-
-#: app/htmx/project_detail_routes.py:423
-msgid "Add more collaborators"
-msgstr "Aggiungi altri collaboratori"
-
-#: app/htmx/project_detail_routes.py:436
-msgid "Invite QFieldCloud collaborators"
-msgstr "Invita collaboratori QFieldCloud"
-
-#: app/htmx/project_detail_routes.py:439
-msgid ""
-"Mappers must have an account on QFieldCloud before you can give them "
-"access to this project."
-msgstr ""
-"I mappatori devono avere un account su QFieldCloud prima di poter "
-"concedere loro l'accesso a questo progetto."
-
-#: app/htmx/project_detail_routes.py:445
-msgid ""
-"Have each mapper create a free account at <a "
-"href=\"https://app.qfield.cloud\" target=\"_blank\" rel=\"noopener\" "
-"class=\"ftm-link--brand\">app.qfield.cloud</a>."
-msgstr ""
-"Chiedi a ciascun mappatore di creare un account gratuito su <a "
-"href=\"https://app.qfield.cloud\" target=\"_blank\" rel=\"noopener\" "
-"class=\"ftm-link--brand\">app.qfield.cloud</a>."
-
-#: app/htmx/project_detail_routes.py:451
-msgid ""
-"Enter their QFieldCloud usernames below (comma-separated for multiple "
-"users) and click submit. They will be added as editors and can log in to "
-"QField to start mapping."
-msgstr ""
-"Immettere i nomi utente QFieldCloud di seguito (separati da virgole per "
-"più utenti) e fare clic su Invia. Verranno aggiunti come editor e "
-"potranno accedere a QField per avviare la mappatura."
-
-#: app/htmx/project_detail_routes.py:457
-msgid "e.g. alice, bob, charlie"
-msgstr "per esempio. Alice, Bob, Charlie"
-
-#: app/htmx/project_detail_routes.py:458
-msgid "Add collaborators"
-msgstr "Aggiungi collaboratori"
-
-#: app/htmx/project_detail_routes.py:550
-msgid "Enter at least one QFieldCloud username."
-msgstr "Immettere almeno un nome utente QFieldCloud."
-
-#: app/htmx/project_detail_routes.py:560
-msgid "QFieldCloud project ID not found for this project."
-msgstr "ID progetto QFieldCloud non trovato per questo progetto."
-
-#: app/htmx/project_detail_routes.py:566
-msgid ""
-"This project was created on a custom QFieldCloud instance. Use the "
-"QFieldCloud Admin tab to manage collaborators."
-msgstr ""
-"Questo progetto è stato creato su un'istanza QFieldCloud personalizzata. "
-"Utilizzare la scheda Amministrazione QFieldCloud per gestire i "
-"collaboratori."
-
-#: app/htmx/project_detail_routes.py:632
-msgid "GeoJSON export is only available for QField projects."
-msgstr "L'esportazione GeoJSON è disponibile solo per i progetti QField."
-
-#: app/htmx/project_detail_routes.py:637
-msgid "This project is not yet linked to a QFieldCloud project."
-msgstr "Questo progetto non è ancora collegato a un progetto QFieldCloud."
-
-#: app/htmx/project_detail_routes.py:648
-#, python-format
-msgid "Failed to export GeoJSON: %(error)s"
-msgstr "Impossibile esportare GeoJSON: %(error)s"
-
-#: app/htmx/basemap/basemap_attach_flow.py:69
+#: app/helpers/basemap_attach.py:91
 msgid ""
 "Basemap attach failed for now. Your project is ready to use. Please retry"
 " attach."
@@ -372,7 +144,7 @@ msgstr ""
 "L'allegato della mappa di base non è riuscito per ora. Il progetto è "
 "pronto per l'uso. Riprova ad allegarla."
 
-#: app/htmx/basemap/basemap_attach_flow.py:74
+#: app/helpers/basemap_attach.py:96
 msgid ""
 "Basemap attach could not complete due to a temporary network issue. Your "
 "project is ready to use. Please retry attach."
@@ -381,23 +153,125 @@ msgstr ""
 "di un problema temporaneo di rete. Il progetto è pronto per l'uso. "
 "Riprova ad allegarla."
 
-#: app/htmx/basemap/basemap_attach_flow.py:123
+#: app/helpers/basemap_services.py:26
+#, python-format
+msgid "%(action)s failed with HTTP %(status_code)s."
+msgstr "%(action)s non riuscito con HTTP %(status_code)s."
+
+#: app/helpers/basemap_services.py:36
+#, python-format
+msgid "%(action)s failed due to upstream connection error."
+msgstr "%(action)s non riuscito a causa di un errore di connessione upstream."
+
+#: app/helpers/basemap_services.py:175
+#, python-format
+msgid "Tilepack API returned HTTP %(status_code)s."
+msgstr "ha restituito HTTP %(status_code)s."
+
+#: app/helpers/geometry_utils.py:82
+msgid "Project outline is missing or has no geometry."
+msgstr "Il contorno del progetto manca o non ha geometria."
+
+#: app/helpers/geometry_utils.py:85
+msgid "Project outline geometry has no coordinates."
+msgstr "La geometria del contorno del progetto non ha coordinate."
+
+#: app/helpers/helper_routes.py:55
+msgid "Failed to convert YAML form to XLSForm."
+msgstr "Impossibile convertire il modulo YAML in XLSForm."
+
+#: app/htmx/project_detail_routes.py:167 app/htmx/project_detail_routes.py:215
+#, python-format
+msgid "Project (%(project_id)s) not found."
+msgstr "Progetto (%(project_id)s) non trovato."
+
+#: app/htmx/project_detail_routes.py:174
+msgid "Only the project manager can delete this project."
+msgstr "Solo il responsabile del progetto può eliminare questo progetto."
+
+#: app/htmx/project_detail_routes.py:222
+msgid "Only the project creator can update the form."
+msgstr ""
+
+#: app/htmx/project_detail_routes.py:230
+msgid "Only published ODK projects can update their form."
+msgstr ""
+
+#: app/htmx/project_detail_routes.py:245
+msgid "Could not update the form. Please check the file and try again."
+msgstr ""
+
+#: app/htmx/project_detail_routes.py:250
+msgid "Survey form updated in ODK Central."
+msgstr ""
+
+#: app/htmx/project_detail_routes.py:279 app/templates/project_details.html:213
+msgid "Project not found."
+msgstr "Progetto non trovato."
+
+#: app/htmx/project_detail_routes.py:314
+#: app/htmx/setup_steps/setup_step_responses.py:68
+#, python-format
+msgid "Error: %(error_msg)s"
+msgstr "Errore: %(error_msg)s"
+
+#: app/htmx/project_detail_routes.py:355
+msgid "This project is not yet linked to ODK Central or QFieldCloud."
+msgstr ""
+
+#: app/htmx/project_detail_routes.py:366
+#, python-format
+msgid "Failed to export GeoJSON: %(error)s"
+msgstr "Impossibile esportare GeoJSON: %(error)s"
+
+#: app/htmx/static_routes.py:140
+msgid "Not found."
+msgstr "Non trovato."
+
+#: app/htmx/static_routes.py:143
+msgid ""
+"The task planner has not been built. Run `just build planner`, or set "
+"PLANNER_DIR to the planner build directory."
+msgstr ""
+"Il pianificatore delle attività non è stato compilato. Esegui `just build"
+" planner` oppure imposta PLANNER_DIR sulla cartella di build del "
+"pianificatore."
+
+#: app/htmx/task_plan_routes.py:62
+msgid "The file is not valid GeoJSON."
+msgstr "Il file non è un GeoJSON valido."
+
+#: app/htmx/task_plan_routes.py:89
+msgid "Only published ODK and QField projects can be re-synced."
+msgstr "Solo i progetti ODK e QField pubblicati possono essere risincronizzati."
+
+#: app/htmx/task_plan_routes.py:134
+#, python-format
+msgid "Could not update the tasks in %(app)s. Please try again."
+msgstr "Impossibile aggiornare le attività in %(app)s. Riprova."
+
+#: app/htmx/task_plan_routes.py:139
+#, python-format
+msgid "Tasks updated in %(app)s."
+msgstr "Attività aggiornate in %(app)s."
+
+#: app/htmx/basemap/basemap_attach_flow.py:33
 msgid "Basemap attach is available after publication."
 msgstr "Il collegamento della mappa di base è disponibile dopo la pubblicazione."
 
-#: app/htmx/basemap/basemap_attach_flow.py:132
+#: app/htmx/basemap/basemap_attach_flow.py:42
 msgid "Basemap attach is only available for QField projects."
 msgstr ""
 "Il collegamento della mappa di base è disponibile solo per i progetti "
 "QField."
 
-#: app/htmx/basemap/basemap_attach_flow.py:142
+#: app/htmx/basemap/basemap_attach_flow.py:52
 msgid "Basemap is not ready yet. Please wait for generation to complete."
 msgstr ""
 "La mappa di base non è ancora pronta. Attendi il completamento della "
 "generazione."
 
-#: app/htmx/basemap/basemap_attach_flow.py:157
+#: app/htmx/basemap/basemap_attach_flow.py:67
 msgid ""
 "Basemap download URL is not available yet. Please refresh status and try "
 "again shortly."
@@ -405,7 +279,7 @@ msgstr ""
 "L’URL di download della mappa di base non è ancora disponibile. Aggiorna "
 "lo stato e riprova tra poco."
 
-#: app/htmx/basemap/basemap_attach_flow.py:173
+#: app/htmx/basemap/basemap_attach_flow.py:83
 #, python-format
 msgid ""
 "QField basemap attach is not configured on this deployment. Missing "
@@ -415,7 +289,7 @@ msgstr ""
 "distribuzione. Manca %(config)s."
 
 #: app/htmx/basemap/basemap_fragments.py:17
-#: app/htmx/setup_steps/setup_step_responses.py:90
+#: app/htmx/setup_steps/setup_step_responses.py:88
 msgid "Project not found or access denied."
 msgstr "Progetto non trovato o accesso negato."
 
@@ -459,7 +333,7 @@ msgstr ""
 "L’area del progetto deve essere JSON valido (GeoJSON Polygon, "
 "MultiPolygon, Feature o FeatureCollection)."
 
-#: app/htmx/project_create/project_create_simple_flow.py:60
+#: app/htmx/project_create/project_create_simple_flow.py:90
 msgid ""
 "No existing OSM buildings were found in this area. Continue mapping from "
 "scratch."
@@ -467,15 +341,15 @@ msgstr ""
 "Non sono stati trovati edifici OSM esistenti in quest'area. Continua la "
 "mappatura da zero."
 
-#: app/htmx/project_create/project_create_simple_flow.py:157
+#: app/htmx/project_create/project_create_simple_flow.py:188
 msgid "Could not load default OSM Buildings form for simple project creation."
 msgstr ""
 "Impossibile caricare il modulo predefinito OSM Buildings per la creazione"
 " semplificata del progetto."
 
-#: app/htmx/project_create/project_create_simple_flow.py:270
-#: app/htmx/project_create/project_create_submit_routes.py:140
-#: app/htmx/project_create/project_create_submit_routes.py:210
+#: app/htmx/project_create/project_create_simple_flow.py:316
+#: app/htmx/project_create/project_create_submit_routes.py:138
+#: app/htmx/project_create/project_create_submit_routes.py:212
 msgid "An unexpected error occurred. Please try again."
 msgstr "Si è verificato un errore imprevisto. Riprova."
 
@@ -487,244 +361,61 @@ msgstr "Impossibile caricare il modulo modello."
 msgid "Please select a form or upload a file."
 msgstr "Seleziona un modulo o carica un file."
 
-#: app/htmx/project_create/project_create_xlsform_routes.py:132
+#: app/htmx/project_create/project_create_xlsform_routes.py:128
 msgid "Form validated and uploaded successfully! Reloading page..."
 msgstr ""
 "Modulo convalidato e caricato con successo! Ricaricamento della pagina in"
 " corso..."
 
-#: app/htmx/qfc_admin/qfc_admin_routes.py:73
-msgid "This user does not exist. Please create it first."
-msgstr "Questo utente non esiste. Crealo prima."
+#: app/htmx/setup_steps/setup_step_extract_handlers.py:43
+msgid ""
+"Tasks were planned with the old data. They are kept, but reopen the task "
+"planner to update feature counts."
+msgstr ""
+"Le attività sono state pianificate con i dati precedenti. Sono state "
+"mantenute, ma riapri il pianificatore delle attività per aggiornare il "
+"numero di elementi."
 
-#: app/htmx/qfc_admin/qfc_admin_routes.py:75
-msgid "This user is already a collaborator on this project."
-msgstr "Questo utente è già un collaboratore di questo progetto."
-
-#: app/htmx/qfc_admin/qfc_admin_routes.py:76 app/qfield/qfield_crud.py:1393
-#, python-format
-msgid "Failed to add collaborator: %(exc)s"
-msgstr "Impossibile aggiungere il collaboratore: %(exc)s"
-
-#: app/htmx/qfc_admin/qfc_admin_routes.py:106
-msgid "All fields are required."
-msgstr "Tutti i campi sono obbligatori."
-
-#: app/htmx/qfc_admin/qfc_admin_routes.py:121
-msgid "Login succeeded but no token received."
-msgstr "Accesso riuscito ma nessun token ricevuto."
-
-#: app/htmx/qfc_admin/qfc_admin_routes.py:129
-msgid "Login failed. Check your URL and credentials."
-msgstr "Accesso non riuscito. Controlla l'URL e le credenziali."
-
-#: app/htmx/qfc_admin/qfc_admin_routes.py:168
-msgid "Session expired. Please log in again."
-msgstr "Sessione scaduta. Effettua nuovamente l'accesso."
-
-#: app/htmx/qfc_admin/qfc_admin_routes.py:183
-#, python-format
-msgid "Could not load collaborators: %(exc)s"
-msgstr "Impossibile caricare i collaboratori: %(exc)s"
-
-#: app/htmx/qfc_admin/qfc_admin_routes.py:214
-msgid "Username is required."
-msgstr "Il nome utente è obbligatorio."
-
-#: app/htmx/qfc_admin/qfc_admin_routes.py:268
-#, python-format
-msgid "Failed to remove collaborator: %(exc)s"
-msgstr "Impossibile rimuovere il collaboratore: %(exc)s"
-
-#: app/htmx/qfc_admin/qfc_admin_routes.py:311
-#, python-format
-msgid "Failed to update collaborator: %(exc)s"
-msgstr "Impossibile aggiornare il collaboratore: %(exc)s"
-
-#: app/htmx/qfc_admin/qfc_admin_routes.py:338
-#, python-format
-msgid "Collaborator refresh failed: %(exc)s"
-msgstr "Aggiornamento collaboratori non riuscito: %(exc)s"
-
-#: app/htmx/qfc_admin/qfc_admin_templates.py:9
-msgid "Admin"
-msgstr "Amministratore"
-
-#: app/htmx/qfc_admin/qfc_admin_templates.py:10
-#: app/templates/project_details.html:200
-msgid "Manager"
-msgstr "Responsabile"
-
-#: app/htmx/qfc_admin/qfc_admin_templates.py:11
-msgid "Editor"
-msgstr "Editor mappa"
-
-#: app/htmx/qfc_admin/qfc_admin_templates.py:12
-msgid "Reporter"
-msgstr "Segnalatore"
-
-#: app/htmx/qfc_admin/qfc_admin_templates.py:13
-msgid "Reader"
-msgstr "Lettore"
-
-#: app/htmx/qfc_admin/qfc_admin_templates.py:51
-msgid "QFieldCloud Projects"
-msgstr "Progetti QFieldCloud"
-
-#: app/htmx/qfc_admin/qfc_admin_templates.py:56
-msgid "Connected as"
-msgstr "Connesso come"
-
-#: app/htmx/qfc_admin/qfc_admin_templates.py:57
-msgid "to"
-msgstr "a"
-
-#: app/htmx/qfc_admin/qfc_admin_templates.py:63
-msgid "Log Out"
-msgstr "Disconnetti"
-
-#: app/htmx/qfc_admin/qfc_admin_templates.py:68
-msgid "No projects found."
-msgstr "Nessun progetto trovato."
-
-#: app/htmx/qfc_admin/qfc_admin_templates.py:77
-msgid "Public"
-msgstr "Pubblico"
-
-#: app/htmx/qfc_admin/qfc_admin_templates.py:79
-msgid "Private"
-msgstr "Privato"
-
-#: app/htmx/qfc_admin/qfc_admin_templates.py:93
-msgid "Manage"
-msgstr "Gestisci"
-
-#: app/htmx/qfc_admin/qfc_admin_templates.py:103
-msgid "Project"
-msgstr "Progetto"
-
-#: app/htmx/qfc_admin/qfc_admin_templates.py:103
-msgid "Owner"
-msgstr "Proprietario"
-
-#: app/htmx/qfc_admin/qfc_admin_templates.py:103
-msgid "Visibility"
-msgstr "Visibilità"
-
-#: app/htmx/qfc_admin/qfc_admin_templates.py:103
-#: app/templates/project_details.html:186
-msgid "Description"
-msgstr "Descrizione"
-
-#: app/htmx/qfc_admin/qfc_admin_templates.py:175
-msgid "Update"
-msgstr "Aggiorna"
-
-#: app/htmx/qfc_admin/qfc_admin_templates.py:178
-#: app/htmx/qfc_admin/qfc_admin_templates.py:185
-#: app/htmx/qfc_admin/qfc_admin_templates.py:193
-msgid "Remove"
-msgstr "Rimuovi"
-
-#: app/htmx/qfc_admin/qfc_admin_templates.py:183
-msgid "Remove Collaborator"
-msgstr "Rimuovi collaboratore"
-
-#: app/htmx/qfc_admin/qfc_admin_templates.py:185
-msgid "from this project?"
-msgstr "da questo progetto?"
-
-#: app/htmx/qfc_admin/qfc_admin_templates.py:189
-#: app/templates/new_project_custom.html:172
-#: app/templates/partials/project_details/setup_steps/step5_finalize.html:67
-#: app/templates/partials/project_details/setup_steps/step5_finalize.html:177
-msgid "Cancel"
-msgstr "Annulla"
-
-#: app/htmx/qfc_admin/qfc_admin_templates.py:199
-msgid "User"
-msgstr "Utente"
-
-#: app/htmx/qfc_admin/qfc_admin_templates.py:199
-msgid "Role"
-msgstr "Ruolo"
-
-#: app/htmx/qfc_admin/qfc_admin_templates.py:199
-msgid "Actions"
-msgstr "Azioni"
-
-#: app/htmx/qfc_admin/qfc_admin_templates.py:205
-msgid "No collaborators yet."
-msgstr "Nessun collaboratore ancora."
-
-#: app/htmx/qfc_admin/qfc_admin_templates.py:218
-#: app/templates/partials/project_details/setup_steps/step5_finalize.html:91
-#: app/templates/partials/project_details/setup_steps/step5_finalize.html:97
-#: app/templates/partials/project_details/setup_steps/step5_finalize.html:140
-#: app/templates/qfc_admin.html:52
-msgid "Username"
-msgstr "Nome utente"
-
-#: app/htmx/qfc_admin/qfc_admin_templates.py:228
-msgid "Add Collaborator"
-msgstr "Aggiungi collaboratore"
-
-#: app/htmx/qfc_admin/qfc_admin_templates.py:236
-msgid "Close"
-msgstr "Chiudi"
-
-#: app/htmx/qfc_admin/qfc_admin_templates.py:243
-msgid "Collaborators"
-msgstr "Collaboratori"
-
-#: app/htmx/setup_steps/setup_step_extract_handlers.py:66
-#: app/htmx/setup_steps/setup_step_extract_handlers.py:150
-msgid "Data Extract"
-msgstr "Estratto dati"
-
-#: app/htmx/setup_steps/setup_step_extract_handlers.py:78
+#: app/htmx/setup_steps/setup_step_extract_handlers.py:76
 #, python-format
 msgid "OSM data downloaded successfully! Found %(feature_count)s features."
 msgstr "Dati OSM scaricati con successo! Trovati %(feature_count)s elementi."
 
-#: app/htmx/setup_steps/setup_step_extract_handlers.py:81
-#, python-format
+#: app/htmx/setup_steps/setup_step_extract_handlers.py:79
 msgid ""
-"Previewing %(feature_count)s features on map. Review the data below. If "
-"satisfied, click \"Accept Data Extract\" to save. Otherwise, try "
+"If this looks right, click \"Accept Data Extract\". Otherwise, try "
 "downloading again with different parameters."
 msgstr ""
-"Anteprima di %(feature_count)s elementi sulla mappa. Controlla i dati qui"
-" sotto. Se sono corretti, fai clic su \"Accetta estratto dati\" per "
-"salvare. Altrimenti, prova a scaricare di nuovo con parametri diversi."
+"Se è tutto corretto, fai clic su \"Accetta estratto dati\". Altrimenti, "
+"prova a scaricare di nuovo con parametri diversi."
 
-#: app/htmx/setup_steps/setup_step_extract_handlers.py:111
-#: app/templates/partials/project_details/style_and_scripts.html:26
+#: app/htmx/setup_steps/setup_step_extract_handlers.py:112
+#: app/templates/partials/project_details/style_and_scripts.html:24
 msgid "Invalid file type. Please upload a .geojson or .json file."
 msgstr "Tipo di file non valido. Carica un file .geojson o .json."
 
-#: app/htmx/setup_steps/setup_step_extract_handlers.py:134
-msgid "No valid geometries found in GeoJSON."
-msgstr "Nessuna geometria valida trovata nel GeoJSON."
+#: app/htmx/setup_steps/setup_step_extract_handlers.py:126
+msgid "The file could not be read as GeoJSON."
+msgstr ""
 
-#: app/htmx/setup_steps/setup_step_extract_handlers.py:162
+#: app/htmx/setup_steps/setup_step_extract_handlers.py:145
 #, python-format
 msgid "✓ GeoJSON uploaded successfully! Found %(feature_count)s features."
 msgstr "✓ GeoJSON caricato con successo! Trovati %(feature_count)s elementi."
 
-#: app/htmx/setup_steps/setup_step_extract_handlers.py:165
-#, python-format
+#: app/htmx/setup_steps/setup_step_extract_handlers.py:148
 msgid ""
-"Previewing %(feature_count)s features on map. Review the data below. If "
-"satisfied, click \"Accept Data Extract\" to save. Otherwise, try "
+"If this looks right, click \"Accept Data Extract\". Otherwise, try "
 "uploading a different file."
 msgstr ""
-"Anteprima di %(feature_count)s elementi sulla mappa. Controlla i dati qui"
-" sotto. Se sono corretti, fai clic su \"Accetta estratto dati\" per "
-"salvare. Altrimenti, prova a caricare un file diverso."
+"Se è tutto corretto, fai clic su \"Accetta estratto dati\". Altrimenti, "
+"prova a caricare un altro file."
 
-#: app/htmx/setup_steps/setup_step_extract_handlers.py:195
-#: app/htmx/setup_steps/setup_step_extract_handlers.py:317
+#: app/htmx/setup_steps/setup_step_extract_handlers.py:181
+msgid "✓ Collect-new-data mode selected. You can continue."
+msgstr "✓ Modalità raccolta di nuovi dati selezionata. Puoi continuare."
+
+#: app/htmx/setup_steps/setup_step_extract_handlers.py:215
 msgid ""
 "No GeoJSON data found. Please download OSM data or upload a GeoJSON file "
 "first."
@@ -732,50 +423,19 @@ msgstr ""
 "Nessun dato GeoJSON trovato. Scarica prima i dati OSM o carica un file "
 "GeoJSON."
 
-#: app/htmx/setup_steps/setup_step_extract_handlers.py:216
-#: app/htmx/setup_steps/setup_step_map_layers.py:27
-msgid "Project AOI"
-msgstr "AOI del progetto"
-
-#: app/htmx/setup_steps/setup_step_extract_handlers.py:227
-#, python-format
-msgid "Data Extract (%(feature_count)s features)"
-msgstr "Estratto dati (%(feature_count)s elementi)"
-
-#: app/htmx/setup_steps/setup_step_extract_handlers.py:244
-#, python-format
-msgid ""
-"Previewing %(feature_count)s data features on map. Review the data, then "
-"continue to the next step."
-msgstr ""
-"Anteprima di %(feature_count)s elementi dati sulla mappa. Controlla i "
-"dati, poi continua al passaggio successivo."
+#: app/htmx/setup_steps/setup_step_extract_handlers.py:234
+msgid "✓ Data extract successfully saved! You can now continue to the Tasks step."
+msgstr "✓ Estratto dati salvato! Ora puoi passare al passaggio Attività."
 
 #: app/htmx/setup_steps/setup_step_extract_handlers.py:281
 msgid ""
-"✓ Collect-new-data mode selected. Task splitting is skipped and you can "
-"continue."
+"No data extract is staged. Please download OSM data or upload a GeoJSON "
+"file first."
 msgstr ""
-"✓ Modalità raccogli-nuovi-dati selezionata. La suddivisione in task viene"
-" saltata e puoi continuare."
+"Nessun estratto dati in attesa. Scarica prima i dati OSM o carica un file"
+" GeoJSON."
 
-#: app/htmx/setup_steps/setup_step_extract_handlers.py:336
-msgid ""
-"✓ Data extract successfully saved! You can now proceed to Step 4 (split "
-"tasks)."
-msgstr ""
-"✓ L’estratto dei dati è stato salvato con successo! Ora puoi procedere al"
-" Passo 4 (suddivisione dei compiti)."
-
-#: app/htmx/setup_steps/setup_step_extract_handlers.py:374
-msgid "No data extract provided."
-msgstr "Nessun estratto dati fornito."
-
-#: app/htmx/setup_steps/setup_step_extract_handlers.py:381
-msgid "Invalid data extract format."
-msgstr "Formato dell'estratto dati non valido."
-
-#: app/htmx/setup_steps/setup_step_extract_handlers.py:398
+#: app/htmx/setup_steps/setup_step_extract_handlers.py:296
 #, python-format
 msgid ""
 "✓ Data extract accepted! Saved %(feature_count)s features. Step 3 is now "
@@ -783,6 +443,10 @@ msgid ""
 msgstr ""
 "✓ Estratto dati accettato! Salvati %(feature_count)s elementi. Il "
 "passaggio 3 è ora completo."
+
+#: app/htmx/setup_steps/setup_step_extract_handlers.py:336
+msgid "Data extract discarded. Choose a data source above to try again."
+msgstr "Estratto dati scartato. Scegli una fonte di dati qui sopra per riprovare."
 
 #: app/htmx/setup_steps/setup_step_extract_helpers.py:42
 msgid "Invalid GeoJSON data in request. Please try uploading again."
@@ -792,11 +456,11 @@ msgstr "Dati GeoJSON non validi nella richiesta. Prova a caricarli di nuovo."
 msgid "Error reading GeoJSON data from request."
 msgstr "Errore durante la lettura dei dati GeoJSON dalla richiesta."
 
-#: app/htmx/setup_steps/setup_step_finalize_routes.py:95
+#: app/htmx/setup_steps/setup_step_finalize_routes.py:92
 msgid "Project mapping app is not configured for finalisation."
 msgstr "L'app di mappatura del progetto non è configurata per la finalizzazione."
 
-#: app/htmx/setup_steps/setup_step_finalize_routes.py:133
+#: app/htmx/setup_steps/setup_step_finalize_routes.py:130
 msgid ""
 "Provide ODK URL, username, and password (all 3), or leave them all blank "
 "to use server defaults."
@@ -804,59 +468,11 @@ msgstr ""
 "Fornisci URL ODK, nome utente e password (tutti e 3), oppure lasciali "
 "tutti vuoti per usare i valori predefiniti del server."
 
-#: app/htmx/setup_steps/setup_step_map_layers.py:39
-#, python-format
-msgid "Data Extract (%(data_feature_count)s features)"
-msgstr "Estratto dati (%(data_feature_count)s elementi)"
-
-#: app/htmx/setup_steps/setup_step_map_layers.py:52
-#, python-format
-msgid "Task Boundaries (%(task_count)s tasks)"
-msgstr "Confini dei task (%(task_count)s task)"
-
-#: app/htmx/setup_steps/setup_step_map_layers.py:61
-msgid "Task ID"
-msgstr "ID attività"
-
-#: app/htmx/setup_steps/setup_step_map_layers.py:62
-msgid "Building Count"
-msgstr "Numero di edifici"
-
-#: app/htmx/setup_steps/setup_step_map_layers.py:81
-msgid ""
-"No task boundaries found. Please split the project into tasks first using"
-" the \"Split AOI\" button above."
-msgstr ""
-"Nessun confine dei task trovato. Suddividi prima il progetto in task "
-"usando il pulsante \"Suddividi AOI\" qui sopra."
-
-#: app/htmx/setup_steps/setup_step_map_layers.py:132
-#, python-format
-msgid ""
-"✓ AOI split successfully! Generated %(task_count)s task areas using "
-"%(algorithm)s."
-msgstr ""
-"✓ AOI suddivisa con successo! Generate %(task_count)s aree di task usando"
-" %(algorithm)s."
-
-#: app/htmx/setup_steps/setup_step_map_layers.py:139
-#, python-format
-msgid ""
-"Previewing %(task_count)s task boundaries%(data_extract_info)s. Review "
-"the results below. If satisfied, click \"Accept Task Choices\" to save. "
-"Otherwise, adjust parameters above and click \"Split Again\" to "
-"regenerate."
-msgstr ""
-"Anteprima di %(task_count)s confini dei task%(data_extract_info)s. "
-"Controlla i risultati qui sotto. Se sono corretti, fai clic su \"Accetta "
-"scelte task\" per salvare. Altrimenti, modifica i parametri sopra e fai "
-"clic su \"Suddividi di nuovo\" per rigenerare."
-
-#: app/htmx/setup_steps/setup_step_responses.py:85
+#: app/htmx/setup_steps/setup_step_responses.py:83
 msgid "An unexpected error occurred"
 msgstr "Si è verificato un errore imprevisto"
 
-#: app/htmx/setup_steps/setup_step_responses.py:160
+#: app/htmx/setup_steps/setup_step_responses.py:158
 msgid ""
 "Project finalisation failed. Please check your settings and try again. If"
 " it continues, send the technical details below to your instance "
@@ -866,69 +482,29 @@ msgstr ""
 "riprova. Se il problema continua, invia i dettagli tecnici qui sotto "
 "all'amministratore dell'istanza o al team di supporto."
 
-#: app/htmx/setup_steps/setup_step_split_routes.py:99
-msgid ""
-"No data extract found. Please download OSM data or upload a GeoJSON file "
-"first."
-msgstr ""
-"Nessun estratto dati trovato. Scarica prima i dati OSM o carica un file "
-"GeoJSON."
+#: app/htmx/setup_steps/setup_step_validate_routes.py:58
+msgid "Could not reach Tasking Manager. Please try again later."
+msgstr "Impossibile raggiungere Tasking Manager. Riprova più tardi."
 
-#: app/htmx/setup_steps/setup_step_split_routes.py:130
+#: app/htmx/setup_steps/setup_step_validate_routes.py:63
 #, python-format
-msgid ""
-"Previewing whole AOI (no splitting) with %(data_feature_count)s data "
-"features. The entire AOI will be used as a single task."
-msgstr ""
-"Anteprima dell'intera AOI (senza suddivisione) con %(data_feature_count)s"
-" elementi dati. L'intera AOI sarà usata come un singolo task."
+msgid "Tasking Manager project %(id)s was not found."
+msgstr "Il progetto %(id)s di Tasking Manager non è stato trovato."
 
-#: app/htmx/setup_steps/setup_step_split_routes.py:137
+#: app/htmx/setup_steps/setup_step_validate_routes.py:68
 #, python-format
-msgid ""
-"Previewing %(task_count)s task boundaries and %(data_feature_count)s data"
-" features together."
+msgid "Tasking Manager returned an error (HTTP %(status)s)."
+msgstr "Tasking Manager ha restituito un errore (HTTP %(status)s)."
+
+#: app/htmx/setup_steps/setup_step_validate_routes.py:81
+msgid "Tasking Manager returned an invalid response."
+msgstr "Tasking Manager ha restituito una risposta non valida."
+
+#: app/htmx/setup_steps/setup_step_validate_routes.py:101
+msgid "The project area contains invalid geometry. Please fix it and retry."
 msgstr ""
-"Anteprima di %(task_count)s confini dei task e %(data_feature_count)s "
-"elementi dati insieme."
 
-#: app/htmx/setup_steps/setup_step_split_routes.py:190
-msgid "Project outline not found. Cannot skip task splitting."
-msgstr ""
-"Contorno del progetto non trovato. Impossibile saltare la suddivisione "
-"dei task."
-
-#: app/htmx/setup_steps/setup_step_split_routes.py:215
-msgid ""
-"✓ Task splitting skipped. The whole AOI will be used as a single task. "
-"You can proceed to Step 5."
-msgstr ""
-"✓ Suddivisione dei task saltata. L'intera AOI sarà usata come un singolo "
-"task. Puoi procedere al Passaggio 5."
-
-#: app/htmx/setup_steps/setup_step_split_routes.py:270
-msgid "Please select a splitting option."
-msgstr "Seleziona un'opzione di suddivisione."
-
-#: app/htmx/setup_steps/setup_step_split_routes.py:294
-msgid "✓ Task splitting is not required for this project setup."
-msgstr ""
-"✓ La suddivisione dei task non è richiesta per questa configurazione del "
-"progetto."
-
-#: app/htmx/setup_steps/setup_step_split_routes.py:344
-msgid "No task areas data provided."
-msgstr "Nessun dato delle aree di task fornito."
-
-#: app/htmx/setup_steps/setup_step_split_routes.py:348
-msgid "Invalid task areas data format."
-msgstr "Formato dei dati delle aree di task non valido."
-
-#: app/htmx/setup_steps/setup_step_split_routes.py:371
-msgid "✓ Split tasks saved successfully"
-msgstr "✓ Task suddivisi salvati con successo"
-
-#: app/htmx/setup_steps/setup_step_validate_routes.py:47
+#: app/htmx/setup_steps/setup_step_validate_routes.py:118
 #, python-format
 msgid ""
 "Area is %(area_km2)s km², which exceeds the %(area_limit)s km² limit. "
@@ -937,7 +513,16 @@ msgstr ""
 "L'area è %(area_km2)s km², superiore al limite di %(area_limit)s km². "
 "Riduci l'area del progetto."
 
-#: app/htmx/setup_steps/setup_step_validate_routes.py:52
+#: app/htmx/setup_steps/setup_step_validate_routes.py:123
+#, python-format
+msgid ""
+"Area is %(area_km2)s km², over %(area_large)s km². Projects this large "
+"will likely fail to download OSM data, generate basemaps or split into "
+"tasks. Use them only for very sparse data collection, with your own "
+"uploaded data extract."
+msgstr ""
+
+#: app/htmx/setup_steps/setup_step_validate_routes.py:130
 #, python-format
 msgid ""
 "Area is %(area_km2)s km². Large areas (>%(area_warn)s km²) may take "
@@ -946,45 +531,167 @@ msgstr ""
 "L'area è %(area_km2)s km². Le aree grandi (>%(area_warn)s km²) possono "
 "richiedere più tempo per l'elaborazione."
 
-#: app/htmx/setup_steps/setup_step_validate_routes.py:77
+#: app/htmx/setup_steps/setup_step_validate_routes.py:155
 msgid "GeoJSON is required"
 msgstr "GeoJSON è obbligatorio"
 
-#: app/htmx/setup_steps/setup_step_validate_routes.py:87
-msgid "No polygon geometries found. Project area must be a polygon."
-msgstr ""
-"Nessuna geometria poligonale trovata. L'area del progetto deve essere un "
-"poligono."
+#: app/htmx/setup_steps/setup_step_validate_routes.py:205
+msgid "Tasking Manager project ID must be a positive integer."
+msgstr "L'ID del progetto Tasking Manager deve essere un numero intero positivo."
 
-#: app/projects/project_crud.py:136
+#: app/projects/data_extract_services.py:204
 msgid "Selected area is too large. Please select an area smaller than 200 km²."
 msgstr "L'area selezionata è troppo grande. Seleziona un'area inferiore a 200 km²."
 
-#: app/projects/project_crud.py:147
+#: app/projects/data_extract_services.py:211
 msgid "Failed to generate data extract from the raw data API."
 msgstr "Impossibile generare l'estrazione dei dati dall'API dei dati grezzi."
 
-#: app/projects/project_crud.py:901
+#: app/projects/mapping_apps.py:53
+msgid "GIS mapping app for Android and iOS, with our simple task plugin."
+msgstr ""
+"App di mappatura GIS per Android e iOS, con il nostro semplice plugin per"
+" le attività."
+
+#: app/projects/mapping_apps.py:54
+msgid "Drawing and editing geometry, detailed surveys"
+msgstr "Disegnare e modificare geometrie, rilievi dettagliati"
+
+#: app/projects/mapping_apps.py:62
+msgid "Form-based survey app for Android."
+msgstr "App di rilevamento con moduli per Android."
+
+#: app/projects/mapping_apps.py:63
+msgid "Form-heavy surveys, simple phones"
+msgstr "Rilievi con molti moduli, telefoni semplici"
+
+#: app/projects/mapping_apps.py:71
+msgid "Fast OpenStreetMap editor for shops, amenities and entrances."
+msgstr "Editor rapido di OpenStreetMap per negozi, servizi e ingressi."
+
+#: app/projects/mapping_apps.py:72
+msgid "Updating existing OSM buildings and points of interest"
+msgstr "Aggiornare edifici e punti di interesse OSM esistenti"
+
+#: app/projects/mapping_apps.py:80
+msgid "Answer simple quests to complete OpenStreetMap data."
+msgstr "Rispondi a semplici missioni per completare i dati di OpenStreetMap."
+
+#: app/projects/mapping_apps.py:81
+msgid "Quick OSM attribute quests on roads and points of interest"
+msgstr "Missioni rapide sugli attributi OSM di strade e punti di interesse"
+
+#: app/projects/mapping_apps.py:89
+msgid "Offline-first mapping for communities and territories."
+msgstr "Mappatura offline per comunità e territori."
+
+#: app/projects/mapping_apps.py:90
+msgid "Offline, community-led mapping"
+msgstr "Mappatura comunitaria offline"
+
+#: app/projects/mapping_apps.py:98
+msgid "Offline maps and navigation, with OSM editing."
+msgstr "Mappe offline e navigazione, con modifica di OSM."
+
+#: app/projects/mapping_apps.py:99
+msgid "Navigating to tasks, editing OSM points"
+msgstr "Navigare fino alle attività, modificare punti OSM"
+
+#: app/projects/mapping_apps.py:107
+msgid "Open street-level imagery, captured with any camera."
+msgstr "Immagini aperte a livello stradale, scattate con qualsiasi fotocamera."
+
+#: app/projects/mapping_apps.py:108
+msgid "Street-level imagery along roads"
+msgstr "Immagini a livello stradale lungo le strade"
+
+#: app/projects/mapping_apps.py:116
+msgid "Print paper maps, sketch on them, scan them back."
+msgstr "Stampa mappe cartacee, disegnaci sopra e scansionale di nuovo."
+
+#: app/projects/mapping_apps.py:117
+msgid "Paper maps and sketch mapping"
+msgstr "Mappe cartacee e mappatura a schizzo"
+
+#: app/projects/mapping_apps.py:125
+msgid "Turn locations shared in chat apps into a map."
+msgstr "Trasforma in una mappa le posizioni condivise nelle app di chat."
+
+#: app/projects/mapping_apps.py:126
+msgid "Location sharing from chat apps"
+msgstr "Condivisione della posizione dalle app di chat"
+
+#: app/projects/mapping_apps.py:130
+msgid "Other app"
+msgstr "Altra app"
+
+#: app/projects/mapping_apps.py:134
+msgid "Any other app. Share the tasks as files and links."
+msgstr "Qualsiasi altra app. Condividi le attività come file e link."
+
+#: app/projects/mapping_apps.py:135
+msgid "Any app"
+msgstr "Qualsiasi app"
+
+#: app/projects/mapping_apps.py:162
+msgid ""
+"Not for OpenStreetMap: QField for map-based capture and editing, or ODK "
+"for form-heavy surveys."
+msgstr ""
+"Non per OpenStreetMap: QField per raccogliere e modificare dati sulla "
+"mappa, oppure ODK per rilievi con molti moduli."
+
+#: app/projects/mapping_apps.py:167
+msgid "Poorly mapped: QField lets mappers draw the missing geometry."
+msgstr ""
+"Poco mappato: QField consente ai mappatori di disegnare la geometria "
+"mancante."
+
+#: app/projects/mapping_apps.py:171
+msgid ""
+"Already mapped: Every Door is the quickest way to update buildings and "
+"points of interest."
+msgstr ""
+"Già mappato: Every Door è il modo più rapido per aggiornare edifici e "
+"punti di interesse."
+
+#: app/projects/mapping_apps.py:176
+msgid ""
+"Already mapped: StreetComplete for road details, or Panoramax for street-"
+"level imagery."
+msgstr ""
+"Già mappato: StreetComplete per i dettagli delle strade, oppure Panoramax"
+" per le immagini a livello stradale."
+
+#: app/projects/mapping_apps.py:179
+msgid "QField handles any kind of feature."
+msgstr "QField va bene per qualsiasi tipo di elemento."
+
+#: app/projects/project_crud.py:130
+msgid "This job was interrupted. Please try again."
+msgstr "Questa operazione è stata interrotta. Riprova."
+
+#: app/projects/project_crud.py:611
 msgid "QField project ID not found."
 msgstr "Progetto non trovato."
 
-#: app/projects/project_crud.py:934
+#: app/projects/project_crud.py:628
 msgid "Project name not found."
 msgstr "Progetto non trovato."
 
-#: app/projects/project_crud.py:941
+#: app/projects/project_crud.py:632
 msgid "ODK project ID not found."
 msgstr "Progetto non trovato."
 
-#: app/projects/project_crud.py:950
+#: app/projects/project_crud.py:638
 msgid "Appuser token not found."
 msgstr "Progetto non trovato."
 
-#: app/projects/project_crud.py:967
+#: app/projects/project_crud.py:652
 msgid "Failed to generate QR code."
 msgstr "Impossibile caricare il modulo modello."
 
-#: app/projects/project_services.py:75
+#: app/projects/project_services.py:74
 msgid ""
 "This project was created with a simplified workflow in FieldTM and is "
 "made to collect building data to enhance OpenStreetMap."
@@ -993,59 +700,103 @@ msgstr ""
 "FieldTM ed è pensato per raccogliere dati sugli edifici per migliorare "
 "OpenStreetMap."
 
-#: app/projects/project_services.py:82
+#: app/projects/project_services.py:81
 msgid "Unnamed Area"
 msgstr "Area senza nome"
 
-#: app/projects/project_services.py:95
+#: app/projects/project_services.py:94
 #, python-brace-format
 msgid "Area {latitude:.4f}_{longitude:.4f}"
 msgstr "Area geografica {latitude:.4f}_{longitude:.4f}"
 
-#: app/projects/project_services.py:408
+#: app/projects/project_services.py:299
 #, python-brace-format
 msgid "{location} OSM Buildings"
 msgstr "{location} OSM Buildings"
 
-#: app/qfield/qfield_crud.py:166
-msgid "Project outline is missing or has no geometry."
-msgstr "Il contorno del progetto manca o non ha geometria."
+#: app/projects/project_services.py:662
+msgid "No submissions found yet."
+msgstr ""
 
-#: app/qfield/qfield_crud.py:172
-msgid "Project outline geometry has no coordinates."
-msgstr "La geometria del contorno del progetto non ha coordinate."
+#: app/projects/project_services.py:666
+msgid "Export is only available for ODK and QField projects."
+msgstr ""
 
-#: app/qfield/qfield_crud.py:476
+#: app/projects/task_plan.py:32
+#, python-format
+msgid "Values must be %(max_length)s characters or fewer."
+msgstr "I valori devono avere al massimo %(max_length)s caratteri."
+
+#: app/projects/task_plan.py:45
+msgid "Group labels may only contain letters, numbers, hyphens and underscores."
+msgstr ""
+"Le etichette di gruppo possono contenere solo lettere, numeri, trattini e"
+" trattini bassi."
+
+#: app/projects/task_plan.py:62
+msgid "Colours must be hex values such as #d63f3f."
+msgstr "I colori devono essere valori esadecimali come #d63f3f."
+
+#: app/projects/task_plan.py:113
+#, python-format
+msgid "Task %(number)s must be a Polygon with WGS84 coordinates."
+msgstr "L'attività %(number)s deve essere un poligono con coordinate WGS84."
+
+#: app/projects/task_plan.py:123
+#, python-format
+msgid "Task %(number)s: %(error)s"
+msgstr "Attività %(number)s: %(error)s"
+
+#: app/projects/task_plan.py:144
+msgid "A task plan must be a GeoJSON FeatureCollection."
+msgstr "Un piano delle attività deve essere una FeatureCollection GeoJSON."
+
+#: app/projects/task_plan.py:146
+msgid "The task plan has no tasks."
+msgstr "Il piano delle attività non contiene attività."
+
+#: app/projects/task_plan.py:149
+#, python-format
+msgid "A task plan can have at most %(max_tasks)s tasks."
+msgstr "Un piano delle attività può avere al massimo %(max_tasks)s attività."
+
+#: app/projects/task_sync.py:185
+msgid "Task areas changed. Confirm the reset to re-sync the tasks."
+msgstr ""
+"Le aree delle attività sono cambiate. Conferma il ripristino per "
+"risincronizzare le attività."
+
+#: app/qfield/qfield_crud.py:386
+msgid "QGIS wrapper completed but wrote no output files."
+msgstr "Il wrapper QGIS è stato completato ma non ha scritto file di output."
+
+#: app/qfield/qfield_crud.py:395
+msgid "QGIS wrapper completed but no .qgz file in output."
+msgstr "Wrapper QGIS completato ma nessun file .qgz in output."
+
+#: app/qfield/qfield_crud.py:416
 msgid "Project outline is required for QField project creation."
 msgstr ""
 "La struttura del progetto è necessaria per la creazione del progetto "
 "QField."
 
-#: app/qfield/qfield_crud.py:481
+#: app/qfield/qfield_crud.py:419
 msgid "XLSForm is required for QField project creation."
 msgstr "XLSForm è richiesto per la creazione del progetto QField."
 
-#: app/qfield/qfield_crud.py:498
+#: app/qfield/qfield_crud.py:428
 msgid "Failed to modify XLSForm for QField."
 msgstr "Impossibile modificare XLSForm per QField."
 
-#: app/qfield/qfield_crud.py:547
-msgid "QGIS wrapper completed but wrote no output files."
-msgstr "Il wrapper QGIS è stato completato ma non ha scritto file di output."
-
-#: app/qfield/qfield_crud.py:559
-msgid "QGIS wrapper completed but no .qgz file in output."
-msgstr "Wrapper QGIS completato ma nessun file .qgz in output."
-
-#: app/qfield/qfield_crud.py:590
+#: app/qfield/qfield_crud.py:496
 msgid "QField project ID is missing; cannot attach basemap."
 msgstr "ID progetto QField mancante; impossibile allegare la mappa di base."
 
-#: app/qfield/qfield_crud.py:627
+#: app/qfield/qfield_crud.py:532
 msgid "Basemap attach completed but produced no project files."
 msgstr "La mappa di base è stata collegata al progetto QField."
 
-#: app/qfield/qfield_crud.py:813
+#: app/qfield/qfield_crud.py:716
 #, python-format
 msgid ""
 "QFieldCloud did not finish processing the project file after %(attempts)d"
@@ -1054,86 +805,64 @@ msgstr ""
 "QFieldCloud non ha completato l’elaborazione del file di progetto dopo "
 "%(attempts)d tentativi (ultimo stato: %(status)s)."
 
-#: app/qfield/qfield_crud.py:871 app/qfield/qfield_crud.py:885
+#: app/qfield/qfield_crud.py:769 app/qfield/qfield_crud.py:779
 #, python-format
 msgid "QGIS project generation failed: %(error)s"
 msgstr "Generazione progetto QGIS fallita: %(error)s"
 
-#: app/qfield/qfield_crud.py:878
+#: app/qfield/qfield_crud.py:774
 msgid "QGIS wrapper returned invalid JSON."
 msgstr "Il wrapper QGIS ha restituito un JSON non valido."
 
-#: app/qfield/qfield_crud.py:902
+#: app/qfield/qfield_crud.py:793
 #, python-format
 msgid "Failed to download basemap MBTiles for upload (HTTP %(status)s)."
 msgstr ""
 "Impossibile scaricare MBTiles della mappa di base per il caricamento "
 "(HTTP %(status)s)."
 
-#: app/qfield/qfield_crud.py:917
+#: app/qfield/qfield_crud.py:803
 msgid "Downloaded basemap MBTiles is empty."
 msgstr "Scarica il codice QR"
 
-#: app/qfield/qfield_crud.py:1044
+#: app/qfield/qfield_crud.py:876
 #, python-format
 msgid "Failed to upload files to QFieldCloud: %(error)s"
 msgstr "Impossibile caricare i file su QFieldCloud: %(error)s"
 
-#: app/qfield/qfield_crud.py:1218 app/qfield/qfield_crud.py:1380
-#, python-format
-msgid "User '%(username)s' does not exist on QFieldCloud."
-msgstr "L'utente '%(username)s' non esiste su QFieldCloud."
-
-#: app/qfield/qfield_crud.py:1338
-#, python-format
-msgid "QFieldCloud project '%(project_id)s' not found."
-msgstr "Progetto (%(project_id)s) non trovato."
-
-#: app/qfield/qfield_crud.py:1362
-#, python-format
-msgid ""
-"Project belongs to organization '%(owner)s'. Could not add '%(username)s'"
-" to the organization: %(error)s"
-msgstr ""
-"appartiene all'organizzazione \"%(owner)s\". Impossibile aggiungere "
-"\"%(username)s\" all'organizzazione: %(error)s"
-
-#: app/qfield/qfield_crud.py:1387
-#, python-format
-msgid "User '%(username)s' is already a collaborator on this project."
-msgstr "L'utente '%(username)s' è già un collaboratore di questo progetto."
-
-#: app/qfield/qfield_crud.py:1428
+#: app/qfield/qfield_crud.py:988
 msgid "QFieldCloud credentials are invalid."
 msgstr "✓ Le credenziali sono valide!"
 
-#: app/qfield/qfield_crud.py:1497
+#: app/qfield/qfield_crud.py:1017
 msgid "This project is not linked to a QFieldCloud project."
 msgstr "Questo progetto non è collegato a un progetto QFieldCloud."
 
-#: app/qfield/qfield_crud.py:1504
+#: app/qfield/qfield_crud.py:1022
 msgid "QFIELDCLOUD_QGIS_URL is not configured."
 msgstr "QFIELDCLOUD_QGIS_URL non è configurato."
 
-#: app/qfield/qfield_crud.py:1534
+#: app/qfield/qfield_crud.py:1049
 msgid "No GeoPackage files were found in the QFieldCloud package."
 msgstr "Nessun file GeoPackage trovato nel pacchetto QFieldCloud."
 
-#: app/qfield/qfield_crud.py:1556
+#: app/qfield/qfield_crud.py:1066
 msgid ""
 "No survey data found in the QFieldCloud package. Mappers may not have "
 "submitted any responses yet."
-msgstr "Nessun dato di rilievo trovato nel pacchetto QFieldCloud. I mappatori potrebbero non aver ancora inviato alcuna risposta."
+msgstr ""
+"Nessun dato di rilievo trovato nel pacchetto QFieldCloud. I mappatori "
+"potrebbero non aver ancora inviato alcuna risposta."
 
-#: app/qfield/qfield_crud.py:1579
+#: app/qfield/qfield_crud.py:1087
 msgid "QFieldCloud did not return a package job id."
 msgstr "QFieldCloud non ha restituito un ID lavoro del pacchetto."
 
-#: app/qfield/qfield_crud.py:1596
+#: app/qfield/qfield_crud.py:1101
 msgid "QFieldCloud failed to package the project."
 msgstr "QFieldCloud non è riuscito a creare il pacchetto del progetto."
 
-#: app/qfield/qfield_crud.py:1602
+#: app/qfield/qfield_crud.py:1105
 #, python-format
 msgid ""
 "Timed out waiting for QFieldCloud to package the project (last status: "
@@ -1142,129 +871,138 @@ msgstr ""
 "Timeout nell'attesa che QFieldCloud pacchettizzi il progetto (ultimo "
 "stato: %(status)s)."
 
-#: app/qfield/qfield_crud.py:1626
+#: app/qfield/qfield_crud.py:1124
 #, python-format
 msgid "GeoPackage conversion failed: %(error)s"
 msgstr "Conversione del pacchetto geografico non riuscita: %(error)s"
 
-#: app/qfield/qfield_crud.py:1633
+#: app/qfield/qfield_crud.py:1130
 msgid "QGIS wrapper returned invalid JSON for /export."
 msgstr "Il wrapper QGIS ha restituito un JSON non valido per /export."
 
-#: app/templates/home.html:13
-msgid "Filters"
-msgstr "Filtri"
+#: app/templates/home.html:4 app/templates/layout.html:286
+msgid "Projects"
+msgstr "Progetti"
 
-#: app/templates/home.html:17
-msgid "All projects"
-msgstr "Tutti i progetti"
-
-#: app/templates/home.html:17
-msgid "Draft"
-msgstr "Bozza"
-
-#: app/templates/home.html:18
-msgid "Published"
-msgstr "Pubblicato"
-
-#: app/templates/home.html:18
-msgid "Completed"
-msgstr "Completato"
-
-#: app/templates/home.html:18
-msgid "Archived"
-msgstr "Archiviato"
-
-#: app/templates/home.html:21
-msgid "Project Status"
-msgstr "Stato del progetto"
-
-#: app/templates/home.html:35
-msgid "Newest first"
-msgstr "Più recenti prima"
-
-#: app/templates/home.html:35
-msgid "Oldest first"
-msgstr "Più vecchi prima"
-
-#: app/templates/home.html:36
-msgid "Name (A-Z)"
-msgstr "Nome (A-Z)"
-
-#: app/templates/home.html:36
-msgid "Name (Z-A)"
-msgstr "Nome (Z-A)"
-
-#: app/templates/home.html:38
-msgid "Sort By"
-msgstr "Ordina per"
-
-#: app/templates/home.html:52
-msgid "Search"
-msgstr "Cerca"
-
-#: app/templates/home.html:58
-msgid "Search projects…"
-msgstr "Cerca progetti…"
-
-#: app/templates/home.html:68 app/templates/landing.html:503
-#: app/templates/layout.html:282 app/templates/new_project_chooser.html:1
-#: app/templates/new_project_simple.html:43
+#: app/templates/home.html:7 app/templates/landing.html:472
+#: app/templates/new_project_chooser.html:1
+#: app/templates/new_project_simple.html:42
 msgid "Create Project"
 msgstr "Crea progetto"
 
-#: app/templates/home.html:69
-msgid "+ New"
-msgstr "+ Nuovo"
+#: app/templates/home.html:11
+msgid "All projects"
+msgstr "Tutti i progetti"
 
-#: app/templates/home.html:74
+#: app/templates/home.html:11
+msgid "Draft"
+msgstr "Bozza"
+
+#: app/templates/home.html:12
+msgid "Published"
+msgstr "Pubblicato"
+
+#: app/templates/home.html:12
+msgid "Completed"
+msgstr "Completato"
+
+#: app/templates/home.html:12
+msgid "Archived"
+msgstr "Archiviato"
+
+#: app/templates/home.html:13
+msgid "Newest first"
+msgstr "Più recenti prima"
+
+#: app/templates/home.html:13
+msgid "Oldest first"
+msgstr "Più vecchi prima"
+
+#: app/templates/home.html:14
+msgid "Name (A-Z)"
+msgstr "Nome (A-Z)"
+
+#: app/templates/home.html:14
+msgid "Name (Z-A)"
+msgstr "Nome (Z-A)"
+
+#: app/templates/home.html:20
+msgid "Project Status"
+msgstr "Stato del progetto"
+
+#: app/templates/home.html:31
+msgid "Sort By"
+msgstr "Ordina per"
+
+#: app/templates/home.html:43
+msgid "Search"
+msgstr "Cerca"
+
+#: app/templates/home.html:44
+msgid "Search projects…"
+msgstr "Cerca progetti…"
+
+#: app/templates/home.html:53
 #, python-format
 msgid "Showing %(count)s project"
 msgid_plural "Showing %(count)s projects"
 msgstr[0] "Visualizzazione di %(count)s progetto"
 msgstr[1] "Visualizzazione di %(count)s progetti"
 
-#: app/templates/home.html:75
+#: app/templates/home.html:54
 #, python-format
 msgid "in %(status)s"
 msgstr "nello stato %(status)s"
 
-#: app/templates/home.html:76
+#: app/templates/home.html:55
 #, python-format
 msgid ""
 "matching\n"
-"      \"%(query)s\""
+"    \"%(query)s\""
 msgstr "corrispondenti a \"%(query)s\""
 
-#: app/templates/home.html:93
+#: app/templates/home.html:70
 msgid "Private Project"
 msgstr "Progetto privato"
 
-#: app/templates/home.html:117 app/templates/project_details.html:33
+#: app/templates/home.html:85 app/templates/project_details.html:22
 msgid "Unnamed Project"
 msgstr "Progetto senza nome"
 
-#: app/templates/home.html:126
+#: app/templates/home.html:90
 msgid "Location:"
 msgstr "Posizione:"
 
-#: app/templates/home.html:145
+#: app/templates/home.html:106
 msgid "Created:"
 msgstr "Creato:"
 
-#: app/templates/home.html:146
-msgid "N/A"
-msgstr "N/D"
+#: app/templates/home.html:117
+msgid "Project pages"
+msgstr "Pagine dei progetti"
 
-#: app/templates/home.html:156
+#: app/templates/home.html:121
+msgid "Previous"
+msgstr "Precedente"
+
+#: app/templates/home.html:124
+#, python-format
+msgid "Page %(page)s"
+msgstr "Pagina %(page)s"
+
+#: app/templates/home.html:127
+msgid "Next"
+msgstr "Successiva"
+
+#: app/templates/home.html:133
 msgid "No projects found. Create your first project to get started!"
 msgstr "Nessun progetto trovato. Crea il tuo primo progetto per iniziare!"
 
-#: app/templates/landing.html:493
+#: app/templates/landing.html:458
 msgid "Coordinate field campaigns"
 msgstr "Coordina campagne sul campo"
 
-#: app/templates/landing.html:496
+#: app/templates/landing.html:461
 msgid ""
 "Enhancing field mapping efficiency and accuracy through seamless "
 "coordination."
@@ -1272,19 +1010,19 @@ msgstr ""
 "Migliora efficienza e precisione della mappatura sul campo attraverso un "
 "coordinamento fluido."
 
-#: app/templates/landing.html:500
+#: app/templates/landing.html:465
 msgid "Explore Projects"
 msgstr "Esplora i progetti"
 
-#: app/templates/landing.html:513
+#: app/templates/landing.html:482
 msgid "Loading metrics..."
 msgstr "Caricamento metriche..."
 
-#: app/templates/landing.html:521
+#: app/templates/landing.html:490
 msgid "What is it?"
 msgstr "Che cos'è?"
 
-#: app/templates/landing.html:523
+#: app/templates/landing.html:492
 msgid ""
 "The Field Tasking Manager (Field-TM) helps teams add local knowledge to "
 "map features\n"
@@ -1293,7 +1031,7 @@ msgstr ""
 "Field Tasking Manager (Field-TM) aiuta i team ad aggiungere conoscenza "
 "locale agli elementi cartografici coordinando la mappatura sul campo."
 
-#: app/templates/landing.html:527
+#: app/templates/landing.html:496
 msgid ""
 "Field-TM facilitates collaborative mapping by supporting and extending "
 "mature tools\n"
@@ -1307,21 +1045,21 @@ msgstr ""
 "autonomo che aiuta i team a raccogliere dati geospaziali in modo "
 "efficiente con dispositivi Android comunemente disponibili."
 
-#: app/templates/landing.html:534
+#: app/templates/landing.html:503
 msgid "A project manager demonstrates FieldTM mapping workflow on a laptop"
 msgstr ""
 "Un responsabile di progetto mostra il flusso di lavoro di mappatura di "
 "FieldTM su un portatile"
 
-#: app/templates/landing.html:540
+#: app/templates/landing.html:509
 msgid "Main Features"
 msgstr "Funzionalità principali"
 
-#: app/templates/landing.html:543
+#: app/templates/landing.html:512
 msgid "Flexible Data Collection"
 msgstr "Raccolta dati flessibile"
 
-#: app/templates/landing.html:545
+#: app/templates/landing.html:514
 msgid ""
 "Support diverse survey forms, multiple data formats, and adaptable "
 "workflows that\n"
@@ -1330,11 +1068,11 @@ msgstr ""
 "Supporta diversi moduli di indagine, più formati dati e flussi di lavoro "
 "adattabili a differenti esigenze operative."
 
-#: app/templates/landing.html:550
+#: app/templates/landing.html:519
 msgid "Open Source and Customizable"
 msgstr "Open source e personalizzabile"
 
-#: app/templates/landing.html:552
+#: app/templates/landing.html:521
 msgid ""
 "Adapt Field-TM to your own survey logic, data structures, and integration"
 "\n"
@@ -1343,11 +1081,11 @@ msgstr ""
 "Adatta Field-TM alla tua logica di indagine, alle tue strutture dati e ai"
 " requisiti di integrazione."
 
-#: app/templates/landing.html:557
+#: app/templates/landing.html:526
 msgid "Entity-Level Tracking"
 msgstr "Monitoraggio a livello di entità"
 
-#: app/templates/landing.html:559
+#: app/templates/landing.html:528
 msgid ""
 "Monitor survey progress at task and feature level so managers can make "
 "informed\n"
@@ -1356,19 +1094,19 @@ msgstr ""
 "Monitora l'avanzamento delle indagini a livello di task e di elemento, "
 "così i responsabili possono prendere decisioni informate rapidamente."
 
-#: app/templates/landing.html:567
+#: app/templates/landing.html:536
 msgid "Who is it for?"
 msgstr "Per chi è pensato?"
 
-#: app/templates/landing.html:570
+#: app/templates/landing.html:539
 msgid "Project Manager"
 msgstr "Responsabile di progetto"
 
-#: app/templates/landing.html:571
+#: app/templates/landing.html:540
 msgid "Create and coordinate field campaigns"
 msgstr "Crea e coordina campagne sul campo"
 
-#: app/templates/landing.html:573
+#: app/templates/landing.html:542
 msgid ""
 "Project managers use Field-TM to set up mapping projects, define areas of"
 " interest,\n"
@@ -1378,33 +1116,33 @@ msgstr ""
 "mappatura, definire aree di interesse, progettare moduli di indagine e "
 "suddividere il lavoro in task gestibili."
 
-#: app/templates/landing.html:577
+#: app/templates/landing.html:546
 msgid "Define a project area and upload or choose a survey form"
 msgstr "Definisci un'area di progetto e carica o scegli un modulo di indagine"
 
-#: app/templates/landing.html:578
+#: app/templates/landing.html:547
 msgid "Split the area into tasks and generate a data extract"
 msgstr "Suddividi l'area in task e genera un estratto dati"
 
-#: app/templates/landing.html:579
+#: app/templates/landing.html:548
 msgid "Publish the project to ODK Central or QFieldCloud"
 msgstr "Pubblica il progetto su ODK Central o QFieldCloud"
 
-#: app/templates/landing.html:580
+#: app/templates/landing.html:549
 msgid "Share a QR code so mappers can start collecting data"
 msgstr ""
 "Condividi un codice QR così i rilevatori possono iniziare a raccogliere "
 "dati"
 
-#: app/templates/landing.html:584
+#: app/templates/landing.html:553
 msgid "Field Mapper"
 msgstr "Rilevatore sul campo"
 
-#: app/templates/landing.html:585
+#: app/templates/landing.html:554
 msgid "Collect data in the field with your phone"
 msgstr "Raccogli dati sul campo con il telefono"
 
-#: app/templates/landing.html:587
+#: app/templates/landing.html:556
 msgid ""
 "Mappers do not need to log in to Field-TM. Once a project manager "
 "publishes a\n"
@@ -1415,35 +1153,35 @@ msgstr ""
 "responsabile pubblica un progetto, i rilevatori vi accedono direttamente "
 "dall'app mobile scelta."
 
-#: app/templates/landing.html:591
+#: app/templates/landing.html:560
 msgid "Scan the QR code shared by your project manager"
 msgstr "Scansiona il codice QR condiviso dal responsabile del progetto"
 
-#: app/templates/landing.html:592
+#: app/templates/landing.html:561
 msgid "The project loads automatically in ODK Collect or QField"
 msgstr "Il progetto si carica automaticamente in ODK Collect o QField"
 
-#: app/templates/landing.html:593
+#: app/templates/landing.html:562
 msgid "Navigate to your assigned task area and collect data"
 msgstr "Vai all'area di task assegnata e raccogli i dati"
 
-#: app/templates/landing.html:594
+#: app/templates/landing.html:563
 msgid "Submit your survey, which goes straight to the server"
 msgstr "Invia la tua indagine, che va direttamente al server"
 
-#: app/templates/landing.html:601
+#: app/templates/landing.html:570
 msgid "Field-TM Use Cases"
 msgstr "Casi d'uso di Field-TM"
 
-#: app/templates/landing.html:606
+#: app/templates/landing.html:575
 msgid "Field mapping in progress"
 msgstr "Mappatura sul campo in corso"
 
-#: app/templates/landing.html:611
+#: app/templates/landing.html:580
 msgid "1. Community Mapping"
 msgstr "1. Mappatura comunitaria"
 
-#: app/templates/landing.html:613
+#: app/templates/landing.html:582
 msgid ""
 "Field Tasking Manager empowers communities to map informal settlements, "
 "public\n"
@@ -1453,11 +1191,11 @@ msgstr ""
 "informali, strutture pubbliche e servizi locali per una pianificazione "
 "inclusiva."
 
-#: app/templates/landing.html:618
+#: app/templates/landing.html:587
 msgid "2. Urban Planning and Management"
 msgstr "2. Pianificazione e gestione urbana"
 
-#: app/templates/landing.html:620
+#: app/templates/landing.html:589
 msgid ""
 "Build smarter cities with coordinated surveys of houses, roads, and "
 "utilities\n"
@@ -1466,11 +1204,11 @@ msgstr ""
 "Costruisci città più intelligenti con indagini coordinate su case, strade"
 " e servizi attraverso task di mappatura chiari e gestibili."
 
-#: app/templates/landing.html:625
+#: app/templates/landing.html:594
 msgid "3. Disaster Response and Recovery"
 msgstr "3. Risposta e recupero dopo i disastri"
 
-#: app/templates/landing.html:627
+#: app/templates/landing.html:596
 msgid ""
 "Rapidly map damaged infrastructure after disasters, coordinate "
 "volunteers, and\n"
@@ -1479,95 +1217,137 @@ msgstr ""
 "Mappa rapidamente le infrastrutture danneggiate dopo i disastri, coordina"
 " i volontari e fornisci dati affidabili per le operazioni di soccorso."
 
-#: app/templates/landing.html:636
+#: app/templates/landing.html:605
 msgid "Resources"
 msgstr "Risorse"
 
-#: app/templates/landing.html:644
+#: app/templates/landing.html:613
 msgid "Data Prep"
 msgstr "Preparazione dati"
 
-#: app/templates/landing.html:645
+#: app/templates/landing.html:614
 msgid "HOT Export Tool"
 msgstr "HOT Export Tool"
 
-#: app/templates/landing.html:647
+#: app/templates/landing.html:616
 msgid "Download task-ready geospatial data extracts for your project area."
 msgstr ""
 "Scarica estratti di dati geospaziali pronti per i task per la tua area di"
 " progetto."
 
-#: app/templates/landing.html:656 app/templates/landing.html:668
+#: app/templates/landing.html:625 app/templates/landing.html:637
 msgid "Documentation"
 msgstr "Documentazione"
 
-#: app/templates/landing.html:657
+#: app/templates/landing.html:626
 msgid "ODK Central Guide"
 msgstr "Guida ODK Central"
 
-#: app/templates/landing.html:659
+#: app/templates/landing.html:628
 msgid "Learn how to manage forms, app users, and field submissions in ODK."
 msgstr "Scopri come gestire moduli, utenti dell'app e invii dal campo in ODK."
 
-#: app/templates/landing.html:669
+#: app/templates/landing.html:638
 msgid "QField Guide"
 msgstr "Guida QField"
 
-#: app/templates/landing.html:671
+#: app/templates/landing.html:640
 msgid "Set up QFieldCloud projects and mobile workflows for offline mapping."
 msgstr ""
 "Configura progetti QFieldCloud e flussi di lavoro mobili per la mappatura"
 " offline."
 
-#: app/templates/landing.html:681
-msgid "Need assistance?"
-msgstr "Hai bisogno di assistenza?"
+#: app/templates/landing.html:648 app/templates/landing.html:661
+msgid "Join the Community"
+msgstr ""
 
-#: app/templates/landing.html:682
-msgid "Email:"
-msgstr "E-mail:"
+#: app/templates/landing.html:650
+msgid ""
+"Field-TM is built in the open with mappers, developers and partners "
+"around the world.\n"
+"        Come and say hello on the HOTOSM Slack."
+msgstr ""
 
-#: app/templates/layout.html:13
+#: app/templates/layout.html:14
 msgid "Coordinated field mapping for Open Mapping campaigns."
 msgstr "Mappatura sul campo coordinata per campagne di Open Mapping."
 
-#: app/templates/layout.html:197 app/templates/login.html:1
+#: app/templates/layout.html:125
+msgid "Login off (dev)"
+msgstr "Accesso disattivato (dev)"
+
+#: app/templates/layout.html:151
+msgid "Please confirm"
+msgstr "Conferma"
+
+#: app/templates/layout.html:154 app/templates/new_project_custom.html:147
+#: app/templates/partials/project_details/fragments/task_sync_confirm.html:36
+#: app/templates/partials/project_details/setup_steps/step5_finalize.html:88
+#: app/templates/partials/project_details/setup_steps/step5_finalize.html:157
+msgid "Cancel"
+msgstr "Annulla"
+
+#: app/templates/layout.html:156
+msgid "Confirm"
+msgstr "Conferma"
+
+#: app/templates/layout.html:161
+msgid "Need help or have a request?"
+msgstr "Ti serve aiuto o hai una richiesta?"
+
+#: app/templates/layout.html:163
+msgid "Submit a tech request"
+msgstr "Invia una richiesta tecnica"
+
+#: app/templates/layout.html:167 app/templates/layout.html:289
+msgid "Docs"
+msgstr "Documentazione"
+
+#: app/templates/layout.html:287
+msgid "Create project"
+msgstr "Crea progetto"
+
+#: app/templates/layout.html:288
+msgid "Task planner"
+msgstr "Pianificatore delle attività"
+
+#: app/templates/layout.html:291
+msgid "Report a bug"
+msgstr "Segnala un bug"
+
+#: app/templates/login.html:1
 msgid "Login"
 msgstr "Accedi"
 
-#: app/templates/layout.html:275
-msgid "Projects"
-msgstr "Progetti"
-
-#: app/templates/layout.html:289
-msgid "QField Admin"
-msgstr "Amministrazione QField"
-
-#: app/templates/login.html:5
+#: app/templates/login.html:7
 msgid "Sign in to Field-TM"
 msgstr "Accedi a Field-TM"
 
-#: app/templates/login.html:8
+#: app/templates/login.html:18
 msgid "Redirecting to the centralized login service."
 msgstr "Reindirizzamento al servizio di accesso centralizzato."
 
-#: app/templates/login.html:9
+#: app/templates/login.html:20
 msgid "Continue to login"
 msgstr "Continua all'accesso"
 
-#: app/templates/login.html:17
+#: app/templates/login.html:30
 msgid "Authentication is disabled on this deployment."
 msgstr "L'autenticazione è disabilitata in questa distribuzione."
 
-#: app/templates/login.html:20
+#: app/templates/login.html:34
 msgid "Back to home"
 msgstr "Torna alla home"
 
-#: app/templates/new_project_chooser.html:4
+#: app/templates/new_project_chooser.html:7
+msgid "More details about this option"
+msgstr "Maggiori dettagli su questa opzione"
+
+#: app/templates/new_project_chooser.html:12
 msgid "What do you want to map?"
 msgstr "Che cosa vuoi mappare?"
 
-#: app/templates/new_project_chooser.html:6
+#: app/templates/new_project_chooser.html:14
 msgid ""
 "Pick the option that fits your project. You can change your mind later by"
 " starting over."
@@ -1575,74 +1355,38 @@ msgstr ""
 "Scegli l'opzione adatta al tuo progetto. Puoi cambiare idea più tardi "
 "ricominciando."
 
-#: app/templates/new_project_chooser.html:20
-#: app/templates/new_project_chooser.html:32
+#: app/templates/new_project_chooser.html:27
+#: app/templates/new_project_chooser.html:44
 msgid "Add tags to OSM buildings"
 msgstr "Aggiungi tag agli edifici OSM"
 
-#: app/templates/new_project_chooser.html:23
+#: app/templates/new_project_chooser.html:33
 msgid "Quickest way to start. Just draw your area on the map and you're done."
 msgstr ""
 "Il modo più rapido per iniziare. Disegna semplicemente la tua area sulla "
 "mappa e hai finito."
 
-#: app/templates/new_project_chooser.html:27
+#: app/templates/new_project_chooser.html:37
 msgid "Use building outlines already in OpenStreetMap"
 msgstr "Utilizza i contorni degli edifici già in OpenStreetMap"
 
-#: app/templates/new_project_chooser.html:28
+#: app/templates/new_project_chooser.html:38
 msgid "Includes a ready-made survey to add OSM tags to existing buildings"
 msgstr ""
 "Include un sondaggio già pronto per aggiungere tag OSM agli edifici "
 "esistenti"
 
-#: app/templates/new_project_chooser.html:29
+#: app/templates/new_project_chooser.html:39
 msgid "Fill in gaps for unmapped buildings during digitisation"
 msgstr ""
 "Riempi gli spazi vuoti per gli edifici non mappati durante la "
 "digitalizzazione"
 
-#: app/templates/new_project_chooser.html:38
-#: app/templates/new_project_chooser.html:97
-msgid "More details about this option"
-msgstr "Maggiori dettagli su questa opzione"
-
-#: app/templates/new_project_chooser.html:44
-msgid "How this option is set up"
-msgstr "Come è impostata questa opzione"
-
-#: app/templates/new_project_chooser.html:46
-msgid "Mapping happens in QField on Android."
-msgstr "La mappatura avviene in QField su Android."
-
-#: app/templates/new_project_chooser.html:48
-msgid ""
-"The area is split into tasks of ~10 buildings each, using roads, rivers,\n"
-"              railways and airstrips as boundaries."
-msgstr ""
-"L'area è suddivisa in compiti di circa 10 edifici ciascuno, utilizzando "
-"strade, fiumi,\n"
-"              ferrovie e piste di atterraggio come confini."
-
 #: app/templates/new_project_chooser.html:51
-msgid "Photo upload is enabled but optional."
-msgstr "Il caricamento delle foto è abilitato ma facoltativo."
-
-#: app/templates/new_project_chooser.html:52
-msgid "A basemap is generated automatically for offline use (if available)."
-msgstr ""
-"Una mappa di base viene generata automaticamente per l'utilizzo offline "
-"(se disponibile)."
-
-#: app/templates/new_project_chooser.html:55
-msgid "Preview the building survey in XLSForm Editor →"
-msgstr "Visualizza l'anteprima del rilievo dell'edificio nell'editor XLSForm →"
-
-#: app/templates/new_project_chooser.html:71
 msgid "Something else"
 msgstr "Qualcos'altro"
 
-#: app/templates/new_project_chooser.html:74
+#: app/templates/new_project_chooser.html:57
 msgid ""
 "For anything that isn't tagging OSM buildings - bring your own survey, or"
 " use one\n"
@@ -1652,7 +1396,7 @@ msgstr ""
 "utilizzane uno\n"
 "          contributo della comunità."
 
-#: app/templates/new_project_chooser.html:80
+#: app/templates/new_project_chooser.html:63
 msgid ""
 "Other OpenStreetMap features - roads, water points, schools, healthcare, "
 "and\n"
@@ -1662,7 +1406,7 @@ msgstr ""
 "assistenza sanitaria e\n"
 "            di più"
 
-#: app/templates/new_project_chooser.html:84
+#: app/templates/new_project_chooser.html:67
 msgid ""
 "Non-OSM surveys - vaccination campaigns, census mapping, healthcare "
 "facility\n"
@@ -1672,35 +1416,73 @@ msgstr ""
 "sanitaria\n"
 "            audit, ispezioni delle infrastrutture"
 
-#: app/templates/new_project_chooser.html:87
+#: app/templates/new_project_chooser.html:70
 msgid "Bring your own map data, or start with an empty map"
 msgstr "Porta i tuoi dati cartografici, oppure inizia con una mappa vuota"
 
-#: app/templates/new_project_chooser.html:88
+#: app/templates/new_project_chooser.html:71
 msgid "Control how the area is divided up for mappers"
 msgstr "Controlla come l'area viene divisa per i mappatori"
 
-#: app/templates/new_project_chooser.html:91
+#: app/templates/new_project_chooser.html:72
+msgid "Use QField, ODK or another app such as Every Door or StreetComplete"
+msgstr "Usa QField, ODK o un'altra app come Every Door o StreetComplete"
+
+#: app/templates/new_project_chooser.html:82
 msgid "Set up a custom project"
 msgstr "Cerca progetti…"
 
-#: app/templates/new_project_chooser.html:103
+#: app/templates/new_project_chooser.html:89
+msgid "How this option is set up"
+msgstr "Come è impostata questa opzione"
+
+#: app/templates/new_project_chooser.html:91
+msgid "Mapping happens in QField on Android."
+msgstr "La mappatura avviene in QField su Android."
+
+#: app/templates/new_project_chooser.html:93
+msgid ""
+"The area is split into tasks of ~10 buildings each, using roads, rivers, "
+"railways\n"
+"          and airstrips as boundaries."
+msgstr ""
+"L'area viene suddivisa in attività di circa 10 edifici ciascuna, usando "
+"strade, fiumi, ferrovie e piste di atterraggio come confini."
+
+#: app/templates/new_project_chooser.html:96
+msgid "Photo upload is enabled but optional."
+msgstr "Il caricamento delle foto è abilitato ma facoltativo."
+
+#: app/templates/new_project_chooser.html:97
+msgid "A basemap is generated automatically for offline use (if available)."
+msgstr ""
+"Una mappa di base viene generata automaticamente per l'utilizzo offline "
+"(se disponibile)."
+
+#: app/templates/new_project_chooser.html:100
+msgid "Preview the building survey in XLSForm Editor →"
+msgstr "Visualizza l'anteprima del rilievo dell'edificio nell'editor XLSForm →"
+
+#: app/templates/new_project_chooser.html:108
 msgid "Where to find a survey"
 msgstr "Dove trovare un sondaggio"
 
-#: app/templates/new_project_chooser.html:105
+#: app/templates/new_project_chooser.html:110
 msgid "Upload your own XLSForm, or"
 msgstr "Carica il tuo XLSForm o"
 
-#: app/templates/new_project_chooser.html:108
+#: app/templates/new_project_chooser.html:113
 msgid "Browse the community XLSForm gallery →"
 msgstr "Sfoglia la gallery XLSForm della community →"
 
-#: app/templates/new_project_chooser.html:112
-msgid "Mapping can use QField (iOS + Android) or ODK Collect (Android only)."
+#: app/templates/new_project_chooser.html:117
+msgid ""
+"Pick from QField, ODK Collect and other apps. We recommend one based on "
+"what you\n"
+"          map."
 msgstr ""
-"La mappatura può utilizzare QField (iOS + Android) o ODK Collect (solo "
-"Android)."
+"Scegli tra QField, ODK Collect e altre app. Te ne consigliamo una in base"
+" a ciò che mappi."
 
 #: app/templates/new_project_custom.html:1
 msgid "Create Custom Project"
@@ -1711,19 +1493,19 @@ msgstr "Crea progetto"
 msgid "Back"
 msgstr "Indietro"
 
-#: app/templates/new_project_custom.html:7
+#: app/templates/new_project_custom.html:6
 msgid "Set up your project"
 msgstr "Esplora i progetti"
 
-#: app/templates/new_project_custom.html:9
+#: app/templates/new_project_custom.html:8
 msgid ""
 "Just the basics on this page: what you're mapping, where, and which app "
 "mappers will use.\n"
-"    You'll pick your survey questions and map data on the next page."
+"    You'll set up the survey, map data and tasks on the next page."
 msgstr ""
-"Solo le informazioni essenziali in questa pagina: cosa stai mappando, "
-"dove, e quale app useranno i mappatori. Sceglierai le domande del "
-"sondaggio e i dati cartografici nella pagina successiva."
+"Su questa pagina solo l'essenziale: cosa mappi, dove e quale app useranno"
+" i mappatori. Il rilievo, i dati della mappa e le attività si configurano"
+" nella pagina successiva."
 
 #: app/templates/new_project_custom.html:32
 msgid "About your project"
@@ -1738,19 +1520,20 @@ msgstr ""
 "Dai al progetto un nome chiaro e un breve riepilogo, così i mappatori "
 "capiscono di cosa si tratta."
 
-#: app/templates/new_project_custom.html:40
+#: app/templates/new_project_custom.html:43
 msgid "Project name"
 msgstr "Nome del progetto"
 
-#: app/templates/new_project_custom.html:45
+#: app/templates/new_project_custom.html:44
 msgid "e.g. Buildings in West Nairobi"
 msgstr "es. Edifici a Nairobi Ovest"
 
 #: app/templates/new_project_custom.html:53
+#: app/templates/new_project_custom.html:82
 msgid "What are you mapping?"
 msgstr "Pronto per la mappatura"
 
-#: app/templates/new_project_custom.html:58
+#: app/templates/new_project_custom.html:54
 msgid ""
 "A short description. e.g. Mapping water points and toilets in informal "
 "settlements."
@@ -1758,63 +1541,77 @@ msgstr ""
 "Una breve descrizione. es. Mappatura di punti d'acqua e servizi igienici "
 "negli insediamenti informali."
 
-#: app/templates/new_project_custom.html:67
+#: app/templates/new_project_custom.html:65
 msgid "Which app will mappers use?"
 msgstr "Quale app useranno i mappatori?"
 
-#: app/templates/new_project_custom.html:69
-msgid "Pick the app you want mappers to install on their phone to do the survey."
+#: app/templates/new_project_custom.html:67
+msgid "Answer three quick questions for a recommendation, or pick any app below."
 msgstr ""
-"Scegli l'app che vuoi far installare ai mappatori sul telefono per "
-"svolgere il sondaggio."
+"Rispondi a tre domande rapide per ricevere un consiglio, oppure scegli "
+"un'app qui sotto."
 
-#: app/templates/new_project_custom.html:88
-#: app/templates/new_project_custom.html:120
-msgid "Available platforms"
-msgstr "Piattaforme disponibili"
+#: app/templates/new_project_custom.html:85
+msgid "Buildings"
+msgstr "Edifici"
 
-#: app/templates/new_project_custom.html:99
-msgid ""
-"Powerful GIS-style mapping app, including geometry editing, but with a "
-"simple\n"
-"                mapping pathway enabled via our HOT plugin."
-msgstr ""
-"App di mappatura potente in stile GIS, con modifica della geometria, ma "
-"con un percorso di mappatura semplice abilitato tramite il nostro plugin "
-"HOT."
+#: app/templates/new_project_custom.html:85
+msgid "Roads"
+msgstr "Strade"
 
-#: app/templates/new_project_custom.html:123
-msgid "Android only"
-msgstr "Solo Android"
+#: app/templates/new_project_custom.html:86
+msgid "Rivers"
+msgstr "Fiumi"
 
-#: app/templates/new_project_custom.html:127
-msgid ""
-"Simple form-based survey app. Best for straightforward question-and-"
-"answer\n"
-"                surveys."
-msgstr ""
-"App semplice per sondaggi basata su moduli. Ideale per sondaggi diretti "
-"con domande e risposte."
+#: app/templates/new_project_custom.html:86
+msgid "Points of interest"
+msgstr "Punti di interesse"
 
-#: app/templates/new_project_custom.html:136
+#: app/templates/new_project_custom.html:86
+msgid "Other"
+msgstr "Altro"
+
+#: app/templates/new_project_custom.html:93
+msgid "Will the data go into OpenStreetMap?"
+msgstr "I dati andranno in OpenStreetMap?"
+
+#: app/templates/new_project_custom.html:96
+#: app/templates/new_project_custom.html:105
+msgid "Yes"
+msgstr "Sì"
+
+#: app/templates/new_project_custom.html:97
+#: app/templates/new_project_custom.html:106
+msgid "No"
+msgstr "No"
+
+#: app/templates/new_project_custom.html:102
+msgid "Is it already well mapped in OpenStreetMap?"
+msgstr "È già ben mappato in OpenStreetMap?"
+
+#: app/templates/new_project_custom.html:107
+msgid "Not sure"
+msgstr "Non so"
+
+#: app/templates/new_project_custom.html:116
 msgid "Where are you mapping?"
 msgstr "Pronto per la mappatura"
 
-#: app/templates/new_project_custom.html:138
+#: app/templates/new_project_custom.html:118
 msgid "Draw the area mappers will cover. Smaller areas are easier to coordinate."
 msgstr ""
 "Disegna l'area che i mappatori copriranno. Le aree più piccole sono più "
 "facili da coordinare."
 
-#: app/templates/new_project_custom.html:145
+#: app/templates/new_project_custom.html:126
 msgid "Tags"
 msgstr "Hashtag"
 
-#: app/templates/new_project_custom.html:147
+#: app/templates/new_project_custom.html:126
 msgid "optional"
 msgstr "opzionale"
 
-#: app/templates/new_project_custom.html:151
+#: app/templates/new_project_custom.html:128
 msgid ""
 "Add tags so other people can find your project. Tags are like #buildings "
 "or\n"
@@ -1823,34 +1620,38 @@ msgstr ""
 "Aggiungi tag così altre persone possono trovare il tuo progetto. I tag "
 "sono come #buildings o #campaign-2026."
 
-#: app/templates/new_project_custom.html:157
+#: app/templates/new_project_custom.html:135
 msgid "Type a tag and press Enter"
 msgstr "Digita hashtag e premi Invio o virgola"
 
-#: app/templates/new_project_custom.html:162
+#: app/templates/new_project_custom.html:136
 msgid "Press Enter or comma after each tag. Click × on a tag to remove it."
 msgstr ""
 "Digita hashtag e premi Invio o virgola per aggiungerli. Fai clic sulla × "
 "di un tag per rimuoverlo."
 
-#: app/templates/new_project_custom.html:168
-#: app/templates/partials/project_details/setup_steps/step2_form.html:82
+#: app/templates/new_project_custom.html:144
+#: app/templates/partials/project_details/setup_steps/step2_form.html:134
 msgid "Continue"
 msgstr "Continua"
 
-#: app/templates/new_project_custom.html:170
+#: app/templates/new_project_custom.html:150
 msgid "Creating..."
 msgstr "Creazione in corso..."
 
-#: app/templates/new_project_custom.html:180
+#: app/templates/new_project_custom.html:158
 msgid "Something went wrong. Please try again."
 msgstr "Qualcosa è andato storto. Riprova."
 
-#: app/templates/new_project_custom.html:311
+#: app/templates/new_project_custom.html:312
 msgid "A project with this name already exists. Please choose a different name."
 msgstr "Esiste già un progetto con questo nome. Scegli un nome diverso."
 
-#: app/templates/new_project_custom.html:395
+#: app/templates/new_project_custom.html:386
+msgid "Project name is required."
+msgstr "Il nome del progetto è obbligatorio."
+
+#: app/templates/new_project_custom.html:396
 msgid "Description is required."
 msgstr "La descrizione è obbligatoria."
 
@@ -1858,11 +1659,11 @@ msgstr "La descrizione è obbligatoria."
 msgid "Quick Setup - OSM Buildings"
 msgstr "Configurazione rapida: edifici OSM"
 
-#: app/templates/new_project_simple.html:7
+#: app/templates/new_project_simple.html:6
 msgid "Map buildings"
 msgstr "Edifici OSM"
 
-#: app/templates/new_project_simple.html:9
+#: app/templates/new_project_simple.html:8
 msgid ""
 "Just draw the area you want to map. We'll set everything up for you using"
 " building\n"
@@ -1872,11 +1673,11 @@ msgstr ""
 " i contorni degli edifici da OpenStreetMap e un sondaggio pronto per gli "
 "edifici."
 
-#: app/templates/new_project_simple.html:14
+#: app/templates/new_project_simple.html:13
 msgid "This is only for mapping buildings."
 msgstr "Questa opzione serve solo per mappare edifici."
 
-#: app/templates/new_project_simple.html:15
+#: app/templates/new_project_simple.html:14
 msgid ""
 "If you want to map something else (like roads or water points), use your "
 "own survey\n"
@@ -1885,15 +1686,15 @@ msgstr ""
 "Se vuoi mappare qualcos'altro (come strade o punti d'acqua), usare le tue"
 " domande del sondaggio o portare i tuoi dati cartografici,"
 
-#: app/templates/new_project_simple.html:17
+#: app/templates/new_project_simple.html:16
 msgid "set up a custom project instead"
 msgstr "configura invece un progetto personalizzato"
 
-#: app/templates/new_project_simple.html:46
+#: app/templates/new_project_simple.html:45
 msgid "Switch to Custom Project"
 msgstr "Allega al progetto QField"
 
-#: app/templates/new_project_simple.html:55
+#: app/templates/new_project_simple.html:48
 msgid "Creating project and preparing map..."
 msgstr "Creazione del progetto e preparazione della mappa in corso..."
 
@@ -1901,153 +1702,142 @@ msgstr "Creazione del progetto e preparazione della mappa in corso..."
 msgid "Creating Project"
 msgstr "Creazione del progetto"
 
-#: app/templates/partials/new_project/creating_fragment.html:11
-#: app/templates/project_details.html:6 app/templates/project_details.html:294
-#: app/templates/project_details.html:305
+#: app/templates/partials/new_project/creating_fragment.html:10
+#: app/templates/project_details.html:4
 msgid "Back to Projects"
 msgstr "Torna ai progetti"
 
-#: app/templates/project_details.html:41
+#: app/templates/project_details.html:34
 msgid ""
-"Trigger a fresh QFieldCloud package and download the project data as a "
-"single GeoJSON file."
+"Download all submissions as a single GeoJSON file, for QGIS, uMap and "
+"other tools."
 msgstr ""
-"Attiva un nuovo pacchetto QFieldCloud e scarica i dati del progetto come "
-"un singolo file GeoJSON."
 
-#: app/templates/project_details.html:44
+#: app/templates/project_details.html:38
 msgid "Export Data"
 msgstr "Esporta dati"
 
-#: app/templates/project_details.html:87 app/templates/project_details.html:95
-msgid ""
-"Packaging project on QFieldCloud - this may take a minute, please be "
-"patient..."
-msgstr "Progetto di creazione di pacchetti su QFieldCloud: l'operazione potrebbe richiedere un minuto, sii paziente..."
+#: app/templates/project_details.html:45
+msgid "This project is still being created. Refresh the page in a minute or two."
+msgstr ""
+"Questo progetto è ancora in fase di creazione. Aggiorna la pagina tra un "
+"paio di minuti."
 
-#: app/templates/project_details.html:96
+#: app/templates/partials/new_project/creating_fragment.html:4
+#: app/templates/project_details.html:49
+msgid "Project creation failed."
+msgstr "Creazione del progetto non riuscita."
+
+#: app/templates/partials/new_project/creating_fragment.html:5
+#: app/templates/project_details.html:50
+msgid "An unexpected error occurred."
+msgstr "Si è verificato un errore imprevisto."
+
+#: app/templates/project_details.html:51
+msgid "Create the project again, or contact an admin if this keeps happening."
+msgstr ""
+"Crea di nuovo il progetto, oppure contatta un amministratore se il "
+"problema si ripete."
+
+#: app/templates/project_details.html:61
+msgid "Gathering submissions - this may take a minute, please be patient..."
+msgstr ""
+
+#: app/templates/project_details.html:62
 msgid "✓ Download started."
 msgstr "✓ Download avviato."
 
-#: app/templates/project_details.html:97
+#: app/templates/project_details.html:63
 msgid "Export failed:"
 msgstr "Esportazione non riuscita:"
 
-#: app/templates/project_details.html:98
+#: app/templates/project_details.html:64
 msgid "Network error while exporting. Please try again."
 msgstr "Errore di rete durante l'esportazione. Per favore riprova."
 
-#: app/templates/project_details.html:174
-msgid "Project Metadata"
-msgstr "Metadati del progetto"
-
-#: app/templates/project_details.html:176
-msgid "Project metadata and setup information for managers."
-msgstr "Metadati del progetto e informazioni di configurazione per i responsabili."
-
-#: app/templates/project_details.html:194
+#: app/templates/project_details.html:123
 msgid "Project ID"
 msgstr "ID progetto"
 
-#: app/templates/project_details.html:205
+#: app/templates/project_details.html:128
+msgid "Manager"
+msgstr "Responsabile"
+
+#: app/templates/project_details.html:133
 msgid "Created"
 msgstr "Creato"
 
-#: app/templates/project_details.html:212
+#: app/templates/project_details.html:138
 msgid "Last Updated"
 msgstr "Ultimo aggiornamento"
 
-#: app/templates/project_details.html:223
-msgid "Hashtags"
-msgstr "Hashtag"
-
-#: app/templates/project_details.html:235
+#: app/templates/project_details.html:143
 msgid "External Project"
 msgstr "Progetto esterno"
 
-#: app/templates/project_details.html:237
-msgid "Instance:"
-msgstr "Istanza:"
-
-#: app/templates/project_details.html:239
-msgid "Project ID:"
-msgstr "ID progetto:"
-
-#: app/templates/project_details.html:249
-#: app/templates/project_details.html:257
+#: app/templates/project_details.html:150
 msgid "View Project in ODK Central →"
 msgstr "Visualizza progetto in ODK Central →"
 
-#: app/templates/project_details.html:264
-msgid "Manage QFieldCloud Project →"
-msgstr "Gestisci progetto QFieldCloud →"
+#: app/templates/project_details.html:153
+msgid "View Project in QFieldCloud →"
+msgstr "Visualizza il progetto in QFieldCloud →"
 
-#: app/templates/project_details.html:272
+#: app/templates/project_details.html:157
 msgid "View Project Externally →"
 msgstr "Visualizza progetto esternamente →"
 
-#: app/templates/project_details.html:288
-msgid "Delete this project in downstream and Field-TM? This cannot be undone."
-msgstr ""
-"Eliminare questo progetto nel sistema downstream e in Field-TM? Questa "
-"azione non può essere annullata."
+#: app/templates/project_details.html:175
+msgid "This project is not ready for mapping yet."
+msgstr "Questo progetto non è ancora pronto per la mappatura."
 
-#: app/templates/project_details.html:291
-msgid "Delete Project"
+#: app/templates/project_details.html:185
+msgid ""
+"You can't change this form in Field-TM. To change it, edit the project in"
+" QGIS and sync\n"
+"    the updates."
+msgstr ""
+
+#: app/templates/project_details.html:189
+#: app/templates/project_details.html:207
+msgid "Delete project"
 msgstr "Elimina progetto"
 
-#: app/templates/project_details.html:302
+#: app/templates/project_details.html:192
+msgid ""
+"Deletes the project here and in the mapping app (ODK Central or "
+"QFieldCloud), including\n"
+"      data collected there. This cannot be undone."
+msgstr ""
+"Elimina il progetto qui e nell'app di mappatura (ODK Central o "
+"QFieldCloud), compresi i dati raccolti lì. L'operazione non può essere "
+"annullata."
+
+#: app/templates/project_details.html:195
+msgid ""
+"Delete this project in Field-TM and in the mapping app, including\n"
+"    collected data? This cannot be undone."
+msgstr ""
+"Eliminare questo progetto in Field-TM e nell'app di mappatura, compresi i"
+" dati raccolti? L'operazione non può essere annullata."
+
+#: app/templates/project_details.html:197
+msgid "Deletes the project and its tasks. This cannot be undone."
+msgstr ""
+"Elimina il progetto e le sue attività. L'operazione non può essere "
+"annullata."
+
+#: app/templates/project_details.html:198
+msgid "Delete this project and its tasks? This cannot be undone."
+msgstr ""
+"Eliminare questo progetto e le sue attività? L'operazione non può essere "
+"annullata."
+
+#: app/templates/project_details.html:214
 msgid ""
 "The project you're looking for doesn't exist or you don't have permission"
-" to view\n"
-"        it."
-msgstr ""
-"Il progetto che stai cercando non esiste oppure non hai il permesso di "
-"visualizzarlo."
-
-#: app/templates/qfc_admin.html:1 app/templates/qfc_admin.html:15
-msgid "QFieldCloud Admin"
-msgstr "Amministrazione QFieldCloud"
-
-#: app/templates/qfc_admin.html:21
-msgid ""
-"This page is for managing the users in your QField project, after "
-"creation."
-msgstr ""
-"Questa pagina serve a gestire gli utenti del tuo progetto QField dopo la "
-"creazione."
-
-#: app/templates/qfc_admin.html:25
-msgid "Enter your QFieldCloud credentials to manage collaborators."
-msgstr "Inserisci le tue credenziali QFieldCloud per gestire i collaboratori."
-
-#: app/templates/partials/project_details/setup_steps/step5_finalize.html:128
-#: app/templates/qfc_admin.html:36
-msgid "QField Cloud URL"
-msgstr "URL QField Cloud"
-
-#: app/templates/qfc_admin.html:46
-msgid "The base URL of your QFieldCloud instance (without /api/v1)."
-msgstr "L'URL di base della tua istanza QFieldCloud (senza /api/v1)."
-
-#: app/templates/qfc_admin.html:54
-msgid "admin"
-msgstr "admin"
-
-#: app/templates/partials/project_details/setup_steps/step5_finalize.html:103
-#: app/templates/partials/project_details/setup_steps/step5_finalize.html:109
-#: app/templates/partials/project_details/setup_steps/step5_finalize.html:152
-#: app/templates/qfc_admin.html:59
-msgid "Password"
-msgstr "Parola d'accesso"
-
-#: app/templates/qfc_admin.html:70
-msgid "Connect"
-msgstr "Connetti"
-
-#: app/templates/qfc_admin.html:76
-msgid "Connecting…"
-msgstr "Connessione in corso…"
+" to view it."
+msgstr "Il progetto che cerchi non esiste o non hai il permesso di visualizzarlo."
 
 #: app/templates/partials/metrics.html:5
 msgid "Features Surveyed (Approximate)"
@@ -2069,23 +1859,33 @@ msgstr "Utenti registrati"
 msgid "Supported Mapping Apps"
 msgstr "App di mappatura supportate"
 
-#: app/templates/partials/new_project/creating_fragment.html:4
-msgid "Project creation failed."
-msgstr "Creazione del progetto non riuscita."
+#: app/templates/partials/new_project/app_picker.html:20
+msgid "Recommended"
+msgstr "Consigliata"
 
-#: app/templates/partials/new_project/creating_fragment.html:6
-msgid "An unexpected error occurred."
-msgstr "Si è verificato un errore imprevisto."
+#: app/templates/partials/new_project/app_picker.html:24
+msgid "Good for:"
+msgstr "Ideale per:"
 
-#: app/templates/partials/new_project/creating_fragment.html:10
+#: app/templates/partials/new_project/app_picker.html:26
+msgid "Tasks sync to the app."
+msgstr "Le attività vengono sincronizzate con l'app."
+
+#: app/templates/partials/new_project/app_picker.html:26
+msgid ""
+"Mappers download task\n"
+"          files."
+msgstr "I mappatori scaricano i file delle attività."
+
+#: app/templates/partials/new_project/creating_fragment.html:8
 msgid "Try Again"
 msgstr "Riprova"
 
-#: app/templates/partials/new_project/creating_fragment.html:23
+#: app/templates/partials/new_project/creating_fragment.html:24
 msgid "Setting up your project..."
 msgstr "Configurazione del progetto..."
 
-#: app/templates/partials/new_project/creating_fragment.html:25
+#: app/templates/partials/new_project/creating_fragment.html:26
 msgid ""
 "Downloading map data, splitting tasks, and preparing the QField project. "
 "This can take a\n"
@@ -2134,47 +1934,84 @@ msgstr ""
 "Devi disegnare o caricare un'Area di Interesse (AOI) sulla mappa prima di"
 " inviare."
 
-#: app/templates/partials/new_project/map_section.html:3
-msgid "Project Area"
-msgstr "Area del progetto"
+#: app/templates/partials/new_project/map_script.html:12
+msgid "Enter a Tasking Manager project ID first."
+msgstr "Inserisci prima l'ID di un progetto Tasking Manager."
 
-#: app/templates/partials/new_project/map_section.html:6
-msgid "Draw the area you want to map on the map below."
-msgstr "Disegna l'area che vuoi mappare sulla mappa qui sotto."
+#: app/templates/partials/new_project/map_script.html:13
+msgid "Could not load AOI from Tasking Manager."
+msgstr "Impossibile caricare l'area di interesse da Tasking Manager."
 
-#: app/templates/partials/new_project/map_section.html:15
+#: app/templates/partials/new_project/map_script.html:14
+msgid ""
+"This looks like a task plan. After the project is created, upload the "
+"same file in the Tasks section to keep your tasks and assignments."
+msgstr ""
+
+#: app/templates/partials/new_project/map_section.html:5
 msgid "Draw Area"
 msgstr "Disegna area"
 
-#: app/templates/partials/new_project/map_section.html:18
+#: app/templates/partials/new_project/map_section.html:8
 msgid "Clear"
 msgstr "Cancella"
 
-#: app/templates/partials/new_project/map_section.html:32
-#: app/templates/partials/project_details/setup_steps/step2_form.html:89
-#: app/templates/partials/project_details/setup_steps/step3_data.html:72
-#: app/templates/partials/project_details/setup_steps/step4_split.html:36
+#: app/templates/partials/new_project/map_section.html:11
+msgid "Project Area"
+msgstr "Area del progetto"
+
+#: app/templates/partials/new_project/map_section.html:11
+msgid ""
+"Draw the area you want to\n"
+"      map on the map below."
+msgstr "Disegna sulla mappa qui sotto l'area che vuoi mappare."
+
+#: app/templates/partials/new_project/map_section.html:21
+#: app/templates/partials/project_details/setup_steps/step2_form.html:78
+#: app/templates/partials/project_details/setup_steps/step3_data.html:44
 msgid "More options"
 msgstr "Opzioni del modulo:"
 
-#: app/templates/partials/new_project/map_section.html:39
-msgid "Upload your own map file (GeoJSON)"
-msgstr "Carica GeoJSON personalizzato"
+#: app/templates/partials/new_project/map_section.html:24
+msgid "Upload a GeoJSON file"
+msgstr "Carica un file GeoJSON"
 
-#: app/templates/partials/new_project/map_section.html:43
+#: app/templates/partials/new_project/map_section.html:26
 msgid ""
 "If you already have a map file with your area boundary, upload it here "
 "instead of\n"
-"        drawing."
+"          drawing."
 msgstr ""
 "Se hai già un file di mappa con il confine della tua area, caricalo qui "
 "invece di disegnarlo."
 
-#: app/templates/partials/new_project/map_section.html:50
+#: app/templates/partials/new_project/map_section.html:32
+msgid "Upload your own map file (GeoJSON)"
+msgstr "Carica GeoJSON personalizzato"
+
+#: app/templates/partials/new_project/map_section.html:40
+msgid "Load from a HOT Tasking Manager project"
+msgstr "Carica da un progetto HOT Tasking Manager"
+
+#: app/templates/partials/new_project/map_section.html:42
+msgid "Enter a HOT Tasking Manager project ID to load its area of interest."
+msgstr ""
+"Inserisci l'ID di un progetto HOT Tasking Manager per caricarne l'area di"
+" interesse."
+
+#: app/templates/partials/new_project/map_section.html:51
+msgid "Tasking Manager project ID"
+msgstr "ID del progetto Tasking Manager"
+
+#: app/templates/partials/new_project/map_section.html:54
+msgid "Load AOI"
+msgstr "Carica area"
+
+#: app/templates/partials/new_project/map_section.html:61
 msgid "Combine multiple shapes into one"
 msgstr "Combina più forme in una sola"
 
-#: app/templates/partials/new_project/map_section.html:55
+#: app/templates/partials/new_project/map_section.html:65
 msgid ""
 "Keep areas under 100 km² for best results. Very large areas (over 200 "
 "km²) may not\n"
@@ -2184,11 +2021,11 @@ msgstr ""
 "grandi (oltre 200 km²) potrebbero non scaricare automaticamente tutti i "
 "dati della mappa."
 
-#: app/templates/partials/project_details/basemap_section.html:2
+#: app/templates/partials/project_details/basemap_section.html:13
 msgid "Offline Basemap"
 msgstr "Mappa di base offline"
 
-#: app/templates/partials/project_details/basemap_section.html:4
+#: app/templates/partials/project_details/basemap_section.html:15
 msgid ""
 "Search HOT OpenAerialMap imagery for this AOI and generate an MBTiles "
 "basemap."
@@ -2196,80 +2033,67 @@ msgstr ""
 "Cerca immagini HOT OpenAerialMap per questa AOI e genera una mappa di "
 "base MBTiles."
 
-#: app/templates/partials/project_details/basemap_section.html:32
-msgid ""
-"A basemap job is currently in progress. Wait for it to finish before "
-"starting a new search."
-msgstr ""
-"Un processo della mappa di base è attualmente in corso. Attendi il "
-"completamento prima di avviare una nuova ricerca."
-
-#: app/templates/partials/project_details/basemap_section.html:37
+#: app/templates/partials/project_details/basemap_section.html:27
 msgid "Search OAM Imagery"
 msgstr "Cerca immagini OAM"
 
-#: app/templates/partials/project_details/basemap_section.html:41
+#: app/templates/partials/project_details/basemap_section.html:30
 msgid "Search is disabled while a basemap job is running."
 msgstr ""
 "La ricerca è disattivata mentre è in esecuzione un processo della mappa "
 "di base."
 
-#: app/templates/partials/project_details/basemap_section.html:56
+#: app/templates/partials/project_details/basemap_section.html:44
 msgid "Basemap generation previously failed. Please search again and retry."
 msgstr ""
 "La generazione della mappa di base era fallita in precedenza. Cerca di "
 "nuovo e riprova."
 
-#: app/templates/partials/project_details/basemap_section.html:60
+#: app/templates/partials/project_details/basemap_section.html:47
 msgid "No basemap selected yet."
 msgstr "Nessuna mappa di base selezionata finora."
 
-#: app/templates/partials/project_details/manager_setup_summary.html:3
+#: app/templates/partials/project_details/manager_setup_summary.html:1
 msgid "Manager Setup Summary"
 msgstr "Riepilogo configurazione responsabile"
 
-#: app/templates/partials/project_details/manager_setup_summary.html:6
+#: app/templates/partials/project_details/manager_setup_summary.html:4
 msgid "The project setup flow is complete and shown below for reference."
 msgstr ""
 "Il flusso di configurazione del progetto è completo ed è mostrato qui "
 "sotto come riferimento."
 
-#: app/templates/partials/project_details/manager_setup_summary.html:14
-msgid "Project Location"
-msgstr "Posizione del progetto"
-
-#: app/templates/partials/project_details/manager_setup_summary.html:25
-#: app/templates/partials/project_details/setup_steps.html:65
+#: app/templates/partials/project_details/manager_setup_summary.html:7
+#: app/templates/partials/project_details/setup_steps.html:44
 msgid "Survey Form"
 msgstr "Modulo del sondaggio"
 
-#: app/templates/partials/project_details/manager_setup_summary.html:28
-#: app/templates/partials/project_details/manager_setup_summary.html:39
-#: app/templates/partials/project_details/manager_setup_summary.html:50
-#: app/templates/partials/project_details/manager_setup_summary.html:61
-msgid "Complete"
-msgstr "Completo"
-
-#: app/templates/partials/project_details/manager_setup_summary.html:36
+#: app/templates/partials/project_details/manager_setup_summary.html:7
 msgid "Map Data"
 msgstr "Dati cartografici"
 
-#: app/templates/partials/project_details/manager_setup_summary.html:47
+#: app/templates/partials/project_details/manager_setup_summary.html:7
+#: app/templates/partials/project_details/setup_steps.html:45
+#: app/templates/partials/project_details/setup_steps.html:46
+#: app/templates/partials/project_details/tasks_section.html:8
 msgid "Tasks"
-msgstr "ID attività"
+msgstr "Attività"
 
-#: app/templates/partials/project_details/manager_setup_summary.html:58
+#: app/templates/partials/project_details/manager_setup_summary.html:7
 msgid "Project Created"
 msgstr "Progetti creati"
 
-#: app/templates/partials/project_details/manager_setup_summary.html:69
+#: app/templates/partials/project_details/manager_setup_summary.html:10
+msgid "Complete"
+msgstr "Completo"
+
+#: app/templates/partials/project_details/manager_setup_summary.html:16
 msgid ""
 "If you need to upload additional media files to this project, such as "
-"images and\n"
-"          videos, log into ODK Central and upload them in the form "
-"settings."
+"images and videos,\n"
+"      log into ODK Central and upload them in the form settings."
 msgstr ""
-"Se devi caricare file multimediali aggiuntivi in questo progetto, come "
+"Se devi caricare altri file multimediali in questo progetto, come "
 "immagini e video, accedi a ODK Central e caricali nelle impostazioni del "
 "modulo."
 
@@ -2277,37 +2101,38 @@ msgstr ""
 msgid "Ready for Mapping"
 msgstr "Pronto per la mappatura"
 
-#: app/templates/partials/project_details/setup_steps.html:25
+#: app/templates/partials/project_details/setup_steps.html:23
 msgid "Loading QR code..."
 msgstr "Caricamento del codice QR..."
 
-#: app/templates/partials/project_details/setup_steps.html:37
-msgid "Loading collaborator form..."
-msgstr "Caricamento modulo collaboratore..."
+#: app/templates/partials/project_details/setup_steps.html:33
+msgid "Get the app"
+msgstr "Scarica l'app"
 
-#: app/templates/partials/project_details/setup_steps.html:44
+#: app/templates/partials/project_details/setup_steps.html:42
 msgid "Project Setup"
 msgstr "Configurazione progetto"
 
-#: app/templates/partials/project_details/setup_steps.html:56
-msgid "Project setup progress"
-msgstr "Configurazione progetto"
-
-#: app/templates/partials/project_details/setup_steps.html:59
+#: app/templates/partials/project_details/setup_steps.html:44
+#: app/templates/partials/project_details/setup_steps.html:46
 msgid "Project Details"
 msgstr "AOI del progetto"
 
-#: app/templates/partials/project_details/setup_steps.html:71
+#: app/templates/partials/project_details/setup_steps.html:45
 msgid "Get Data"
 msgstr "Passaggio 3: Ottieni dati"
 
-#: app/templates/partials/project_details/setup_steps.html:77
-msgid "Split Tasks"
-msgstr "Suddividi AOI"
-
-#: app/templates/partials/project_details/setup_steps.html:81
+#: app/templates/partials/project_details/setup_steps.html:45
 msgid "Finalise"
 msgstr "Finalizza progetto"
+
+#: app/templates/partials/project_details/setup_steps.html:47
+msgid "Publish"
+msgstr "Pubblica"
+
+#: app/templates/partials/project_details/setup_steps.html:48
+msgid "Project setup progress"
+msgstr "Configurazione progetto"
 
 #: app/templates/partials/project_details/style_and_scripts.html:8
 msgid "Select a survey type..."
@@ -2394,63 +2219,25 @@ msgstr ""
 "Fonte consigliata aggiornata (%(geom_label)s). Controlla i dati sulla "
 "mappa, poi continua."
 
-#: app/templates/partials/project_details/style_and_scripts.html:24
-msgid "Downloading..."
-msgstr "Download in corso..."
-
-#: app/templates/partials/project_details/setup_steps/step3_data.html:27
 #: app/templates/partials/project_details/style_and_scripts.html:25
-msgid "Use OSM data"
-msgstr "Scarica dati OSM"
-
-#: app/templates/partials/project_details/style_and_scripts.html:27
-msgid "Confirm No Splitting"
-msgstr "Conferma nessuna suddivisione"
-
-#: app/templates/partials/project_details/style_and_scripts.html:28
-msgid "Split by grid"
-msgstr "Suddividi per quadrato"
-
-#: app/templates/partials/project_details/style_and_scripts.html:29
-msgid "Split by buildings"
-msgstr "Suddividi per edifici"
-
-#: app/templates/partials/project_details/setup_steps/step4_split.html:164
-#: app/templates/partials/project_details/style_and_scripts.html:30
-msgid "Split area"
-msgstr "Suddividi di nuovo"
-
-#: app/templates/partials/project_details/style_and_scripts.html:31
-msgid "Select Option"
-msgstr "Seleziona opzione"
-
-#: app/templates/partials/project_details/style_and_scripts.html:32
-msgid "Confirming..."
-msgstr "Conferma in corso..."
-
-#: app/templates/partials/project_details/style_and_scripts.html:33
-msgid "Splitting..."
-msgstr "Suddivisione in corso..."
-
-#: app/templates/partials/project_details/style_and_scripts.html:34
 msgid "ODK Central"
 msgstr "ODK Central"
 
-#: app/templates/partials/project_details/style_and_scripts.html:35
+#: app/templates/partials/project_details/style_and_scripts.html:26
 msgid "QField"
 msgstr "QField"
 
-#: app/templates/partials/project_details/style_and_scripts.html:36
+#: app/templates/partials/project_details/style_and_scripts.html:27
 msgid "the mapping tool"
 msgstr "lo strumento di mappatura"
 
-#: app/templates/partials/project_details/style_and_scripts.html:37
+#: app/templates/partials/project_details/style_and_scripts.html:28
 msgid "Project type not set. Please set the field mapping app first."
 msgstr ""
 "Tipo di progetto non impostato. Imposta prima l'app di mappatura sul "
 "campo."
 
-#: app/templates/partials/project_details/style_and_scripts.html:38
+#: app/templates/partials/project_details/style_and_scripts.html:29
 #, python-format
 msgid ""
 "Are you sure you want to finalise this project in %(project_type)s? This "
@@ -2460,125 +2247,191 @@ msgstr ""
 "Questo creerà il progetto, caricherà i moduli e genererà tutti i file "
 "necessari."
 
-#: app/templates/partials/project_details/style_and_scripts.html:39
+#: app/templates/partials/project_details/style_and_scripts.html:30
 msgid "Custom ODK Credentials"
 msgstr "Credenziali ODK personalizzate"
 
-#: app/templates/partials/project_details/style_and_scripts.html:40
+#: app/templates/partials/project_details/style_and_scripts.html:31
 msgid "Custom QField Credentials"
 msgstr "Credenziali QField personalizzate"
 
-#: app/templates/partials/project_details/style_and_scripts.html:41
+#: app/templates/partials/project_details/style_and_scripts.html:32
 msgid "Please fill in all fields."
 msgstr "Compila tutti i campi."
 
-#: app/templates/partials/project_details/style_and_scripts.html:42
-msgid "Testing..."
-msgstr "Verifica in corso..."
-
-#: app/templates/partials/project_details/style_and_scripts.html:43
+#: app/templates/partials/project_details/style_and_scripts.html:33
 msgid "Testing credentials..."
 msgstr "Verifica credenziali in corso..."
 
-#: app/templates/partials/project_details/style_and_scripts.html:44
+#: app/templates/partials/project_details/style_and_scripts.html:34
 msgid "✓ Credentials are valid!"
 msgstr "✓ Le credenziali sono valide!"
 
-#: app/templates/partials/project_details/style_and_scripts.html:45
+#: app/templates/partials/project_details/style_and_scripts.html:35
 msgid "Invalid credentials. Please check and try again."
 msgstr "Credenziali non valide. Controlla e riprova."
 
-#: app/templates/partials/project_details/style_and_scripts.html:46
+#: app/templates/partials/project_details/style_and_scripts.html:36
 #, python-format
 msgid "Error testing credentials: %(message)s"
 msgstr "Errore durante la verifica delle credenziali: %(message)s"
 
-#: app/templates/partials/project_details/setup_steps/step5_finalize.html:180
-#: app/templates/partials/project_details/style_and_scripts.html:47
-msgid "Test Credentials"
-msgstr "Verifica credenziali"
-
-#: app/templates/partials/project_details/style_and_scripts.html:48
+#: app/templates/partials/project_details/style_and_scripts.html:37
 msgid "Please test credentials first before continuing."
 msgstr "Verifica prima le credenziali prima di continuare."
 
-#: app/templates/partials/project_details/style_and_scripts.html:49
+#: app/templates/partials/project_details/style_and_scripts.html:38
 #, python-format
 msgid "Creating project in %(project_type)s... This may take a moment."
 msgstr ""
 "Creazione del progetto in %(project_type)s... Potrebbe richiedere qualche"
 " istante."
 
-#: app/templates/partials/project_details/style_and_scripts.html:50
+#: app/templates/partials/project_details/style_and_scripts.html:39
 msgid "Error:"
 msgstr "Errore:"
 
-#: app/templates/partials/project_details/fragments/basemap_progress.html:5
+#: app/templates/partials/project_details/tasks_section.html:11
+#, python-format
+msgid "%(count)s tasks"
+msgstr "%(count)s attività"
+
+#: app/templates/partials/project_details/tasks_section.html:17
+#, python-format
+msgid "%(count)s tasks, %(assigned)s assigned."
+msgstr "%(count)s attività, %(assigned)s assegnate."
+
+#: app/templates/partials/project_details/tasks_section.html:19
+msgid "The whole area is one task."
+msgstr "L'intera area è un'unica attività."
+
+#: app/templates/partials/project_details/tasks_section.html:19
+msgid ""
+"Split the area into tasks\n"
+"      and assign them to teams or people in the task planner. Or use the "
+"whole area as one task."
+msgstr ""
+"Suddividi l'area in attività e assegnale a squadre o persone nel "
+"pianificatore delle attività. Oppure usa l'intera area come un'unica "
+"attività."
+
+#: app/templates/partials/project_details/tasks_section.html:21
+msgid "No tasks yet."
+msgstr "Nessuna attività per ora."
+
+#: app/templates/partials/project_details/tasks_section.html:27
+msgid "Task map"
+msgstr "Mappa delle attività"
+
+#: app/templates/partials/project_details/tasks_section.html:33
+msgid "Open tasks for download and sharing (GPX, GeoJSON, QR codes)"
+msgstr "Apri le attività per scaricarle e condividerle (GPX, GeoJSON, codici QR)"
+
+#: app/templates/partials/project_details/tasks_section.html:50
+msgid "Edit tasks"
+msgstr "Modifica attività"
+
+#: app/templates/partials/project_details/tasks_section.html:50
+msgid "Split & assign tasks"
+msgstr "Suddividi e assegna le attività"
+
+#: app/templates/partials/project_details/tasks_section.html:59
+msgid "Use whole area as one task"
+msgstr "Usa l'intera area come un'unica attività"
+
+#: app/templates/partials/project_details/fragments/task_sync_confirm.html:33
+#: app/templates/partials/project_details/tasks_section.html:68
+#, python-format
+msgid "Re-sync tasks to %(app)s"
+msgstr "Risincronizza le attività con %(app)s"
+
+#: app/templates/partials/project_details/tasks_section.html:79
+msgid "Or upload a task plan file (GeoJSON):"
+msgstr "Oppure carica un file di piano delle attività (GeoJSON):"
+
+#: app/templates/partials/project_details/tasks_section.html:85
+msgid ""
+"After editing tasks, re-sync to update them in the mapping app. Changing "
+"task areas\n"
+"      resets task progress in the app."
+msgstr ""
+"Dopo aver modificato le attività, risincronizza per aggiornarle nell'app "
+"di mappatura. Modificare le aree delle attività ne azzera l'avanzamento "
+"nell'app."
+
+#: app/templates/partials/project_details/update_form_section.html:2
+#: app/templates/partials/project_details/update_form_section.html:17
+msgid "Update survey form"
+msgstr ""
+
+#: app/templates/partials/project_details/update_form_section.html:7
+msgid "Replace the survey form? Mappers will receive the new version."
+msgstr ""
+
+#: app/templates/partials/project_details/update_form_section.html:11
+msgid ""
+"Upload your edited form. Mappers receive it automatically and collected "
+"data is kept.\n"
+"      Only include your survey questions, as Field-TM adds its own fields."
+msgstr ""
+
+#: app/templates/partials/project_details/fragments/basemap_progress.html:4
 msgid ""
 "Basemap attach failed for now. Your project is ready to\n"
-"      use. Please retry attach."
+"    use. Please retry attach."
 msgstr ""
 "L'allegato della mappa di base non è riuscito per ora. Il progetto è "
 "pronto per l'uso. Riprova ad allegarla."
 
-#: app/templates/partials/project_details/fragments/basemap_progress.html:20
+#: app/templates/partials/project_details/fragments/basemap_progress.html:15
 msgid "Retry Attach"
 msgstr "Riprova collegamento"
 
-#: app/templates/partials/project_details/fragments/basemap_progress.html:26
+#: app/templates/partials/project_details/fragments/basemap_progress.html:20
 msgid ""
 "Basemap is attaching to the QField project. This can take a minute; click"
 " below to check\n"
-"      the latest status."
+"    the latest status."
 msgstr ""
 "La mappa di base viene allegata al progetto QField. Può richiedere un "
-"minuto; fai clic sotto per controllare\n"
-"      lo stato più recente."
+"minuto; fai clic qui sotto per vedere lo stato più recente."
 
-#: app/templates/partials/project_details/fragments/basemap_progress.html:41
-#: app/templates/partials/project_details/fragments/basemap_progress.html:104
-msgid "Checking..."
-msgstr "Controllo in corso..."
-
-#: app/templates/partials/project_details/fragments/basemap_progress.html:42
-#: app/templates/partials/project_details/fragments/basemap_progress.html:45
-#: app/templates/partials/project_details/fragments/basemap_progress.html:105
-#: app/templates/partials/project_details/fragments/basemap_progress.html:108
+#: app/templates/partials/project_details/fragments/basemap_progress.html:35
+#: app/templates/partials/project_details/fragments/basemap_progress.html:82
 msgid "Check Status"
 msgstr "Stato del progetto"
 
-#: app/templates/partials/project_details/fragments/basemap_progress.html:62
+#: app/templates/partials/project_details/fragments/basemap_progress.html:40
 msgid ""
 "Basemap generation is in progress on the imagery server. Click below to "
-"check whether\n"
-"      it's ready."
+"check whether it's\n"
+"    ready."
 msgstr ""
-"La generazione della mappa di base è in corso sul server immagini. Fai "
-"clic sotto per verificare se\n"
-"      è pronta."
+"La mappa di base è in fase di generazione sul server delle immagini. Fai "
+"clic qui sotto per verificare se è pronta."
 
-#: app/templates/partials/project_details/fragments/basemap_progress.html:63
+#: app/templates/partials/project_details/fragments/basemap_progress.html:41
 msgid "STAC item"
 msgstr "Elemento STAC"
 
-#: app/templates/partials/project_details/fragments/basemap_progress.html:64
-#: app/templates/partials/project_details/fragments/basemap_search_results.html:15
+#: app/templates/partials/project_details/fragments/basemap_progress.html:42
+#: app/templates/partials/project_details/fragments/basemap_search_results.html:12
 msgid "Zoom"
 msgstr "Ingrandisci"
 
-#: app/templates/partials/project_details/fragments/basemap_ready.html:4
+#: app/templates/partials/project_details/fragments/basemap_ready.html:3
 msgid ""
 "Basemap attached to\n"
 "    QField project."
 msgstr "Mappa di base allegata al progetto QField."
 
-#: app/templates/partials/project_details/fragments/basemap_ready.html:5
+#: app/templates/partials/project_details/fragments/basemap_ready.html:4
 msgid ""
 "Basemap is\n"
 "    ready. Attaching to QField project in progress."
 msgstr "La mappa di base è pronta. L’allegamento al progetto QField è in corso."
 
-#: app/templates/partials/project_details/fragments/basemap_ready.html:7
+#: app/templates/partials/project_details/fragments/basemap_ready.html:6
 msgid ""
 "Basemap is ready, but attach to the QField project failed.\n"
 "    Please retry attach."
@@ -2587,7 +2440,7 @@ msgstr ""
 "riuscito.\n"
 "    Riprova ad allegarla."
 
-#: app/templates/partials/project_details/fragments/basemap_ready.html:8
+#: app/templates/partials/project_details/fragments/basemap_ready.html:7
 msgid ""
 "Basemap is ready. Not yet attached to QField\n"
 "    project."
@@ -2595,11 +2448,11 @@ msgstr ""
 "La mappa di base è pronta. Non è ancora allegata al progetto\n"
 "    QField."
 
-#: app/templates/partials/project_details/fragments/basemap_ready.html:9
+#: app/templates/partials/project_details/fragments/basemap_ready.html:8
 msgid "Basemap is ready."
 msgstr "La mappa di base è pronta."
 
-#: app/templates/partials/project_details/fragments/basemap_ready.html:10
+#: app/templates/partials/project_details/fragments/basemap_ready.html:9
 msgid ""
 "Total\n"
 "    size"
@@ -2607,25 +2460,24 @@ msgstr ""
 "Dimensione\n"
 "    totale"
 
-#: app/templates/partials/project_details/fragments/basemap_ready.html:12
+#: app/templates/partials/project_details/fragments/basemap_ready.html:11
 msgid "Available Zoom"
 msgstr "Zoom disponibile"
 
-#: app/templates/partials/project_details/fragments/basemap_ready.html:24
+#: app/templates/partials/project_details/fragments/basemap_ready.html:25
 msgid "Download MBTiles"
 msgstr "Scarica MBTiles"
 
-#: app/templates/partials/project_details/fragments/basemap_ready.html:33
-#: app/templates/partials/project_details/fragments/basemap_search_results.html:26
+#: app/templates/partials/project_details/fragments/basemap_ready.html:36
+#: app/templates/partials/project_details/fragments/basemap_search_results.html:31
 msgid "View Metadata"
 msgstr "Visualizza metadati"
 
-#: app/templates/partials/project_details/fragments/basemap_ready.html:46
-#: app/templates/partials/project_details/fragments/basemap_ready.html:57
+#: app/templates/partials/project_details/fragments/basemap_ready.html:47
 msgid "Attach to QField Project"
 msgstr "Allega al progetto QField"
 
-#: app/templates/partials/project_details/fragments/basemap_ready.html:64
+#: app/templates/partials/project_details/fragments/basemap_ready.html:54
 msgid ""
 "Use the ODK offline maps documentation to configure this MBTiles file in "
 "Collect."
@@ -2633,112 +2485,219 @@ msgstr ""
 "Usa la documentazione ODK per le mappe offline per configurare questo "
 "file MBTiles in Collect."
 
-#: app/templates/partials/project_details/fragments/basemap_search_results.html:3
+#: app/templates/partials/project_details/fragments/basemap_search_results.html:2
 msgid "Select one imagery item to start MBTiles generation."
 msgstr "Seleziona un elemento di immagini per avviare la generazione MBTiles."
 
-#: app/templates/partials/project_details/fragments/basemap_search_results.html:13
+#: app/templates/partials/project_details/fragments/basemap_search_results.html:10
 msgid "Cloud"
 msgstr "Chiudi"
 
-#: app/templates/partials/project_details/fragments/basemap_search_results.html:49
+#: app/templates/partials/project_details/fragments/basemap_search_results.html:45
 msgid "Use this image"
 msgstr "Usa questa immagine"
 
-#: app/templates/partials/project_details/fragments/basemap_search_results.html:59
+#: app/templates/partials/project_details/fragments/basemap_search_results.html:52
 msgid "No imagery items were found for this AOI."
 msgstr "Non sono stati trovati elementi di immagini per questa AOI."
 
-#: app/templates/partials/project_details/fragments/data_extract_preview.html:24
+#: app/templates/partials/project_details/fragments/data_extract_preview.html:16
 msgid "Accept Data Extract"
 msgstr "Accetta estratto dati"
 
-#: app/templates/partials/project_details/fragments/finalize_error.html:7
+#: app/templates/partials/project_details/fragments/data_extract_preview.html:25
+msgid "Discard the downloaded data extract?"
+msgstr "Scartare l'estratto dati scaricato?"
+
+#: app/templates/partials/project_details/fragments/data_extract_preview.html:27
+msgid "Discard"
+msgstr "Scarta"
+
+#: app/templates/partials/project_details/fragments/finalize_error.html:4
 msgid "View technical details"
 msgstr "Visualizza dettagli tecnici"
 
-#: app/templates/partials/project_details/fragments/finalize_success_odk.html:5
+#: app/templates/partials/project_details/fragments/finalize_success_odk.html:2
 msgid "Project created in ODK Central."
 msgstr "Progetto creato in ODK Central."
 
-#: app/templates/partials/project_details/fragments/finalize_success_odk.html:8
+#: app/templates/partials/project_details/fragments/finalize_success_odk.html:4
 msgid "Manager Access (ODK Central UI)"
 msgstr "Accesso responsabile (interfaccia ODK Central)"
 
-#: app/templates/partials/project_details/fragments/finalize_success_odk.html:11
+#: app/templates/partials/project_details/fragments/finalize_success_odk.html:6
 msgid "Open project in ODK Central"
 msgstr "Apri progetto in ODK Central"
 
-#: app/templates/partials/project_details/fragments/finalize_success_odk.html:21
-#: app/templates/partials/project_details/fragments/finalize_success_qfield.html:22
+#: app/templates/partials/project_details/fragments/finalize_success_odk.html:8
+msgid "Username:"
+msgstr "Nome utente:"
+
+#: app/templates/partials/project_details/fragments/finalize_success_odk.html:9
+msgid "Password:"
+msgstr "Parola d'accesso:"
+
+#: app/templates/partials/project_details/fragments/finalize_success_odk.html:10
 msgid "Save these credentials now. They will only be shown once."
 msgstr "Salva queste credenziali ora. Verranno mostrate solo una volta."
 
-#: app/templates/partials/project_details/fragments/finalize_success_odk.html:26
-#: app/templates/partials/project_details/fragments/finalize_success_qfield.html:33
+#: app/templates/partials/project_details/fragments/finalize_success_odk.html:14
+#: app/templates/partials/project_details/fragments/finalize_success_qfield.html:15
 msgid "View FieldTM Project"
 msgstr "Visualizza progetto FieldTM"
 
-#: app/templates/partials/project_details/fragments/finalize_success_qfield.html:5
+#: app/templates/partials/project_details/fragments/finalize_success_qfield.html:2
 msgid "Project created in QFieldCloud."
 msgstr "Progetto creato in QFieldCloud."
 
-#: app/templates/partials/project_details/fragments/finalize_success_qfield.html:8
-msgid "Manager Access (QFieldCloud)"
-msgstr "Accesso responsabile (QFieldCloud)"
+#: app/templates/partials/project_details/fragments/finalize_success_qfield.html:4
+msgid "QFieldCloud"
+msgstr "QFieldCloud"
 
-#: app/templates/partials/project_details/fragments/finalize_success_qfield.html:11
+#: app/templates/partials/project_details/fragments/finalize_success_qfield.html:6
 msgid "Open project in QFieldCloud"
 msgstr "Apri progetto in QFieldCloud"
 
-#: app/templates/partials/project_details/fragments/finalize_success_qfield.html:26
+#: app/templates/partials/project_details/fragments/finalize_success_qfield.html:9
 msgid ""
-"Manager account could not be created automatically. Log in to QFieldCloud"
-" as admin to\n"
-"      manage the project."
+"The project is public: anyone logged in to QFieldCloud can open it in "
+"QField and sync\n"
+"      their data. No invites needed."
 msgstr ""
-"L'account del responsabile non può essere stato creato automaticamente. "
-"Accedi a QFieldCloud come amministratore per gestire il progetto."
+"Il progetto è pubblico: chiunque abbia effettuato l'accesso a QFieldCloud"
+" può aprirlo in QField e sincronizzare i propri dati. Non servono inviti."
 
-#: app/templates/partials/project_details/fragments/split_preview.html:27
-msgid "Accept Task Choices"
-msgstr "Accetta scelte task"
+#: app/templates/partials/project_details/fragments/qr_panel.html:3
+msgid "Scan QR Code"
+msgstr "Scansiona il codice QR"
+
+#: app/templates/partials/project_details/fragments/qr_panel.html:5
+#, python-format
+msgid "Use %(app_name)s to scan this QR code and load the project."
+msgstr "Usa %(app_name)s per scansionare questo codice QR e caricare il progetto."
+
+#: app/templates/partials/project_details/fragments/qr_panel.html:10
+msgid "Project QR Code"
+msgstr "Codice QR del progetto"
+
+#: app/templates/partials/project_details/fragments/qr_panel.html:17
+#, python-format
+msgid "Open in %(app_name)s"
+msgstr "Apri tra %(app_name)s"
+
+#: app/templates/partials/project_details/fragments/qr_panel.html:35
+msgid "Download QR Code"
+msgstr "Scarica il codice QR"
+
+#: app/templates/partials/project_details/fragments/qr_panel.html:40
+#, python-format
+msgid "If %(app_name)s is installed on this device."
+msgstr "Se %(app_name)s è installato su questo dispositivo."
+
+#: app/templates/partials/project_details/fragments/qr_panel.html:44
+msgid "Log in to QField with your own QFieldCloud account, then scan the QR code."
+msgstr ""
+"Accedi a QField con il tuo account QFieldCloud, poi scansiona il codice "
+"QR."
+
+#: app/templates/partials/project_details/fragments/qr_panel.html:46
+msgid "Create a free account"
+msgstr "Crea un account gratuito"
+
+#: app/templates/partials/project_details/fragments/task_sync_confirm.html:10
+msgid "Task areas have changed since the last sync."
+msgstr "Le aree delle attività sono cambiate dall'ultima sincronizzazione."
+
+#: app/templates/partials/project_details/fragments/task_sync_confirm.html:12
+msgid ""
+"The task entities in ODK Central will be replaced and every task status\n"
+"      reset to ready. Mapping progress in ODK Collect will be lost. "
+"Submissions are kept in ODK\n"
+"      Central."
+msgstr ""
+"Le entità delle attività in ODK Central verranno sostituite e lo stato di"
+" ogni attività tornerà a \"pronta\". L'avanzamento della mappatura in ODK"
+" Collect andrà perso. Gli invii restano in ODK Central."
+
+#: app/templates/partials/project_details/fragments/task_sync_confirm.html:14
+msgid ""
+"The task layer of the QField project will be regenerated and\n"
+"      re-uploaded to QFieldCloud. Mappers must sync or re-download the "
+"project. Task progress and\n"
+"      survey data already synced to QFieldCloud are kept."
+msgstr ""
+"Il livello delle attività del progetto QField verrà rigenerato e "
+"ricaricato su QFieldCloud. I mappatori devono sincronizzare o scaricare "
+"di nuovo il progetto. L'avanzamento delle attività e i dati dei rilievi "
+"già sincronizzati con QFieldCloud vengono mantenuti."
+
+#: app/templates/partials/project_details/fragments/task_sync_confirm.html:18
+msgid "Use with caution, after coordinating with your field mappers."
+msgstr "Usa con cautela, dopo esserti coordinato con i tuoi mappatori sul campo."
+
+#: app/templates/partials/project_details/fragments/task_sync_confirm.html:21
+msgid "I understand that task progress in the app will be reset."
+msgstr "Ho capito che l'avanzamento delle attività nell'app verrà azzerato."
+
+#: app/templates/partials/project_details/fragments/task_sync_confirm.html:26
+msgid ""
+"This will overwrite any assignment updates made by mappers in the app. "
+"Use with caution\n"
+"    after coordinating with your field mappers."
+msgstr ""
+"Questo sovrascriverà le modifiche alle assegnazioni fatte dai mappatori "
+"nell'app. Usa con cautela, dopo esserti coordinato con i tuoi mappatori "
+"sul campo."
+
+#: app/templates/partials/project_details/fragments/task_sync_confirm.html:27
+msgid ""
+"Mappers must sync the\n"
+"    QField project to get the changes."
+msgstr ""
+"I mappatori devono sincronizzare il progetto QField per ricevere le "
+"modifiche."
 
 #: app/templates/partials/project_details/setup_steps/step2_form.html:4
 msgid "Survey form ready"
 msgstr "Modulo del sondaggio pronto"
 
-#: app/templates/partials/project_details/setup_steps/step2_form.html:9
+#: app/templates/partials/project_details/setup_steps/step2_form.html:8
 msgid "Choose Your Survey Form"
 msgstr "Scegli tipo di indagine:"
 
-#: app/templates/partials/project_details/setup_steps/step2_form.html:12
+#: app/templates/partials/project_details/setup_steps/step2_form.html:11
 msgid ""
 "Pick a ready-made survey that matches what you're mapping. You can upload"
-" your own survey\n"
-"    file if none of these fit."
+" your own\n"
+"      survey file if none of these fit."
 msgstr ""
-"Scegli un sondaggio pronto che corrisponda a ciò che stai mappando. Puoi "
-"caricare il tuo file di sondaggio se nessuno di questi è adatto."
+"Scegli un rilievo già pronto adatto a ciò che mappi. Se nessuno va bene, "
+"puoi caricare il tuo file di rilievo."
 
-#: app/templates/partials/project_details/setup_steps/step2_form.html:25
+#: app/templates/partials/project_details/setup_steps/step2_form.html:18
+msgid ""
+"You can't change the form in Field-TM after publishing. To change it "
+"later, edit the\n"
+"      project in QGIS and sync the updates."
+msgstr ""
+
+#: app/templates/partials/project_details/setup_steps/step2_form.html:32
 msgid "Survey form"
 msgstr "Modulo del sondaggio"
 
-#: app/templates/partials/project_details/setup_steps/step2_form.html:28
+#: app/templates/partials/project_details/setup_steps/step2_form.html:34
 msgid "Loading survey types..."
 msgstr "Caricamento tipi di indagine..."
 
-#: app/templates/partials/project_details/setup_steps/step2_form.html:34
-#: app/templates/partials/project_details/setup_steps/step3_data.html:59
+#: app/templates/partials/project_details/setup_steps/step2_form.html:39
 msgid "or"
 msgstr "o"
 
-#: app/templates/partials/project_details/setup_steps/step2_form.html:36
+#: app/templates/partials/project_details/setup_steps/step2_form.html:42
 msgid "upload your own survey file (.xls / .xlsx)"
 msgstr "carica il tuo file di sondaggio (.xls / .xlsx)"
 
-#: app/templates/partials/project_details/setup_steps/step2_form.html:49
+#: app/templates/partials/project_details/setup_steps/step2_form.html:48
 msgid ""
 "Heads up: Field-TM auto-adds fields for tasks and feature selection. Your"
 " form should\n"
@@ -2749,58 +2708,70 @@ msgstr ""
 "deve contenere solo le domande del sondaggio che vuoi porre (non "
 "includere campi select_one_from_file per attività/elementi)."
 
-#: app/templates/partials/project_details/setup_steps/step2_form.html:97
+#: app/templates/partials/project_details/setup_steps/step2_form.html:81
 msgid "Form language"
 msgstr "Gestisci"
 
-#: app/templates/partials/project_details/setup_steps/step2_form.html:100
+#: app/templates/partials/project_details/setup_steps/step2_form.html:83
 msgid "English"
 msgstr "Inglese"
 
-#: app/templates/partials/project_details/setup_steps/step2_form.html:101
+#: app/templates/partials/project_details/setup_steps/step2_form.html:84
 msgid "Spanish"
 msgstr "Spagnolo"
 
-#: app/templates/partials/project_details/setup_steps/step2_form.html:102
+#: app/templates/partials/project_details/setup_steps/step2_form.html:85
 msgid "French"
 msgstr "Francese"
 
-#: app/templates/partials/project_details/setup_steps/step2_form.html:103
+#: app/templates/partials/project_details/setup_steps/step2_form.html:86
 msgid "Portuguese"
 msgstr "Portoghese"
 
-#: app/templates/partials/project_details/setup_steps/step2_form.html:104
+#: app/templates/partials/project_details/setup_steps/step2_form.html:87
 msgid "Swahili"
 msgstr "swahili"
 
-#: app/templates/partials/project_details/setup_steps/step2_form.html:105
+#: app/templates/partials/project_details/setup_steps/step2_form.html:88
 msgid "Hindi"
 msgstr "hindi"
 
-#: app/templates/partials/project_details/setup_steps/step2_form.html:109
+#: app/templates/partials/project_details/setup_steps/step2_form.html:94
+msgid "New points"
+msgstr "Nuovi punti"
+
+#: app/templates/partials/project_details/setup_steps/step2_form.html:96
+msgid "Mappers tap the location on a map"
+msgstr "I mappatori toccano la posizione su una mappa"
+
+#: app/templates/partials/project_details/setup_steps/step2_form.html:97
+msgid "Mappers capture their GPS location"
+msgstr "I mappatori registrano la propria posizione GPS"
+
+#: app/templates/partials/project_details/setup_steps/step2_form.html:102
 msgid "Form questions"
 msgstr "Opzioni del modulo:"
 
-#: app/templates/partials/project_details/setup_steps/step2_form.html:113
-msgid "Ask for a photo"
-msgstr "Richiedi una foto"
-
-#: app/templates/partials/project_details/setup_steps/step2_form.html:115
+#: app/templates/partials/project_details/setup_steps/step2_form.html:106
 msgid "Mappers will be asked to take a photo at the location."
 msgstr "Chiede all’utente di scattare una foto nella propria posizione."
 
-#: app/templates/partials/project_details/setup_steps/step2_form.html:128
+#: app/templates/partials/project_details/setup_steps/step2_form.html:107
+msgid "Ask for a photo"
+msgstr "Richiedi una foto"
+
+#: app/templates/partials/project_details/setup_steps/step2_form.html:114
 msgid "Make photo mandatory"
 msgstr "Rendi obbligatoria la foto"
 
-#: app/templates/partials/project_details/setup_steps/step2_form.html:135
-msgid "Ask to verify existing features"
+#: app/templates/partials/project_details/setup_steps/step2_form.html:119
+msgid "Mappers confirm whether existing OSM features are correctly digitised."
 msgstr ""
 "Chiede al mappatore di verificare se gli elementi esistenti sono "
 "digitalizzati correttamente."
 
-#: app/templates/partials/project_details/setup_steps/step2_form.html:137
-msgid "Mappers confirm whether existing OSM features are correctly digitised."
+#: app/templates/partials/project_details/setup_steps/step2_form.html:120
+msgid "Ask to verify existing features"
 msgstr ""
 "Chiede al mappatore di verificare se gli elementi esistenti sono "
 "digitalizzati correttamente."
@@ -2809,227 +2780,149 @@ msgstr ""
 msgid "Data extract ready"
 msgstr "Estratto dati OSM pronto"
 
-#: app/templates/partials/project_details/setup_steps/step3_data.html:9
+#: app/templates/partials/project_details/setup_steps/step3_data.html:8
 msgid "Add Your Data"
 msgstr "Scarica dati OSM"
 
-#: app/templates/partials/project_details/setup_steps/step3_data.html:12
+#: app/templates/partials/project_details/setup_steps/step3_data.html:11
 msgid ""
 "Pull existing features from OpenStreetMap for your project area, or start"
 " with an empty\n"
-"    map so mappers can collect everything from scratch."
+"      map so mappers can collect everything from scratch."
 msgstr ""
-"Estrai le entità esistenti da OpenStreetMap per l'area del progetto, "
-"oppure inizia con una mappa vuota così i mappatori possono raccogliere "
-"tutto da zero."
+"Importa gli elementi esistenti di OpenStreetMap per l'area del progetto, "
+"oppure inizia con una mappa vuota così che i mappatori raccolgano tutto "
+"da zero."
 
-#: app/templates/partials/project_details/setup_steps/step3_data.html:53
+#: app/templates/partials/project_details/setup_steps/step3_data.html:26
+msgid "Use OSM data"
+msgstr "Scarica dati OSM"
+
+#: app/templates/partials/project_details/setup_steps/step3_data.html:36
 msgid "Start with empty map"
 msgstr "Inizia con una mappa vuota"
 
-#: app/templates/partials/project_details/setup_steps/step3_data.html:61
+#: app/templates/partials/project_details/setup_steps/step3_data.html:40
 msgid "upload your own map file (GeoJSON)"
 msgstr "Carica GeoJSON personalizzato"
 
-#: app/templates/partials/project_details/setup_steps/step3_data.html:79
+#: app/templates/partials/project_details/setup_steps/step3_data.html:46
 msgid "Override the default OSM source for this project."
 msgstr "I valori predefiniti consigliati sono attivi per questo progetto."
 
-#: app/templates/partials/project_details/setup_steps/step3_data.html:85
+#: app/templates/partials/project_details/setup_steps/step3_data.html:49
 msgid "What to download"
 msgstr "Cosa scaricare"
 
-#: app/templates/partials/project_details/setup_steps/step3_data.html:88
+#: app/templates/partials/project_details/setup_steps/step3_data.html:51
 msgid "OSM Buildings"
 msgstr "Edifici OSM"
 
-#: app/templates/partials/project_details/setup_steps/step3_data.html:89
+#: app/templates/partials/project_details/setup_steps/step3_data.html:52
 msgid "OSM Highways"
 msgstr "Strade OSM"
 
-#: app/templates/partials/project_details/setup_steps/step3_data.html:90
-msgid "OSM Healthcare"
+#: app/templates/partials/project_details/setup_steps/step3_data.html:53
+msgid "OSM Health Centers"
 msgstr "Sanità OSM"
 
-#: app/templates/partials/project_details/setup_steps/step3_data.html:91
+#: app/templates/partials/project_details/setup_steps/step3_data.html:54
 msgid "OSM Toilets"
 msgstr "Servizi igienici OSM"
 
-#: app/templates/partials/project_details/setup_steps/step3_data.html:92
+#: app/templates/partials/project_details/setup_steps/step3_data.html:55
 msgid "OSM Religious"
 msgstr "Religioso OSM"
 
-#: app/templates/partials/project_details/setup_steps/step3_data.html:93
+#: app/templates/partials/project_details/setup_steps/step3_data.html:56
 msgid "OSM Landuse"
 msgstr "Uso del suolo OSM"
 
-#: app/templates/partials/project_details/setup_steps/step3_data.html:94
+#: app/templates/partials/project_details/setup_steps/step3_data.html:57
 msgid "OSM Waterways"
 msgstr "Corsi d'acqua OSM"
 
-#: app/templates/partials/project_details/setup_steps/step3_data.html:95
+#: app/templates/partials/project_details/setup_steps/step3_data.html:58
 msgid "OSM Water Points"
 msgstr "Punti d'acqua OSM"
 
-#: app/templates/partials/project_details/setup_steps/step3_data.html:96
+#: app/templates/partials/project_details/setup_steps/step3_data.html:59
 msgid "OSM Waste Disposal"
 msgstr "Smaltimento rifiuti OSM"
 
-#: app/templates/partials/project_details/setup_steps/step3_data.html:97
+#: app/templates/partials/project_details/setup_steps/step3_data.html:60
 msgid "OSM Education"
 msgstr "Istruzione OSM"
 
-#: app/templates/partials/project_details/setup_steps/step3_data.html:98
+#: app/templates/partials/project_details/setup_steps/step3_data.html:61
 msgid "OSM Cemeteries"
 msgstr "Cimiteri OSM"
 
-#: app/templates/partials/project_details/setup_steps/step3_data.html:99
+#: app/templates/partials/project_details/setup_steps/step3_data.html:62
 msgid "OSM Amenities"
 msgstr "Servizi OSM"
 
-#: app/templates/partials/project_details/setup_steps/step3_data.html:104
+#: app/templates/partials/project_details/setup_steps/step3_data.html:66
 msgid "Feature shape"
 msgstr "elementi"
 
-#: app/templates/partials/project_details/setup_steps/step3_data.html:107
+#: app/templates/partials/project_details/setup_steps/step3_data.html:68
 msgid "Polygon (area)"
 msgstr "Poligono"
 
-#: app/templates/partials/project_details/setup_steps/step3_data.html:108
+#: app/templates/partials/project_details/setup_steps/step3_data.html:69
 msgid "Line"
 msgstr "Polilinea"
 
-#: app/templates/partials/project_details/setup_steps/step3_data.html:109
+#: app/templates/partials/project_details/setup_steps/step3_data.html:70
 msgid "Point"
 msgstr "Punto"
 
-#: app/templates/partials/project_details/setup_steps/step3_data.html:116
-msgid "Use centroids"
-msgstr "Usa centroidi"
+#: app/templates/partials/project_details/setup_steps/step3_data.html:76
+msgid "Use Centroids (For OSM Data Download)"
+msgstr "Usa centroidi (Per il download dei dati OSM)"
 
-#: app/templates/partials/project_details/setup_steps/step3_data.html:118
+#: app/templates/partials/project_details/setup_steps/step3_data.html:77
 msgid "Convert polygons to single points."
 msgstr "Converti i poligoni in singoli punti."
 
-#: app/templates/partials/project_details/setup_steps/step3_data.html:140
+#: app/templates/partials/project_details/setup_steps/step3_data.html:85
 msgid "Generating OSM data extract... This may take a moment."
 msgstr ""
 "Generazione dell'estratto dati OSM in corso... Potrebbe richiedere "
 "qualche istante."
 
-#: app/templates/partials/project_details/setup_steps/step4_split.html:6
-msgid ""
-"Task splitting skipped (no existing\n"
-"    data)"
-msgstr "✓ La suddivisione dei task non è rilevante senza dati esistenti"
-
-#: app/templates/partials/project_details/setup_steps/step4_split.html:7
-msgid "Task areas ready"
-msgstr "La mappa di base è pronta."
-
-#: app/templates/partials/project_details/setup_steps/step4_split.html:13
-msgid "Split into Tasks"
-msgstr "Passaggio 4: Suddividi in task"
-
-#: app/templates/partials/project_details/setup_steps/step4_split.html:14
-msgid "Optional"
-msgstr "Facoltativo"
-
-#: app/templates/partials/project_details/setup_steps/step4_split.html:17
-msgid ""
-"Divide your area into smaller tasks so multiple mappers can work in "
-"parallel. Pick how to\n"
-"    split below, preview the result, then accept it. Or skip to use the "
-"whole area as one task."
-msgstr ""
-"Dividi la tua area in attività più piccole così più mappatori possono "
-"lavorare in parallelo. Scegli come dividerla qui sotto, visualizza "
-"l'anteprima del risultato e accettalo. Oppure salta per usare tutta "
-"l'area come una sola attività."
-
-#: app/templates/partials/project_details/setup_steps/step4_split.html:29
-msgid "Skip splitting"
-msgstr "Suddivisione in corso..."
-
-#: app/templates/partials/project_details/setup_steps/step4_split.html:50
-msgid ""
-"When splitting by building count, these linear features are used as "
-"natural task\n"
-"          boundaries."
-msgstr ""
-"Quando si divide per numero di edifici, queste entità lineari sono usate "
-"come confini naturali delle attività."
-
-#: app/templates/partials/project_details/setup_steps/step4_split.html:75
-msgid "Include roads"
-msgstr "Includi strade"
-
-#: app/templates/partials/project_details/setup_steps/step4_split.html:84
-msgid "Include rivers"
-msgstr "Includi fiumi"
-
-#: app/templates/partials/project_details/setup_steps/step4_split.html:93
-msgid "Include railways"
-msgstr "Includi ferrovie"
-
-#: app/templates/partials/project_details/setup_steps/step4_split.html:102
-msgid "Include aeroways"
-msgstr "Includi vie aeree"
-
-#: app/templates/partials/project_details/setup_steps/step4_split.html:109
-msgid "How to split"
-msgstr "Come dividere"
-
-#: app/templates/partials/project_details/setup_steps/step4_split.html:111
-msgid "Choose a method..."
-msgstr "Scegli un metodo..."
-
-#: app/templates/partials/project_details/setup_steps/step4_split.html:112
-msgid "By number of buildings (faster)"
-msgstr "Per numero di edifici (più veloce)"
-
-#: app/templates/partials/project_details/setup_steps/step4_split.html:114
-msgid "By number of buildings (cleaner shapes)"
-msgstr "Per numero di edifici (forme più pulite)"
-
-#: app/templates/partials/project_details/setup_steps/step4_split.html:116
-msgid "By a regular grid"
-msgstr "Con una griglia regolare"
-
-#: app/templates/partials/project_details/setup_steps/step4_split.html:117
-msgid "Into a fixed number of tasks"
-msgstr "Suddividi per numero specifico di task (prossimamente)"
-
-#: app/templates/partials/project_details/setup_steps/step4_split.html:122
-msgid "Buildings per task"
-msgstr "Media edifici per task:"
-
-#: app/templates/partials/project_details/setup_steps/step4_split.html:133
-msgid "Number of tasks"
-msgstr "Numero di compiti:"
-
-#: app/templates/partials/project_details/setup_steps/step4_split.html:145
-msgid "Grid square size (metres)"
-msgstr "Dimensione del quadrato della griglia (metri)"
-
-#: app/templates/partials/project_details/setup_steps/step4_split.html:164
-msgid "Split Again"
-msgstr "Suddividi di nuovo"
-
-#: app/templates/partials/project_details/setup_steps/step4_split.html:199
-msgid "Splitting area into tasks... This may take a moment."
-msgstr "Suddivisione dell'AOI in task... Potrebbe richiedere qualche istante."
-
 #: app/templates/partials/project_details/setup_steps/step5_finalize.html:4
-#: app/templates/partials/project_details/setup_steps/step5_finalize.html:19
-msgid "Finalise Project"
-msgstr "Finalizza progetto"
+#: app/templates/partials/project_details/setup_steps/step5_finalize.html:20
+msgid "Publish Project"
+msgstr "Pubblica progetto"
 
 #: app/templates/partials/project_details/setup_steps/step5_finalize.html:5
+#: app/templates/partials/project_details/setup_steps/step5_finalize.html:30
 msgid "Ready"
 msgstr "Pronto"
 
-#: app/templates/partials/project_details/setup_steps/step5_finalize.html:8
+#: app/templates/partials/project_details/setup_steps/step5_finalize.html:9
+#, python-format
+msgid ""
+"Publish the project so your team can open the tasks, download them and "
+"share links.\n"
+"      Nothing is sent to %(app)s; your team coordinates there."
+msgstr ""
+"Pubblica il progetto così che la tua squadra possa aprire le attività, "
+"scaricarle e condividere i link. Non viene inviato nulla a %(app)s; la "
+"tua squadra si coordina lì."
+
+#: app/templates/partials/project_details/setup_steps/step5_finalize.html:11
+msgid "the app"
+msgstr "l'app"
+
+#: app/templates/partials/project_details/setup_steps/step5_finalize.html:29
+#: app/templates/partials/project_details/setup_steps/step5_finalize.html:45
+msgid "Finalise Project"
+msgstr "Finalizza progetto"
+
+#: app/templates/partials/project_details/setup_steps/step5_finalize.html:34
 msgid ""
 "Everything's ready. Click below to create the project in your chosen "
 "mapping tool."
@@ -3037,66 +2930,77 @@ msgstr ""
 "Tutti i prerequisiti sono completi! Crea il progetto nello strumento di "
 "mappatura scelto."
 
-#: app/templates/partials/project_details/setup_steps/step5_finalize.html:27
+#: app/templates/partials/project_details/setup_steps/step5_finalize.html:48
 msgid "Use custom credentials"
 msgstr "Credenziali personalizzate"
 
-#: app/templates/partials/project_details/setup_steps/step5_finalize.html:60
+#: app/templates/partials/project_details/setup_steps/step5_finalize.html:85
 msgid "Confirm Project Finalisation"
 msgstr "Conferma finalizzazione progetto"
 
-#: app/templates/partials/project_details/setup_steps/step5_finalize.html:64
+#: app/templates/partials/project_details/setup_steps/step5_finalize.html:86
 msgid "Are you sure you want to finalise this project?"
 msgstr "Sei sicuro di voler finalizzare questo progetto?"
 
-#: app/templates/partials/project_details/setup_steps/step5_finalize.html:68
+#: app/templates/partials/project_details/setup_steps/step5_finalize.html:91
 msgid "Confirm & Finalise"
 msgstr "Conferma e finalizza"
 
-#: app/templates/partials/project_details/setup_steps/step5_finalize.html:74
+#: app/templates/partials/project_details/setup_steps/step5_finalize.html:95
 msgid "Custom Credentials"
 msgstr "Credenziali personalizzate"
 
-#: app/templates/partials/project_details/setup_steps/step5_finalize.html:79
+#: app/templates/partials/project_details/setup_steps/step5_finalize.html:102
 msgid "ODK Central URL"
 msgstr "URL ODK Central"
 
-#: app/templates/partials/project_details/setup_steps/step5_finalize.html:85
+#: app/templates/partials/project_details/setup_steps/step5_finalize.html:103
 msgid "https://your-odk-central.com"
 msgstr "https://your-odk-central.com"
 
-#: app/templates/partials/project_details/setup_steps/step5_finalize.html:118
+#: app/templates/partials/project_details/setup_steps/step5_finalize.html:108
+#: app/templates/partials/project_details/setup_steps/step5_finalize.html:138
+msgid "Username"
+msgstr "Nome utente"
+
+#: app/templates/partials/project_details/setup_steps/step5_finalize.html:114
+#: app/templates/partials/project_details/setup_steps/step5_finalize.html:144
+msgid "Password"
+msgstr "Parola d'accesso"
+
+#: app/templates/partials/project_details/setup_steps/step5_finalize.html:121
 msgid "Where should this project live?"
 msgstr "Dove deve risiedere questo progetto?"
 
-#: app/templates/partials/project_details/setup_steps/step5_finalize.html:122
+#: app/templates/partials/project_details/setup_steps/step5_finalize.html:124
 msgid "Use my account on app.qfield.cloud"
 msgstr "Usa il mio account su app.qfield.cloud"
 
-#: app/templates/partials/project_details/setup_steps/step5_finalize.html:123
+#: app/templates/partials/project_details/setup_steps/step5_finalize.html:125
 msgid "Use a custom-hosted QFieldCloud instance"
 msgstr "Usa un’istanza QFieldCloud ospitata autonomamente"
 
-#: app/templates/partials/project_details/setup_steps/step5_finalize.html:134
+#: app/templates/partials/project_details/setup_steps/step5_finalize.html:131
+msgid "QField Cloud URL"
+msgstr "URL QField Cloud"
+
+#: app/templates/partials/project_details/setup_steps/step5_finalize.html:132
 msgid "https://qfield.cloud"
 msgstr "https://qfield.cloud"
 
-#: app/templates/partials/project_details/setup_steps/step5_finalize.html:146
-msgid "qfield_username"
-msgstr "qfield_username"
-
-#: app/templates/partials/project_details/setup_steps/step5_finalize.html:158
-msgid "qfield_password"
-msgstr "qfield_password"
-
-#: app/templates/partials/project_details/setup_steps/step5_finalize.html:163
+#: app/templates/partials/project_details/setup_steps/step5_finalize.html:149
 msgid "Organisation name"
 msgstr "Nome dell’organizzazione"
 
-#: app/templates/partials/project_details/setup_steps/step5_finalize.html:168
+#: app/templates/partials/project_details/setup_steps/step5_finalize.html:150
 msgid "Optional - leave blank to create under your username"
 msgstr "Facoltativo - lascia vuoto per creare con il tuo nome utente"
 
-#: app/templates/partials/project_details/setup_steps/step5_finalize.html:183
+#: app/templates/partials/project_details/setup_steps/step5_finalize.html:160
+msgid "Test Credentials"
+msgstr "Verifica credenziali"
+
+#: app/templates/partials/project_details/setup_steps/step5_finalize.html:163
 msgid "Save & Continue"
 msgstr "Salva e continua"
+

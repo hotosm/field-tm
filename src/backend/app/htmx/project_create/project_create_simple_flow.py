@@ -13,27 +13,30 @@ from app.auth.auth_deps import get_user_sub
 from app.config import settings
 from app.db.enums import FieldMappingApp
 from app.db.models import DbProject
-from app.helpers.background_tasks import spawn as _spawn_bg_task
-from app.i18n import _
-from app.projects import project_schemas
-from app.projects.project_crud import claim_simple_project_basemap_generation
-from app.projects.project_services import (
+from app.errors import (
     ConflictError,
     ServiceError,
-    SplitAoiOptions,
-    create_project_stub,
+)
+from app.errors import ValidationError as SvcValidationError
+from app.helpers.background_tasks import spawn
+from app.helpers.basemap_autostart import (
+    autostart_basemap_for_simple_project,
+)
+from app.i18n import _
+from app.projects import project_schemas
+from app.projects.data_extract_services import (
     download_osm_data,
+    save_data_extract,
+)
+from app.projects.project_crud import claim_simple_project_basemap_generation
+from app.projects.project_services import (
+    create_project_stub,
     finalize_qfield_project,
     process_xlsform,
-    save_data_extract,
     save_task_areas,
     split_aoi,
 )
-from app.projects.project_services import ValidationError as SvcValidationError
 
-from .project_create_basemap_orchestration import (
-    autostart_basemap_for_simple_project,
-)
 from .project_create_parsing import build_unique_simple_project_name
 from .project_create_templates import get_default_buildings_template_bytes
 
@@ -219,22 +222,10 @@ async def finalize_simple_project_creation(
             algorithm.value,
             buildings_per_task,
         )
+        # Runs in a background task, so no proxy timeout to protect: let
+        # CG_StraightSkeleton run to completion (statement_timeout_ms=0).
         tasks_geojson = await split_aoi(
-            db,
-            project_id,
-            SplitAoiOptions(
-                algorithm=algorithm.value,
-                no_of_buildings=buildings_per_task,
-                include_roads=True,
-                include_rivers=True,
-                include_railways=True,
-                include_aeroways=True,
-                # Simple flow runs in a background task (see
-                # run_simple_project_creation_background); no reverse-proxy
-                # budget to protect, so let CG_StraightSkeleton run to
-                # completion instead of capping at 270s.
-                statement_timeout_ms=0,
-            ),
+            db, project_id, algorithm, buildings_per_task, statement_timeout_ms=0
         )
         await save_task_areas(db, project_id, tasks_geojson)
 
@@ -248,7 +239,7 @@ async def finalize_simple_project_creation(
         db=db, project_id=project_id
     )
     if claimed:
-        _spawn_bg_task(
+        spawn(
             autostart_callback(project_id, outline),
             name=f"basemap-autostart:{project_id}",
         )
@@ -318,7 +309,7 @@ async def run_simple_project_creation_background(
             )
             await db.commit()
             return
-    except (SvcValidationError, ConflictError, ServiceError) as exc:
+    except ServiceError as exc:
         error_message = exc.message
     except Exception:
         log.exception("Unexpected error finalizing simple project %s", project_id)

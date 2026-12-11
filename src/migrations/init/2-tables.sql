@@ -54,7 +54,8 @@ CREATE TABLE projects (
     xlsform_content bytea,
     data_extract_geojson JSONB,
     task_areas_geojson JSONB,
-    hashtags character varying [],
+    tasks_synced_hash character varying,
+    hashtags character varying[],
     custom_tms_url character varying,
     basemap_stac_item_id character varying,
     basemap_url character varying,
@@ -67,8 +68,6 @@ CREATE TABLE projects (
     creation_status character varying DEFAULT 'ready',
     creation_error text,
     creation_updated_at timestamp with time zone,
-    split_error text,
-    split_result_geojson jsonb,
     created_at timestamp with time zone NOT NULL DEFAULT now(),
     updated_at timestamp with time zone DEFAULT now()
 );

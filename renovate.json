@@ -2,7 +2,14 @@
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
   "extends": ["config:recommended"],
   "schedule": ["before 7am on the first day of the month"],
-  "enabledManagers": ["pep621", "npm"],
+  "enabledManagers": [
+    "pep621",
+    "npm",
+    "docker-compose",
+    "dockerfile",
+    "helm-values",
+    "github-actions"
+  ],
   "rangeStrategy": "update-lockfile",
   "lockFileMaintenance": {
     "enabled": false
@@ -12,11 +19,37 @@
     "python",
     "pyodk",
     "@hotosm/ui",
-    "@shoelace-style/shoelace"
+    "@awesome.me/webawesome",
+    "ghcr.io/teamhanko/hanko",
+    "ghcr.io/opengisch/qfieldcloud-app",
+    "ghcr.io/opengisch/qfieldcloud-worker-wrapper",
+    "ghcr.io/opengisch/qfieldcloud-qgis",
+    "ghcr.io/hotosm/qfield-project-packager",
+    "qfieldcloud-sdk",
+    "ghcr.io/hotosm/postgis",
+    "postgis/postgis",
+    "hotosm-auth",
+    "pyxform",
+    "ghcr.io/getodk/pyxform-http",
+    "ghcr.io/getodk/central-service",
+    "ghcr.io/getodk/central-nginx",
+    "ghcr.io/hotosm/field-tm/odkcentral",
+    "ghcr.io/hotosm/field-tm/odkcentral-ui"
   ],
   "packageRules": [
     {
+      "description": "One monthly PR for all minor/patch updates",
+      "matchUpdateTypes": ["minor", "patch", "pin", "digest"],
+      "groupName": "all non-major dependencies",
+      "groupSlug": "all-minor-patch"
+    },
+    {
+      "description": "Weekly automerged patches, only where CI tests them (backend pytest, planner build).",
+      "matchManagers": ["pep621", "npm"],
       "matchUpdateTypes": ["patch"],
+      "groupName": "patch dependencies",
+      "groupSlug": "patch",
+      "schedule": ["before 7am on monday"],
       "automerge": true
     }
   ]

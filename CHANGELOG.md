@@ -1,5 +1,82 @@
 # Changelog
 
+## Unreleased
+
+### Feat
+
+- **planner**: new standalone Task Planner (`src/planner/`, Svelte 5 + MapLibre + PGlite/PostGIS). Splits an area by grid, roads or buildings in the browser; edit, merge and split tasks; assign by team, name and comment; download tasks as GeoJSON or GPX, or share with a link and QR code. Works on its own (files in, files out), or linked from any app with GeoJSON URLs and an optional save URL (`docs/task-plan.md`)
+- **api**: `GET /api/v1/projects/{id}/aoi`, `/data-extract` and `/task-plan`, and `PUT /api/v1/projects/{id}/task-plan`, plus a task plan file upload on the project page (format: `docs/task-plan.md`)
+- **projects**: new Tasks step and read-only task map on the project page, replacing the split wizard step and the Leaflet assignment panel
+- **projects**: guided mapping app recommendation (#3135) with app logos
+- **projects**: Every Door, StreetComplete, CoMapeo, CoMaps, Panoramax, SketchMap, ChatMap and "Other app" projects. Tasks are shared as files and links, with no app sync
+- **odk**: task assignments (team, assignee, comment, colour) are sent to ODK task entities, with a "Re-sync tasks" button after publishing
+- **qfield**: task assignments are sent to the QField tasks layer. The plugin highlights your tasks, warns before entering someone else's task, shows team, assignee and comment, and Release now frees the task
+- **chart**: nightly database backup CronJob for the bundled Postgres (S3 or PVC) and Sentry configuration
+- **planner**: straight-skeleton splitting (CGAL compiled to wasm)
+- **planner**: split points and lines as well as buildings ("features to map"); tasks record `feature_count`
+- **planner**: optionally remove tasks with nothing to map after splitting
+- **planner**: split by roads now uses every street (with a "Main roads only" option) and merges slivers (#3107)
+- **planner**: split into a set number of tasks, e.g. one per enumerator (#2992)
+- **planner**: feature counts are recalculated after manual edits (split by line, edit shape, merge)
+- **projects**: re-sync tasks to ODK and QField after publishing, with warnings: assignment-only changes overwrite mappers' updates; area changes reset the tasks in the app
+- **chart**: `bundled` and `custom` auth providers for standalone deployments with their own Hanko
+- **ui**: both UIs use @hotosm/ui 3.0 with the HOT header and tool menu, and WebAwesome components
+
+### Fix
+
+- **splitter**: a fixed number of tasks now always gives exactly that many tasks, merging across roads only when needed (#2992)
+- **dev**: `just start dev` builds the `debug` image instead of pulling it (#3128)
+- **projects**: a new data extract warns if tasks were already planned; `DbProject.update` can now clear columns (#3130)
+- **planner**: empty tasks are kept by default for split by square and split by roads (#3045)
+- **projects**: polygon centroids for OSM downloads are computed in Field-TM (#2730)
+- **security**: project setup routes are now manager-only (any logged-in user could edit public projects)
+- **security**: credential test endpoints require login, and the ODK password is no longer sent in the query string
+- **security**: removed the `DEBUG` auth bypass, the `svcftm` fallback account and the unused `create-entities-from-csv` helper route
+- **security**: mapper credentials are only shown to project members, and escaped
+- **auth**: manager checks failed for non-admins (role enum mismatch); project creators can now manage their own projects
+- **qfield**: LiveField location sharing is now opt-in
+- **backend**: stale background jobs are marked failed on startup, and old QGIS job rows are cleaned up
+- **splitter**: temp table drops can no longer touch non-temporary tables, and SQL parameters only accept numbers and booleans
+- **config**: `AUTH_PROVIDER` must be set explicitly; there is no silent default
+- **planner**: Voronoi split with OSM roads produced no tasks and broke later splits (PGlite GEOS union); the engine now also resets after any error
+- **planner**: clearer Data step explaining that roads are only used as task boundaries
+- **ui**: project list pagination, project cards are links, pinch-zoom enabled, shared footer, manager-only buttons hidden from other users
+- **chart**: removed the broken bundled Hanko setup; the default auth provider is now `hotosm`
+
+### Refactor
+
+- odk: all ODK Central calls use pyodk (1.3.0, which bumps pydantic to 2.13); `OdkCentralAsync.py` and aiohttp usage removed
+- qr codes are rendered in the browser with `<wa-qr-code>`; segno and qrcode-generator removed
+- remove about 7k lines: the split wizard, Leaflet map helpers, the assignment panel, unused helper routes and dead code, `OdkCentral.py` and the osm-fieldwork data models
+- remove unused config (`OSM_SECRET_KEY`, `OSM_SCOPE`, etc.), the `osm-login-python` dependency and unused PostGIS extensions
+- compose: plain `just start dev` runs only the core services; ODK and QFieldCloud are opt-in profiles
+- ci: pre-commit lint and planner test workflows; removed dead workflows; Renovate now updates container images
+- docs: Helm is the supported production path; ADR 0007 for the planner/manager split
+
+## 2026.4.4 (2026-09-18)
+
+### Fix
+
+- temp remove delete button from projects
+- **frontend**: final fix for usage of hotosm/ui and needing configmaps
+- **splitter**: handle polygons with connected rings (#3106)
+- **backend**: repair multipart upload binding on helper routes + add route tests (#2232) (#3096)
+
+### Refactor
+
+- **frontend**: remove webfonts in favour of system-sans, align with hotosm/ui
+- update hotosm/ui usage to align with other apps, load all components
+
+## 2026.4.3 (2026-06-06)
+
+### Fix
+
+- **backend**: merging of aois uploaded with multiple geoms
+- **qfield**: add single task mode to plugin
+- **backend**: ensure it's possible to map points only via osm data download
+- **qfield**: register qfieldcloud plugin data dirs for drone-tm too
+- ensure centroids can be used and hashtags are saved during proj create
+
 ## 2026.4.2 (2026-06-05)
 
 ## 2026.4.1 (2026-06-04)

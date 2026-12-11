@@ -51,6 +51,16 @@ backend-routes:
   docker compose -f compose.test.yaml run --rm backend pytest tests
   docker compose -f compose.test.yaml down -v --remove-orphans
 
+# End-to-end mapping app workflows (see tests/e2e/README.md)
+[no-cd]
+e2e:
+  just stop all
+  docker compose -f compose.test.yaml down -v --remove-orphans
+  just build backend
+  docker compose -f compose.test.yaml up --detach
+  docker compose -f compose.test.yaml run --rm backend pytest tests/e2e
+  docker compose -f compose.test.yaml down -v --remove-orphans
+
 # Test osm-fieldwork package only
 [no-cd]
 osm-fieldwork:
@@ -70,109 +80,6 @@ area-splitter:
   docker compose -f compose.test.yaml up --detach
   docker compose -f compose.test.yaml run --rm backend pytest package_tests/test_area_splitter
   docker compose -f compose.test.yaml down -v --remove-orphans
-
-# Copy prod data into current database (WARNING: deletes local db data)
-[no-cd]
-init-prod-data:
-  #!/usr/bin/env sh
-  # cd {{justfile_directory()}}
-
-  # If ODK S3 vars not present, skip
-  just test _check-odk-s3-env-vars || exit 1
-
-  echo "Deleting local db data"
-  docker compose down -v
-  echo "Starting S3 and local databases only"
-  # Note cannot start electric as the logical replication slot cannot be used
-  docker compose up -d s3 fieldtm-db central-db
-
-  # Set Minio aliases for connection (no creds needed for prod backup download currently)
-  docker compose exec --no-TTY s3 mc alias set field-tm-prod https://s3.field.hotosm.org "" ""
-  docker compose exec --no-TTY s3 mc alias set local "$S3_ENDPOINT" "$S3_ACCESS_KEY" "$S3_SECRET_KEY"
-  docker compose exec --no-TTY s3 mc alias set odk-prod \
-    "$CENTRAL_BACKUP_S3_ENDPOINT" "$CENTRAL_BACKUP_S3_ACCESS_KEY" "$CENTRAL_BACKUP_S3_SECRET_KEY"
-  # We also need to create the ftm-data bucket, as the migration service has not ran
-  docker compose exec --no-TTY s3 mc mb "local/${S3_BUCKET_NAME}" --ignore-existing
-  docker compose exec --no-TTY s3 mc anonymous set download "local/${S3_BUCKET_NAME}"
-
-  # Load database data
-  just test _load-prod-db-data field-tm-prod/ftm-db-backups/ftm fieldtm-db ${FTM_DB_NAME} ${FTM_DB_USER} ${FTM_DB_PASSWORD}
-  just test _load-prod-db-data odk-prod/odkbackup central-db ${CENTRAL_DB_NAME} ${CENTRAL_DB_USER} ${CENTRAL_DB_PASSWORD}
-
-  # Copy S3 data to local
-  just test _mirror-s3-bucket field-tm-prod/ftm-data local/ftm-data
-  # We skip the hotosm-odk-uploads as it could be large >10GB in prod
-  # just test _mirror-s3-bucket odk-prod/hotosm-odk-uploads local/ftm-odk-media
-
-  just test _print-post-data-load-instructions
-
-[no-cd]
-[no-exit-message]
-_check-odk-s3-env-vars:
-  #!/usr/bin/env sh
-  just config _dotenv-check CENTRAL_BACKUP_S3_ENDPOINT || exit 1
-  just config _dotenv-check CENTRAL_BACKUP_S3_DB_BUCKET_NAME || exit 1
-  just config _dotenv-check CENTRAL_BACKUP_S3_BLOB_BUCKET_NAME || exit 1
-  just config _dotenv-check CENTRAL_BACKUP_S3_ACCESS_KEY || exit 1
-  just config _dotenv-check CENTRAL_BACKUP_S3_SECRET_KEY || exit 1
-
-[no-cd]
-_mirror-s3-bucket source target:
-  #!/usr/bin/env sh
-  docker compose exec --no-TTY s3 \
-    mc mirror --overwrite --summary {{ source }} {{ target }}
-
-  just _echo-blue "S3 mirroring from {{ source }} to {{ target }} done."
-
-[no-cd]
-_load-prod-db-data s3_root db_host db_name db_user db_pass:
-  #!/usr/bin/env sh
-  # Get latest db dump filename
-  latest_file=$(docker compose exec --no-TTY s3 mc ls {{ s3_root }} \
-    | awk '{print $NF}' | sort | tail -n 1)
-  echo "Latest backup file: $latest_file"
-
-  # Copy file to current machine
-  docker compose exec --no-TTY s3 \
-    mc cp {{ s3_root }}/"$latest_file" /tmp/"$latest_file"
-  docker compose cp s3:/tmp/"$latest_file" /tmp/"$latest_file"
-
-  echo "Dropping existing database {{ db_name }} as user {{ db_user }}"
-  docker compose exec --no-TTY -e PGPASSWORD={{ db_pass }} {{ db_host }} \
-    dropdb --echo --if-exists --force -U {{ db_user }} {{ db_name }}
-
-  echo "Creating new database {{ db_name }} as user {{ db_user }}"
-  docker compose exec --no-TTY -e PGPASSWORD={{ db_pass }} {{ db_host }} \
-    createdb --echo -U {{ db_user }} -O {{ db_user }} {{ db_name }}
-
-  echo "Loading data into database {{ db_name }} as user {{ db_user }}"
-  gunzip -c /tmp/"$latest_file" | \
-  docker compose exec --no-TTY -e PGPASSWORD={{ db_pass }} {{ db_host }} \
-    pg_restore --verbose -U {{ db_user }} -d {{ db_name }}
-
-  just _echo-blue "Data load for {{ db_host }} done."
-
-[no-cd]
-_print-post-data-load-instructions:
-  #!/usr/bin/env sh
-  echo
-  just _echo-yellow " ############################################################################"
-  echo
-  echo " Data loading done!"
-  echo
-  just _echo-blue " Please update the 'ENCRYPTION_KEY' in '.env' to match production"
-  echo
-  echo " Then restart all services using:"
-  echo
-  just _echo-blue "     docker compose down"
-  just _echo-blue "     docker compose up -d"
-  echo
-  just _echo-yellow " **WARNING**: this will use production ODK!"
-  just _echo-yellow " If creating a new project, be sure to update the HOTOSM organisation"
-  just _echo-yellow " in the database to use the local ODK!"
-  echo
-  just _echo-yellow " ############################################################################"
-  echo
 
 # Start tunnel + create a test ODK buildings project for mobile testing with ODK Collect
 [no-cd]
@@ -217,11 +124,6 @@ odk-collect:
     -e ODK_CENTRAL_TUNNEL_URL="${odk_tunnel_url}" \
     backend python3 - < tasks/scripts/create_test_project.py
 
-# Backward-compatible alias for ODK Central mobile testing workflow
-[no-cd]
-odk-central:
-  just test odk-collect
-
 # Start services + create a test QField buildings project for mobile testing with QField
 [no-cd]
 qfield:
@@ -245,63 +147,39 @@ load url_path:
     -f contrib/load_testing/compose.yaml \
     run --rm k6 run /load-test.js -e url_path={{ url_path }}
 
-# Check coverage for backend tests
+# Check coverage for backend tests and workspace packages
 [no-cd]
 backend-coverage:
   #!/usr/bin/env sh
-  set -eux
+  set -eu
 
+  cd {{justfile_directory()}}
   export TAG_OVERRIDE=ci-dev
+  export TARGET_OVERRIDE=debug
   just build backend
 
-  # Cleanup any missed previous container
-  docker rm --force backend-coverage-run
+  cleanup() {
+    docker rm --force backend-coverage-run >/dev/null 2>&1 || true
+    docker compose -f compose.test.yaml down -v --remove-orphans
+  }
+  trap cleanup EXIT
+  trap 'exit 1' HUP INT TERM
 
-  # Start all service and ensure API has finish init process
-  # Note that compose startup can still return success for partial service startup
-  docker compose -f compose.test.yaml down -v --remove-orphans
+  # Remove old artifacts so failed runs cannot publish stale results.
+  rm -rf coverage
+  cleanup
   docker compose -f compose.test.yaml up --detach
   docker compose -f compose.test.yaml run \
     --name backend-coverage-run \
-    --entrypoint="sh -c" \
-    backend \
-    "coverage run -m pytest \
+    --entrypoint sh \
+    backend -ec \
+    "coverage run --source=app,osm_fieldwork,area_splitter -m pytest \
       && coverage report && coverage html \
-      && coverage-badge -o coverage.svg"
+      && coverage json"
 
-  # Copy generated coverage files out
   mkdir -p coverage
-  docker cp backend-coverage-run:/opt/htmlcov/index.html coverage/coverage.html
-  docker cp backend-coverage-run:/opt/coverage.svg coverage/coverage.svg
-  docker rm backend-coverage-run
-  docker compose -f compose.test.yaml down -v --remove-orphans
-
-# Upload coverage report to gh-pages
-[no-cd]
-upload-coverage:
-  #!/usr/bin/env sh
-  set -eux
-
-  : "${GITHUB_TOKEN:?GITHUB_TOKEN  environment variable must be set}"
-
-  rm -rf tmp_pages
-  mkdir tmp_pages
-  cd tmp_pages
-
-  git init --initial-branch=gh-pages
-  git config user.name "svchot"
-  git config user.email "sysadmin@hotosm.org"
-  git pull "https://x-access-token:${GITHUB_TOKEN}@github.com/hotosm/field-tm.git" gh-pages || echo "No remote branch yet"
-
-  # Copy coverage.svg and coverage.html from main repo
-  cp ../coverage/* .
-
-  git add .
-  git commit -m "docs: update coverage summary and badge" || echo "Nothing to commit"
-  git push --set-upstream "https://x-access-token:${GITHUB_TOKEN}@github.com/hotosm/field-tm.git" HEAD:gh-pages
-
-# Upload coverage report to gh-pages
-[no-cd]
-backend-with-coverage-upload:
-  just test backend-coverage
-  just test upload-coverage
+  docker cp backend-coverage-run:/opt/htmlcov coverage/htmlcov
+  docker cp backend-coverage-run:/opt/coverage.json coverage/coverage.json
+  # Badge is published with the report, at /coverage/badge.json
+  python3 tasks/scripts/shields_badge.py \
+    coverage/coverage.json coverage/htmlcov/badge.json

@@ -27,19 +27,17 @@ import shutil
 import tempfile
 import zipfile
 from asyncio import get_running_loop
+from contextlib import asynccontextmanager
 from copy import deepcopy
-from dataclasses import dataclass
 from functools import partial
 from io import BytesIO
 from pathlib import Path
 from random import getrandbits
-from secrets import token_urlsafe
 from typing import Optional
 from uuid import uuid4
 
-from aiohttp import ClientSession, ClientTimeout
+import httpx
 from litestar import status_codes as status
-from litestar.exceptions import HTTPException
 from osm_fieldwork.enums import DbGeomType
 from osm_fieldwork.update_xlsform import modify_form_for_qfield
 from psycopg import AsyncConnection
@@ -47,12 +45,24 @@ from qfieldcloud_sdk.interfaces import QfcRequestException
 from qfieldcloud_sdk.sdk import (
     FileTransferType,
     JobTypes,
-    OrganizationMemberRole,
     ProjectCollaboratorRole,
 )
 
 from app.config import decrypt_value, encrypt_value, settings
 from app.db.models import DbProject
+from app.errors import (
+    NotFoundError,
+    ServiceError,
+    UnprocessableError,
+    UpstreamError,
+    UpstreamTimeoutError,
+    ValidationError,
+)
+from app.helpers.geometry_utils import (
+    extract_geometry,
+    outline_bbox,
+    stamp_missing_task_ids,
+)
 from app.i18n import _
 from app.projects.project_schemas import ProjectUpdate
 from app.qfield.qfield_deps import qfield_client
@@ -63,7 +73,7 @@ log = logging.getLogger(__name__)
 
 # Slightly longer than the wrapper's QGIS_DISPATCH_TIMEOUT_SECONDS so the
 # server-side timeout fires first with its descriptive error message.
-QGIS_REQUEST_TIMEOUT = ClientTimeout(total=660)
+QGIS_REQUEST_TIMEOUT = httpx.Timeout(660)
 QFC_NAME_SANITIZE_PATTERN = re.compile(r"[^A-Za-z0-9_.-]+")
 
 # Field-TM QField plugin: bundled and sent to the QGIS wrapper on every
@@ -119,82 +129,6 @@ def _build_qfield_plugin_zip_b64() -> Optional[str]:
     return _qfield_plugin_zip_b64
 
 
-@dataclass(slots=True)
-class QFieldProjectResult:
-    """Details returned after QField project creation."""
-
-    qfield_url: str
-    manager_username: Optional[str]
-    manager_password: Optional[str]
-    mapper_username: Optional[str]
-    mapper_password: Optional[str]
-
-
-# ---------------------------------------------------------------------------
-# Geometry helpers
-# ---------------------------------------------------------------------------
-
-
-def _flatten_geom_coords(geom: dict) -> list:
-    """Flatten all coordinates in a GeoJSON geometry to a list of [lon, lat] pairs."""
-    geom_type = geom.get("type", "")
-    coords = geom.get("coordinates", [])
-    if geom_type == "Point":
-        return [coords]
-    if geom_type in ("LineString", "MultiPoint"):
-        return list(coords)
-    if geom_type in ("Polygon", "MultiLineString"):
-        return [c for ring in coords for c in ring]
-    if geom_type == "MultiPolygon":
-        return [c for poly in coords for ring in poly for c in ring]
-    if geom_type == "GeometryCollection":
-        result = []
-        for sub_geom in geom.get("geometries", []):
-            result.extend(_flatten_geom_coords(sub_geom))
-        return result
-    return []
-
-
-def _outline_to_bbox_str(outline: dict) -> str:
-    """Compute a comma-separated bbox string (xmin,ymin,xmax,ymax) from outline.
-
-    The outline may be a raw GeoJSON geometry, a Feature, or a FeatureCollection.
-    """
-    geometry = _extract_geometry(outline)
-    if not geometry:
-        raise HTTPException(
-            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
-            detail=_("Project outline is missing or has no geometry."),
-        )
-    coords = _flatten_geom_coords(geometry)
-    if not coords:
-        raise HTTPException(
-            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
-            detail=_("Project outline geometry has no coordinates."),
-        )
-    lons = [c[0] for c in coords]
-    lats = [c[1] for c in coords]
-    return f"{min(lons)},{min(lats)},{max(lons)},{max(lats)}"
-
-
-def _extract_geometry(geojson_obj: dict) -> Optional[dict]:
-    """Extract the geometry dict from a GeoJSON object of any type."""
-    if not geojson_obj or not isinstance(geojson_obj, dict):
-        return None
-    obj_type = geojson_obj.get("type", "")
-    if obj_type == "FeatureCollection":
-        features = geojson_obj.get("features", [])
-        if features and isinstance(features[0], dict):
-            return features[0].get("geometry", features[0])
-        return None
-    if obj_type == "Feature":
-        return geojson_obj.get("geometry")
-    # Assume it is already a geometry object (has "coordinates")
-    if "coordinates" in geojson_obj:
-        return geojson_obj
-    return None
-
-
 def _dominant_geom_type(data_extract: Optional[dict]) -> DbGeomType:
     """Determine the dominant geometry type from a FeatureCollection."""
     if not data_extract or not isinstance(data_extract, dict):
@@ -229,28 +163,15 @@ def _sanitize_qfc_project_name(name: str) -> str:
     return cleaned or f"FieldTM-project-{getrandbits(32)}"
 
 
-def _build_qfc_service_account_email(username: str) -> str:
-    """Build a non-empty email for QFieldCloud service-account provisioning."""
-    local_part = re.sub(r"[^A-Za-z0-9._+-]+", "-", (username or "").strip()).strip(".-")
-    if not local_part:
-        local_part = "ftm-qfield-user"
-
-    return f"{local_part}@fieldtm.org"
-
-
-# ---------------------------------------------------------------------------
 # Data preparation helpers
-# ---------------------------------------------------------------------------
 
 
 def clean_tags_for_qgis(
     geojson_data: dict,
 ) -> dict:
-    """Clean GeoJSON properties to be compatible with QGIS.
+    """Flatten tags to key=value;... and stringify other non-scalar properties.
 
-    QGIS cannot write nested JSON/list property values back out to GeoJSON.
-    Flatten ``tags`` to ``key=value;...`` and stringify any other non-scalar
-    property values before the wrapper touches the file.
+    QGIS cannot write nested JSON or lists back to GeoJSON.
     """
     if not geojson_data or "features" not in geojson_data:
         return geojson_data
@@ -278,59 +199,59 @@ def _qgis_safe_property_value(key: str, value):
     return json.dumps(value, ensure_ascii=False, separators=(",", ":"), sort_keys=True)
 
 
+def _parse_json_tags(tags):
+    """Return a dict for JSON object strings, else the value unchanged."""
+    if not (isinstance(tags, str) and tags.startswith("{") and tags.endswith("}")):
+        return tags
+    try:
+        parsed = json.loads(tags)
+    except (json.JSONDecodeError, TypeError):
+        return tags
+    return parsed if isinstance(parsed, dict) else tags
+
+
 def _qgis_safe_tags_value(tags) -> str:
     """Normalize the ``tags`` property to a QGIS-safe string."""
-    result = ""
     if not tags:
-        return result
+        return ""
+    tags = _parse_json_tags(tags)
     if isinstance(tags, dict):
-        result = ";".join(f"{k}={v}" for k, v in tags.items())
-    elif isinstance(tags, list):
-        result = json.dumps(tags, ensure_ascii=False, separators=(",", ":"))
-    elif not (isinstance(tags, str) and tags.startswith("{") and tags.endswith("}")):
-        result = str(tags)
-    else:
-        try:
-            tags_dict = json.loads(tags)
-        except (json.JSONDecodeError, TypeError):
-            result = str(tags)
-        else:
-            if isinstance(tags_dict, dict):
-                result = ";".join(f"{k}={v}" for k, v in tags_dict.items())
-            else:
-                result = str(tags)
-    return result
+        return ";".join(f"{k}={v}" for k, v in tags.items())
+    if isinstance(tags, list):
+        return json.dumps(tags, ensure_ascii=False, separators=(",", ":"))
+    return str(tags)
 
 
 def _build_tasks_geojson(project: DbProject) -> dict:
-    """Build a tasks FeatureCollection from project data.
+    """Build tasks from the task plan, falling back to the outline.
 
-    If ``task_areas_geojson`` contains features, use them (and ensure each has
-    a ``task_id``).  If empty/absent, create a single task from the outline.
+    The QField plugin reads ``group`` (the planner's ``assigned_group``);
+    field progress lives in the separate ``tasks_events`` layer.
     """
     task_areas = project.task_areas_geojson
     if task_areas and isinstance(task_areas, dict) and task_areas.get("features"):
-        for idx, feature in enumerate(task_areas["features"], start=1):
-            props = feature.setdefault("properties", {})
-            if "task_id" not in props:
-                props["task_id"] = idx
-        return task_areas
+        # Stored ids are authoritative; stamping covers legacy rows in memory.
+        features = stamp_missing_task_ids(task_areas)["features"]
+    else:
+        geometry = extract_geometry(project.outline)
+        if not geometry:
+            return {"type": "FeatureCollection", "features": []}
+        features = [{"type": "Feature", "geometry": geometry, "properties": {}}]
 
-    # Fallback: single task from outline
-    geometry = _extract_geometry(project.outline)
-    if not geometry:
-        return {"type": "FeatureCollection", "features": []}
-
-    return {
-        "type": "FeatureCollection",
-        "features": [
+    tasks = []
+    for task_id, feature in enumerate(features, start=1):
+        properties = feature.get("properties") or {}
+        tasks.append(
             {
                 "type": "Feature",
-                "geometry": geometry,
-                "properties": {"task_id": 1},
+                "geometry": feature.get("geometry"),
+                "properties": {
+                    "task_id": properties.get("task_id", task_id),
+                    "group": properties.get("assigned_group") or None,
+                },
             }
-        ],
-    }
+        )
+    return {"type": "FeatureCollection", "features": tasks}
 
 
 def _build_features_geojson(project: DbProject) -> dict:
@@ -376,24 +297,8 @@ def _should_open_in_edit_mode(data_extract: Optional[dict]) -> bool:
     return not isinstance(features, list) or len(features) == 0
 
 
-def _resolve_backend_qfc_url(url: str) -> str:
-    """Prefer the internal QFieldCloud URL for local public hostnames.
-
-    In local Docker-based development, backend services cannot resolve browser-facing
-    `*.localhost` hostnames routed via the dev proxy. When that happens, we keep the
-    public URL for user-facing links but route backend API calls through the internal
-    QFieldCloud URL configured in `QFIELDCLOUD_URL`.
-    """
-    return resolve_backend_qfc_url(url)
-
-
 def _resolve_project_qfield_credentials(project: DbProject) -> QFieldCloud | None:
-    """Resolve per-project QField credentials for follow-up operations.
-
-    Uses stored project credentials when all required fields are present.
-    Returns ``None`` when project-level credentials are unavailable so callers
-    can fall back to deployment defaults.
-    """
+    """Return stored project credentials, or None to use deployment defaults."""
     if not all(
         [
             project.external_project_instance_url,
@@ -413,7 +318,7 @@ def _resolve_project_qfield_credentials(project: DbProject) -> QFieldCloud | Non
         )
         return None
 
-    backend_url = _resolve_backend_qfc_url(project.external_project_instance_url)
+    backend_url = resolve_backend_qfc_url(project.external_project_instance_url)
 
     return QFieldCloud(
         qfield_cloud_url=backend_url,
@@ -445,9 +350,57 @@ def get_missing_basemap_attach_config(project: DbProject | None = None) -> list[
     return missing
 
 
-# ---------------------------------------------------------------------------
 # Core: create QField project
-# ---------------------------------------------------------------------------
+
+
+@asynccontextmanager
+async def _generate_qgis_project(
+    db: AsyncConnection,
+    project: DbProject,
+    xlsform_bytes: bytes,
+    form_language: str = "",
+):
+    """Generate the QGIS project via the wrapper; yield a dir with its files."""
+    features_geojson = _build_features_geojson(project)
+    features_geojson = _strip_feature_properties_for_qfield(features_geojson)
+    features_geojson = clean_tags_for_qgis(features_geojson)
+    tasks_geojson = clean_tags_for_qgis(_build_tasks_geojson(project))
+
+    job_id = uuid4()
+    await _insert_qgis_job(db, job_id, xlsform_bytes, features_geojson, tasks_geojson)
+    await db.commit()
+
+    tmp_dir = tempfile.mkdtemp(prefix="qfield_upload_")
+    try:
+        await _call_qgis_wrapper(
+            job_id=str(job_id),
+            title=project.project_name or f"project-{project.id}",
+            description=project.description or "Created by the Field Tasking Manager",
+            author=project.created_by_sub or "Field Tasking Manager",
+            language=form_language,
+            extent=",".join(str(v) for v in outline_bbox(project.outline)),
+            open_in_edit_mode=_should_open_in_edit_mode(project.data_extract_geojson),
+        )
+
+        output_files = await _read_qgis_job_outputs(db, job_id)
+        await db.commit()
+        if not output_files:
+            raise ServiceError(_("QGIS wrapper completed but wrote no output files."))
+
+        for filename, b64_content in output_files.items():
+            target = Path(tmp_dir) / filename
+            target.parent.mkdir(parents=True, exist_ok=True)
+            target.write_bytes(base64.b64decode(b64_content))
+
+        qgz_files = list(Path(tmp_dir).glob("*.qgz"))
+        if not qgz_files:
+            raise ServiceError(_("QGIS wrapper completed but no .qgz file in output."))
+        log.info("QGIS project generated: %s", qgz_files[0].name)
+        yield tmp_dir
+    finally:
+        shutil.rmtree(tmp_dir, ignore_errors=True)
+        await _delete_qgis_job(db, job_id)
+        await db.commit()
 
 
 async def create_qfield_project(
@@ -455,60 +408,27 @@ async def create_qfield_project(
     project: DbProject,
     custom_qfield_creds: QFieldCloud | None = None,
     default_language: str | None = None,
-) -> QFieldProjectResult:
-    """Create QField project in QFieldCloud via the QGIS wrapper service.
+) -> str:
+    """Generate a QGIS project, upload it, and return its QFieldCloud URL.
 
-    Steps:
-        1. Prepare local files (XLSForm, features, tasks).
-        2. Call the QGIS wrapper HTTP service to generate a ``.qgz`` project.
-        3. Create a project on QFieldCloud and upload the generated files.
-        4. Provision manager and mapper service accounts.
-
-    Returns:
-        QFieldProjectResult with URL and credentials.
-
-    Raises:
-        HTTPException: On validation or processing errors.
+    Raises ServiceError on failure.
     """
-    # ── Validate prerequisites ──────────────────────────────────────────
     if not project.outline:
-        raise HTTPException(
-            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
-            detail=_("Project outline is required for QField project creation."),
+        raise UnprocessableError(
+            _("Project outline is required for QField project creation.")
         )
     if not project.xlsform_content:
-        raise HTTPException(
-            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
-            detail=_("XLSForm is required for QField project creation."),
-        )
+        raise UnprocessableError(_("XLSForm is required for QField project creation."))
 
-    # ── Compute derived values ──────────────────────────────────────────
-    bbox_str = _outline_to_bbox_str(project.outline)
-    geom_type = _dominant_geom_type(project.data_extract_geojson)
-
-    # ── Modify XLSForm for QField ──────────────────────────────────────
     form_language, final_form = await modify_form_for_qfield(
         BytesIO(project.xlsform_content),
-        geom_layer_type=geom_type,
+        geom_layer_type=_dominant_geom_type(project.data_extract_geojson),
         default_language=default_language,
     )
     xlsform_bytes = final_form.getvalue()
     if not xlsform_bytes:
-        raise HTTPException(
-            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
-            detail=_("Failed to modify XLSForm for QField."),
-        )
+        raise UnprocessableError(_("Failed to modify XLSForm for QField."))
 
-    # ── Prepare local data ──────────────────────────────────────────────
-    open_in_edit_mode = _should_open_in_edit_mode(project.data_extract_geojson)
-    features_geojson = _build_features_geojson(project)
-    features_geojson = _strip_feature_properties_for_qfield(features_geojson)
-    features_geojson = clean_tags_for_qgis(features_geojson)
-
-    tasks_geojson = _build_tasks_geojson(project)
-    tasks_geojson = clean_tags_for_qgis(tasks_geojson)
-
-    # Persist the QField-modified XLSForm back to DB
     log.debug("Saving QField XLSForm to DB for project %s", project.id)
     await DbProject.update(
         db,
@@ -517,67 +437,86 @@ async def create_qfield_project(
     )
     await db.commit()
 
-    # ── Step 1: Write job inputs to DB and call QGIS wrapper ─────────
-    qgis_project_title = project.project_name or f"project-{project.id}"
-    qgis_project_description = (
-        project.description or "Created by the Field Tasking Manager"
-    )
-    qgis_project_author = project.created_by_sub or "Field Tasking Manager"
-
-    job_id = uuid4()
-    await _insert_qgis_job(db, job_id, xlsform_bytes, features_geojson, tasks_geojson)
-    await db.commit()
-
-    try:
-        await _call_qgis_wrapper(
-            job_id=str(job_id),
-            title=qgis_project_title,
-            description=qgis_project_description,
-            author=qgis_project_author,
-            language=form_language or "",
-            extent=bbox_str,
-            open_in_edit_mode=open_in_edit_mode,
+    async with _generate_qgis_project(
+        db, project, xlsform_bytes, form_language or ""
+    ) as tmp_dir:
+        title = project.project_name or f"project-{project.id}"
+        qfc_project_name = _sanitize_qfc_project_name(
+            f"FieldTM-{title}-{getrandbits(32)}"
+        )
+        return await _upload_to_qfieldcloud(
+            project=project,
+            description=project.description or "Created by the Field Tasking Manager",
+            qfc_project_name=qfc_project_name,
+            final_project_dir=tmp_dir,
+            custom_qfield_creds=custom_qfield_creds,
+            db=db,
         )
 
-        # ── Step 2: Read outputs from DB, upload to QFieldCloud ──────
-        output_files = await _read_qgis_job_outputs(db, job_id)
-        await db.commit()
-        if not output_files:
-            raise HTTPException(
-                status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-                detail=_("QGIS wrapper completed but wrote no output files."),
+
+# Re-sync replaces only the task layers: re-uploading the survey or features
+# GeoPackages would overwrite data mappers already synced to QFieldCloud.
+QFIELD_TASK_LAYER_FILES = frozenset({"tasks.gpkg", "project-area.gpkg"})
+
+
+async def resync_qfield_tasks(db: AsyncConnection, project: DbProject) -> None:
+    """Regenerate the QGIS project and re-upload its task layers to QFieldCloud."""
+    async with _generate_qgis_project(db, project, project.xlsform_content) as tmp_dir:
+        for path in Path(tmp_dir).iterdir():
+            if path.name in QFIELD_TASK_LAYER_FILES:
+                continue
+            if path.is_dir():
+                shutil.rmtree(path)
+            else:
+                path.unlink()
+
+        loop = get_running_loop()
+        creds = _resolve_project_qfield_credentials(project)
+        async with qfield_client(creds) as client:
+            await loop.run_in_executor(
+                None,
+                partial(
+                    client.upload_files,
+                    project_id=project.external_project_id,
+                    upload_type=FileTransferType.PROJECT,
+                    project_path=tmp_dir,
+                    filter_glob="*",
+                    throw_on_error=True,
+                    force=True,
+                ),
             )
 
-        tmp_dir = tempfile.mkdtemp(prefix="qfield_upload_")
+
+async def add_qfield_project_manager(project: DbProject, qfield_username: str) -> None:
+    """Make a QFieldCloud user a project manager, so they can edit it in QGIS."""
+    loop = get_running_loop()
+    creds = _resolve_project_qfield_credentials(project)
+    async with qfield_client(creds) as client:
         try:
-            for filename, b64_content in output_files.items():
-                target = Path(tmp_dir) / filename
-                target.parent.mkdir(parents=True, exist_ok=True)
-                target.write_bytes(base64.b64decode(b64_content))
-
-            qgz_files = list(Path(tmp_dir).glob("*.qgz"))
-            if not qgz_files:
-                raise HTTPException(
-                    status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-                    detail=_("QGIS wrapper completed but no .qgz file in output."),
-                )
-            log.info("QGIS project generated: %s", qgz_files[0].name)
-
-            raw_qfc_project_name = f"FieldTM-{qgis_project_title}-{getrandbits(32)}"
-            qfc_project_name = _sanitize_qfc_project_name(raw_qfc_project_name)
-            return await _upload_to_qfieldcloud(
-                project=project,
-                description=qgis_project_description,
-                qfc_project_name=qfc_project_name,
-                final_project_dir=tmp_dir,
-                custom_qfield_creds=custom_qfield_creds,
-                db=db,
+            await loop.run_in_executor(
+                None,
+                partial(
+                    client.add_project_collaborator,
+                    project.external_project_id,
+                    qfield_username,
+                    ProjectCollaboratorRole.MANAGER,
+                ),
             )
-        finally:
-            shutil.rmtree(tmp_dir, ignore_errors=True)
-    finally:
-        await _delete_qgis_job(db, job_id)
-        await db.commit()
+        except QfcRequestException as exc:
+            log.warning(
+                "Adding QFieldCloud manager %s failed: %s", qfield_username, exc
+            )
+            if exc.response.status_code != status.HTTP_400_BAD_REQUEST:
+                raise UpstreamError(
+                    _("QFieldCloud could not be reached. Try again later.")
+                ) from exc
+            raise ValidationError(
+                _(
+                    "QFieldCloud could not add %(username)s. Check the username, "
+                    "and that they are not already a collaborator."
+                )
+                % {"username": qfield_username}
+            ) from exc
 
 
 async def attach_basemap_to_qfield_project(
@@ -587,9 +526,8 @@ async def attach_basemap_to_qfield_project(
 ) -> None:
     """Attach an MBTiles basemap to an existing QField project via QGIS wrapper."""
     if not project.external_project_id:
-        raise HTTPException(
-            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
-            detail=_("QField project ID is missing; cannot attach basemap."),
+        raise UnprocessableError(
+            _("QField project ID is missing; cannot attach basemap.")
         )
 
     custom_qfield_creds = _resolve_project_qfield_credentials(project)
@@ -624,9 +562,8 @@ async def attach_basemap_to_qfield_project(
         output_files = await _read_qgis_job_outputs(db, job_id)
         await db.commit()
         if not output_files:
-            raise HTTPException(
-                status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-                detail=_("Basemap attach completed but produced no project files."),
+            raise ServiceError(
+                _("Basemap attach completed but produced no project files.")
             )
 
         upload_dir = tempfile.mkdtemp(prefix="qfield_basemap_upload_")
@@ -734,6 +671,39 @@ async def _delete_qgis_job(db: AsyncConnection, job_id) -> None:
     log.debug("Deleted QGIS job %s", job_id)
 
 
+async def _poll_job_status(
+    *,
+    loop,
+    client,
+    job_id: str,
+    attempt: int,
+    poll_interval: float,
+    poll_timeout: float,
+) -> Optional[str]:
+    """Poll a QFC job until it finishes or fails, returning the last status seen."""
+    last_status: Optional[str] = None
+    elapsed = 0.0
+    while elapsed < poll_timeout:
+        await asyncio.sleep(poll_interval)
+        elapsed += poll_interval
+        try:
+            status_resp = await loop.run_in_executor(
+                None, partial(client.job_status, job_id)
+            )
+        except Exception as exc:
+            log.warning(
+                "QFC job_status failed on attempt %d for job %s: %s",
+                attempt,
+                job_id,
+                exc,
+            )
+            continue
+        last_status = status_resp.get("status")
+        if last_status in ("finished", "failed"):
+            break
+    return last_status
+
+
 async def _wait_for_projectfile_processing(
     *,
     loop,
@@ -743,13 +713,10 @@ async def _wait_for_projectfile_processing(
     poll_interval: float = 2.0,
     poll_timeout: float = 180.0,
 ) -> None:
-    """Trigger process_projectfile, poll until it finishes, retry on failure.
+    """Trigger projectfile processing, poll for completion, and retry failures.
 
-    QFieldCloud auto-enqueues a process_projectfile job when the .qgz is
-    uploaded, but the qfield-app gunicorn worker can drop in-flight requests
-    when it rotates on max-requests. That leaves the job seeing an incomplete
-    project (e.g. missing .qgz) and silently no-oping. We explicitly trigger
-    with force=True and poll, retrying if the job ends in ``failed``.
+    Gunicorn worker rotation can interrupt uploads or auto-enqueued jobs,
+    leaving an incomplete project. Force processing after all files are uploaded.
     """
     last_status: Optional[str] = None
     for attempt in range(1, attempts + 1):
@@ -771,37 +738,27 @@ async def _wait_for_projectfile_processing(
             )
             continue
 
-        elapsed = 0.0
-        while elapsed < poll_timeout:
-            await asyncio.sleep(poll_interval)
-            elapsed += poll_interval
-            try:
-                status_resp = await loop.run_in_executor(
-                    None, partial(client.job_status, job_id)
-                )
-            except Exception as exc:
-                log.warning(
-                    "QFC job_status failed on attempt %d for job %s: %s",
-                    attempt,
-                    job_id,
-                    exc,
-                )
-                continue
-            last_status = status_resp.get("status")
-            if last_status == "finished":
-                log.info(
-                    "QFC process_projectfile finished on attempt %d for project %s",
-                    attempt,
-                    api_project_id,
-                )
-                return
-            if last_status == "failed":
-                log.warning(
-                    "QFC process_projectfile failed on attempt %d for project %s",
-                    attempt,
-                    api_project_id,
-                )
-                break
+        last_status = await _poll_job_status(
+            loop=loop,
+            client=client,
+            job_id=job_id,
+            attempt=attempt,
+            poll_interval=poll_interval,
+            poll_timeout=poll_timeout,
+        )
+        if last_status == "finished":
+            log.info(
+                "QFC process_projectfile finished on attempt %d for project %s",
+                attempt,
+                api_project_id,
+            )
+            return
+        if last_status == "failed":
+            log.warning(
+                "QFC process_projectfile failed on attempt %d for project %s",
+                attempt,
+                api_project_id,
+            )
         else:
             log.warning(
                 "QFC process_projectfile timed out on attempt %d for project %s "
@@ -811,13 +768,12 @@ async def _wait_for_projectfile_processing(
                 last_status,
             )
 
-    raise HTTPException(
-        status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-        detail=_(
+    raise ServiceError(
+        _(
             "QFieldCloud did not finish processing the project file after "
             "%(attempts)d attempts (last status: %(status)s)."
         )
-        % {"attempts": attempts, "status": last_status or "unknown"},
+        % {"attempts": attempts, "status": last_status or "unknown"}
     )
 
 
@@ -833,11 +789,9 @@ async def _call_qgis_wrapper(  # noqa: PLR0913
     endpoint: str = "/",
     qfield_cloud: QFieldCloud | None = None,
 ) -> None:
-    """POST to the QGIS wrapper to trigger project generation.
+    """Request project generation using a job_id and processing parameters.
 
-    The wrapper reads input files from and writes output files to the
-    ``qgis_jobs`` table in the shared database.  Only the job_id and
-    processing parameters are sent via HTTP.
+    Input and output files are exchanged through the shared qgis_jobs table.
     """
     qgis_url = settings.QFIELDCLOUD_QGIS_URL
     payload = {
@@ -863,31 +817,24 @@ async def _call_qgis_wrapper(  # noqa: PLR0913
 
     log.info("Calling QGIS wrapper at %s for project '%s'", qgis_url, title)
 
-    async with (
-        ClientSession(timeout=QGIS_REQUEST_TIMEOUT) as session,
-        session.post(f"{qgis_url}{endpoint}", json=payload) as response,
-    ):
-        body = await response.text()
-        if response.status != status.HTTP_200_OK:
-            log.error("QGIS wrapper returned %s: %s", response.status, body)
-            raise HTTPException(
-                status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-                detail=_("QGIS project generation failed: %(error)s") % {"error": body},
-            )
-        try:
-            result = json.loads(body)
-        except json.JSONDecodeError as exc:
-            raise HTTPException(
-                status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-                detail=_("QGIS wrapper returned invalid JSON."),
-            ) from exc
-        if result.get("status") != "success":
-            msg = result.get("message", "Unknown error")
-            log.error("QGIS wrapper reported failure: %s", msg)
-            raise HTTPException(
-                status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-                detail=_("QGIS project generation failed: %(error)s") % {"error": msg},
-            )
+    async with httpx.AsyncClient(timeout=QGIS_REQUEST_TIMEOUT) as client:
+        response = await client.post(f"{qgis_url}{endpoint}", json=payload)
+    body = response.text
+    if response.status_code != status.HTTP_200_OK:
+        log.error("QGIS wrapper returned %s: %s", response.status_code, body)
+        raise ServiceError(
+            _("QGIS project generation failed: %(error)s") % {"error": body}
+        )
+    try:
+        result = json.loads(body)
+    except json.JSONDecodeError as exc:
+        raise ServiceError(_("QGIS wrapper returned invalid JSON.")) from exc
+    if result.get("status") != "success":
+        msg = result.get("message", "Unknown error")
+        log.error("QGIS wrapper reported failure: %s", msg)
+        raise ServiceError(
+            _("QGIS project generation failed: %(error)s") % {"error": msg}
+        )
 
     log.debug("QGIS wrapper call succeeded for job %s", job_id)
 
@@ -895,77 +842,22 @@ async def _call_qgis_wrapper(  # noqa: PLR0913
 async def _download_file_for_qfield_upload(url: str, destination: Path) -> None:
     """Download a remote file directly to disk for QFieldCloud upload."""
     async with (
-        ClientSession(timeout=ClientTimeout(total=600)) as session,
-        session.get(url) as response,
+        httpx.AsyncClient(timeout=600, follow_redirects=True) as client,
+        client.stream("GET", url) as response,
     ):
-        if response.status != status.HTTP_200_OK:
-            raise HTTPException(
-                status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-                detail=(
-                    _(
-                        "Failed to download basemap MBTiles for upload "
-                        "(HTTP %(status)s)."
-                    )
-                    % {"status": response.status}
-                ),
+        if response.status_code != status.HTTP_200_OK:
+            raise ServiceError(
+                _("Failed to download basemap MBTiles for upload (HTTP %(status)s).")
+                % {"status": response.status_code}
             )
 
         with destination.open("wb") as output:
-            async for chunk in response.content.iter_chunked(1024 * 1024):
+            async for chunk in response.aiter_bytes(1024 * 1024):
                 if chunk:
                     output.write(chunk)
 
     if not destination.exists() or destination.stat().st_size == 0:
-        raise HTTPException(
-            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail=_("Downloaded basemap MBTiles is empty."),
-        )
-
-
-async def _create_qfc_user(username: str, password: str, client) -> bool:
-    """Create a QFieldCloud user via the SDK (POST /api/v1/users/).
-
-    Returns True when the user is created (201) or already exists (409).
-    Returns False and logs a warning when the endpoint is unavailable (404/405)
-    or the service account lacks staff permission (403).  Both cases are soft
-    failures: caller skips collaborator provisioning but continues.
-    """
-    loop = get_running_loop()
-    email = _build_qfc_service_account_email(username)
-    try:
-        await loop.run_in_executor(
-            None,
-            partial(client.create_user, username, password, email, exist_ok=True),
-        )
-        log.info("QFC user '%s' created or already exists", username)
-        return True
-    except QfcRequestException as exc:
-        status_code = exc.response.status_code
-        if status_code in (
-            status.HTTP_404_NOT_FOUND,
-            status.HTTP_405_METHOD_NOT_ALLOWED,
-        ):
-            log.warning(
-                "QFC user creation API not available "
-                "(upgrade QFieldCloud to enable automated account provisioning)"
-            )
-            return False
-        if status_code == status.HTTP_403_FORBIDDEN:
-            log.warning(
-                "QFC service account lacks staff permission for user creation; "
-                "ensure the account has is_staff=True in QFieldCloud"
-            )
-            return False
-        log.warning(
-            "Unexpected QFC user creation response %s for '%s': %s",
-            status_code,
-            username,
-            exc,
-        )
-        return False
-    except Exception as exc:
-        log.warning("QFC user creation call failed for '%s': %s", username, exc)
-        return False
+        raise ServiceError(_("Downloaded basemap MBTiles is empty."))
 
 
 async def _upload_to_qfieldcloud(
@@ -976,19 +868,18 @@ async def _upload_to_qfieldcloud(
     final_project_dir: str,
     custom_qfield_creds: QFieldCloud | None,
     db: AsyncConnection,
-) -> QFieldProjectResult:
-    """Create a QFieldCloud project, upload files, and provision manager/mapper users.
+) -> str:
+    """Create a public QFieldCloud project, upload files, and return its URL.
 
-    Returns a QFieldProjectResult with the project URL and credentials.
+    Any QFieldCloud user can open the project and sync data as an editor, so
+    mappers need no invites or shared accounts.
     """
     loop = get_running_loop()
 
     log.info("Creating QFieldCloud project: %s", qfc_project_name)
     async with qfield_client(custom_qfield_creds) as client:
-        # Determine the owner (the authenticated user, or a configured org)
         qfc_owner = _resolve_qfc_owner(client, custom_qfield_creds)
 
-        # Create project (sync SDK call --> run in executor)
         qfield_project = await loop.run_in_executor(
             None,
             partial(
@@ -997,15 +888,25 @@ async def _upload_to_qfieldcloud(
                 owner=qfc_owner,
                 description=description,
                 is_public=True,
+                public_collaborator_role=ProjectCollaboratorRole.EDITOR,
             ),
         )
         log.debug("QFieldCloud project created: %s", qfield_project)
 
         api_project_id = qfield_project.get("id")
-        api_project_owner = qfield_project.get("owner") or qfc_owner
 
         try:
-            # Upload files (sync SDK call --> run in executor)
+            # Only managers may replace project files. The SDK has no argument for this.
+            await loop.run_in_executor(
+                None,
+                partial(
+                    client._request,
+                    "PATCH",
+                    f"projects/{api_project_id}",
+                    {"has_restricted_projectfiles": True},
+                ),
+            )
+
             log.info(f"Uploading files to QFieldCloud project {qfc_project_name}")
             upload_info = await loop.run_in_executor(
                 None,
@@ -1021,11 +922,7 @@ async def _upload_to_qfieldcloud(
             )
             log.debug("Upload complete: %s", upload_info)
 
-            # The qfield-app's gunicorn worker can rotate on max-requests
-            # mid-upload, dropping the in-flight .qgz upload or the
-            # auto-enqueued process_projectfile job. Re-trigger explicitly
-            # and poll, retrying on failure, so we don't end up with a
-            # half-processed project the user cannot open in QField.
+            # Retry processing after uploads in case worker rotation interrupted it.
             await _wait_for_projectfile_processing(
                 loop=loop,
                 client=client,
@@ -1043,214 +940,37 @@ async def _upload_to_qfieldcloud(
                 )
             except Exception:
                 log.warning("Failed to clean up QFieldCloud project %s", api_project_id)
-            raise HTTPException(
-                status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
-                detail=_("Failed to upload files to QFieldCloud: %(error)s")
-                % {"error": e},
+            raise UnprocessableError(
+                _("Failed to upload files to QFieldCloud: %(error)s") % {"error": e}
             ) from e
-
-        # Provision per-project service accounts via the QFC admin API.
-        # _create_qfc_user returns False (and logs a warning) when the API is
-        # unavailable or the service account lacks staff permission, so these
-        # calls degrade gracefully on older QFieldCloud instances.
-        manager_username, manager_password = await _provision_project_user(
-            loop=loop,
-            client=client,
-            api_project_id=api_project_id,
-            api_project_owner=api_project_owner,
-            username=f"ftm_manager_{project.id}",
-            role=ProjectCollaboratorRole.MANAGER,
-            role_label="manager",
-        )
-        mapper_username, mapper_password = await _provision_project_user(
-            loop=loop,
-            client=client,
-            api_project_id=api_project_id,
-            api_project_owner=api_project_owner,
-            username=f"ftm_mapper_{project.id}",
-            role=ProjectCollaboratorRole.EDITOR,
-            role_label="mapper",
-        )
-        if not manager_username:
-            log.info(
-                "QField service-account provisioning skipped for %s",
-                (
-                    custom_qfield_creds.qfield_cloud_url
-                    if custom_qfield_creds
-                    else "default instance"
-                ),
-            )
 
     # Prefer a canonical URL returned by QFieldCloud, otherwise fall back to
     # the instance root instead of guessing an internal route.
     qfield_url = _resolve_qfield_project_url(qfield_project, custom_qfield_creds)
 
-    # Store QField project details and mapper credentials in the DB
     update_payload = ProjectUpdate(
         external_project_id=api_project_id,
         external_project_instance_url=qfield_url,
     )
-    if mapper_username and mapper_password:
-        update_payload.external_project_username = mapper_username
+    # Keep custom credentials so later resyncs, basemaps and exports reach
+    # the same instance; deployment defaults need nothing stored.
+    if custom_qfield_creds:
+        update_payload.external_project_username = custom_qfield_creds.qfield_cloud_user
         update_payload.external_project_password_encrypted = encrypt_value(
-            mapper_password
+            custom_qfield_creds.qfield_cloud_password
         )
     await DbProject.update(db, project.id, update_payload)
     await db.commit()
     log.info("QFieldCloud project created: %s", qfield_url)
 
-    return QFieldProjectResult(
-        qfield_url=qfield_url,
-        manager_username=manager_username,
-        manager_password=manager_password,
-        mapper_username=mapper_username,
-        mapper_password=mapper_password,
-    )
-
-
-async def _provision_project_user(
-    *,
-    loop,
-    client,
-    api_project_id: str,
-    api_project_owner: str,
-    username: str,
-    role: ProjectCollaboratorRole,
-    role_label: str,
-) -> tuple[Optional[str], Optional[str]]:
-    """Create a QFieldCloud user and add them to the project.
-
-    Returns (username, password) on success, (None, None) if creation failed.
-    """
-    password = token_urlsafe(16)
-    created = await _create_qfc_user(username, password, client)
-    if not created:
-        log.warning(
-            "Could not create QFC %s user '%s'; skipping collaborator assignment.",
-            role_label,
-            username,
-        )
-        return None, None
-
-    try:
-        if _is_org_owned_project(api_project_owner, getattr(client, "username", None)):
-            await _ensure_org_membership(
-                loop=loop,
-                client=client,
-                organization=api_project_owner,
-                username=username,
-            )
-
-        await loop.run_in_executor(
-            None,
-            partial(
-                client.add_project_collaborator,
-                api_project_id,
-                username,
-                role,
-            ),
-        )
-        log.info(
-            "Added QFC %s '%s' to project %s", role_label, username, api_project_id
-        )
-    except Exception as exc:
-        log.warning(
-            "Could not add '%s' as %s to project %s: %s",
-            username,
-            role_label,
-            api_project_id,
-            exc,
-        )
-        return None, None
-
-    if not await _project_has_collaborator(
-        loop=loop,
-        client=client,
-        api_project_id=api_project_id,
-        username=username,
-    ):
-        log.warning(
-            "QField project %s does not list '%s' as a collaborator after add; "
-            "withholding %s credentials.",
-            api_project_id,
-            username,
-            role_label,
-        )
-        return None, None
-
-    return username, password
-
-
-def _is_org_owned_project(project_owner: str, client_username: str | None) -> bool:
-    """Whether the project owner is an organization rather than the auth user."""
-    return bool(project_owner and client_username and project_owner != client_username)
-
-
-async def _ensure_org_membership(
-    *,
-    loop,
-    client,
-    organization: str,
-    username: str,
-) -> None:
-    """Ensure a user is a member of the owning organization."""
-    members = await loop.run_in_executor(
-        None,
-        partial(client.get_organization_members, organization),
-    )
-    if any(member.get("member") == username for member in members):
-        return
-
-    try:
-        await loop.run_in_executor(
-            None,
-            partial(
-                client.add_organization_member,
-                organization,
-                username,
-                OrganizationMemberRole.MEMBER,
-                False,
-            ),
-        )
-    except QfcRequestException as exc:
-        # QFieldCloud returns 404 with "User matching query does not exist."
-        # when the username has no QFC account. Surface that to callers as a
-        # clean "user not found" so they can render a friendly message.
-        if exc.response.status_code == status.HTTP_404_NOT_FOUND:
-            raise HTTPException(
-                status_code=status.HTTP_404_NOT_FOUND,
-                detail=_("User '%(username)s' does not exist on QFieldCloud.")
-                % {"username": username},
-            ) from exc
-        raise
-    log.info("Added QFC user '%s' to organization '%s'", username, organization)
-
-
-async def _project_has_collaborator(
-    *,
-    loop,
-    client,
-    api_project_id: str,
-    username: str,
-) -> bool:
-    """Confirm the project collaborator was persisted by QFieldCloud."""
-    collaborators = await loop.run_in_executor(
-        None,
-        partial(client.get_project_collaborators, api_project_id),
-    )
-    return any(collab.get("collaborator") == username for collab in collaborators)
+    return qfield_url
 
 
 def _resolve_qfc_owner(client, custom_creds: QFieldCloud | None) -> str:
-    """Resolve the QFieldCloud project owner.
+    """Choose the project owner.
 
-    With custom creds (user-supplied account on the official or a self-hosted
-    instance) we IGNORE the deployment's QFIELDCLOUD_PROJECT_OWNER setting,
-    since it points at our own org (e.g. "hotosm"). Prefer the org name the
-    user provided, otherwise fall back to their authenticated username.
-
-    Without custom creds (the default deployment flow), keep the existing
-    behaviour: prefer QFIELDCLOUD_PROJECT_OWNER, then the authenticated user.
+    Custom credentials use their organisation or username; deployment
+    credentials use QFIELDCLOUD_PROJECT_OWNER or the authenticated user.
     """
     client_username = getattr(client, "username", None)
 
@@ -1272,7 +992,6 @@ def _resolve_qfc_owner(client, custom_creds: QFieldCloud | None) -> str:
 def _qfield_base_url(custom_creds: QFieldCloud | None) -> str:
     """Build the external QFieldCloud base UI URL."""
     if custom_creds and custom_creds.qfield_cloud_url:
-        # Strip the /api/v1/ suffix and trailing slashes
         base = custom_creds.qfield_cloud_url.rstrip("/")
         if base.endswith("/api/v1"):
             base = base[: -len("/api/v1")]
@@ -1314,106 +1033,13 @@ def _resolve_qfield_project_url(
     return base
 
 
-# ---------------------------------------------------------------------------
-# Collaborator management
-# ---------------------------------------------------------------------------
-
-
-async def add_qfc_project_collaborator(
-    client,
-    qfc_project_id: str,
-    username: str,
-    role: ProjectCollaboratorRole,
-) -> None:
-    """Add a user as a collaborator to a QFieldCloud project.
-
-    Handles org-owned projects by ensuring org membership first.
-    Raises HTTPException on failure.
-    """
-    loop = get_running_loop()
-
-    try:
-        project = await loop.run_in_executor(
-            None, partial(client.get_project, qfc_project_id)
-        )
-    except Exception as exc:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail=_("QFieldCloud project '%(project_id)s' not found.")
-            % {"project_id": qfc_project_id},
-        ) from exc
-
-    owner = project.get("owner", "")
-    client_username = getattr(client, "username", None)
-
-    if _is_org_owned_project(owner, client_username):
-        try:
-            await _ensure_org_membership(
-                loop=loop,
-                client=client,
-                organization=owner,
-                username=username,
-            )
-        except HTTPException:
-            # _ensure_org_membership already raises a user-friendly HTTPException
-            # for the "user does not exist" case; preserve it verbatim.
-            raise
-        except Exception as exc:
-            raise HTTPException(
-                status_code=status.HTTP_403_FORBIDDEN,
-                detail=(
-                    _(
-                        "Project belongs to organization '%(owner)s'. "
-                        "Could not add '%(username)s' to the organization: "
-                        "%(error)s"
-                    )
-                    % {"owner": owner, "username": username, "error": exc}
-                ),
-            ) from exc
-
-    try:
-        await loop.run_in_executor(
-            None,
-            partial(client.add_project_collaborator, qfc_project_id, username, role),
-        )
-    except QfcRequestException as exc:
-        status_code = exc.response.status_code
-        if status_code == status.HTTP_404_NOT_FOUND:
-            raise HTTPException(
-                status_code=status.HTTP_404_NOT_FOUND,
-                detail=_("User '%(username)s' does not exist on QFieldCloud.")
-                % {"username": username},
-            ) from exc
-        if status_code == status.HTTP_409_CONFLICT:
-            raise HTTPException(
-                status_code=status.HTTP_409_CONFLICT,
-                detail=_(
-                    "User '%(username)s' is already a collaborator on this project."
-                )
-                % {"username": username},
-            ) from exc
-        raise HTTPException(
-            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
-            detail=_("Failed to add collaborator: %(exc)s") % {"exc": exc},
-        ) from exc
-
-    log.info(
-        "Added QFC user '%s' to project '%s' with role '%s'",
-        username,
-        qfc_project_id,
-        role,
-    )
-
-
-# ---------------------------------------------------------------------------
 # Credential testing
-# ---------------------------------------------------------------------------
 
 
 async def qfc_credentials_test(qfc_creds: QFieldCloud):
     """Test QFieldCloud credentials by attempting to open a session.
 
-    Returns HTTP 200 if credentials are valid, otherwise raises HTTPException.
+    Returns HTTP 200 if credentials are valid, otherwise raises ServiceError.
     """
     try:
         creds = QFieldCloud(
@@ -1427,44 +1053,10 @@ async def qfc_credentials_test(qfc_creds: QFieldCloud):
     except Exception as e:
         msg = f"QFieldCloud credential test failed: {e}"
         log.debug(msg)
-        raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST,
-            detail=_("QFieldCloud credentials are invalid."),
-        ) from e
+        raise ValidationError(_("QFieldCloud credentials are invalid.")) from e
 
 
-# ---------------------------------------------------------------------------
-# Delete QFieldCloud project
-# ---------------------------------------------------------------------------
-
-
-async def delete_qfield_project(db: AsyncConnection, project_id: int) -> str:
-    """Delete a project from QFieldCloud using the stored ``external_project_id``."""
-    project = await DbProject.one(db, project_id)
-
-    qfield_project_id = project.external_project_id
-    if not qfield_project_id:
-        return f"No QField project id set for project ID {project_id}"
-
-    loop = get_running_loop()
-    async with qfield_client() as client:
-        try:
-            await loop.run_in_executor(
-                None,
-                partial(client.delete_project, qfield_project_id),
-            )
-        except Exception:
-            return (
-                f"QField project {qfield_project_id} not found "
-                f"(may already be deleted)."
-            )
-
-    return f"Project {project_id} deleted from QFieldCloud."
-
-
-# ---------------------------------------------------------------------------
 # Export project data as GeoJSON
-# ---------------------------------------------------------------------------
 
 
 # Polling cadence for the QFieldCloud ``package`` job.  Packaging usually
@@ -1473,7 +1065,7 @@ async def delete_qfield_project(db: AsyncConnection, project_id: int) -> str:
 _EXPORT_POLL_INTERVAL = 2.0
 _EXPORT_POLL_TIMEOUT = 300.0
 # Timeout for the GPKG→GeoJSON wrapper call (large gpkgs can take a while).
-_GPKG_CONVERT_TIMEOUT = ClientTimeout(total=600)
+_GPKG_CONVERT_TIMEOUT = httpx.Timeout(600)
 # Name of the QGIS layer that holds the survey submissions in every FTM
 # project file (see src/qfield/field_project.py).
 SURVEY_LAYER_NAME = "survey"
@@ -1483,30 +1075,19 @@ async def export_qfield_project_geojson(
     db: AsyncConnection,
     project: DbProject,
 ) -> dict:
-    """Export a QFieldCloud project's data as a GeoJSON FeatureCollection.
+    """Package the latest QFieldCloud data and convert its GeoPackages to GeoJSON.
 
-    Steps:
-        1. Trigger a ``package`` job on QFieldCloud (force=True so the latest
-           submissions are picked up).
-        2. Poll until the job finishes.
-        3. Download every ``*.gpkg`` from the resulting package.
-        4. POST each .gpkg to the QGIS wrapper's ``/export`` endpoint, which
-           returns one FeatureCollection per layer (reprojected to EPSG:4326).
-        5. Merge all features into a single FeatureCollection, tagging each
-           feature with a ``_layer`` property so downstream tools can split it.
+    The QGIS wrapper reprojects to EPSG:4326. Features are merged into one
+    FeatureCollection with a _layer property identifying each source layer.
     """
     if not project.external_project_id:
-        raise HTTPException(
-            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
-            detail=_("This project is not linked to a QFieldCloud project."),
+        raise UnprocessableError(
+            _("This project is not linked to a QFieldCloud project.")
         )
 
     qgis_url = (settings.QFIELDCLOUD_QGIS_URL or "").strip()
     if not qgis_url:
-        raise HTTPException(
-            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail=_("QFIELDCLOUD_QGIS_URL is not configured."),
-        )
+        raise ServiceError(_("QFIELDCLOUD_QGIS_URL is not configured."))
 
     custom_creds = _resolve_project_qfield_credentials(project)
     api_project_id = str(project.external_project_id)
@@ -1532,20 +1113,14 @@ async def export_qfield_project_geojson(
 
             gpkg_paths = sorted(Path(download_dir).rglob("*.gpkg"))
             if not gpkg_paths:
-                raise HTTPException(
-                    status_code=status.HTTP_404_NOT_FOUND,
-                    detail=_(
-                        "No GeoPackage files were found in the QFieldCloud package."
-                    ),
+                raise NotFoundError(
+                    _("No GeoPackage files were found in the QFieldCloud package.")
                 )
 
             survey_features: list[dict] = []
             for gpkg_path in gpkg_paths:
                 layers = await _convert_gpkg_via_wrapper(qgis_url, gpkg_path)
-                # FTM consistently names the survey-submission layer "survey"
-                # (see src/qfield/field_project.py).  Everything else - task
-                # areas, XLSForm choice lists, per-task offline data files -
-                # is noise from a "give me my survey data" perspective.
+                # Export only submissions; omit task areas and form choice layers.
                 survey_fc = layers.get(SURVEY_LAYER_NAME)
                 if not survey_fc:
                     continue
@@ -1554,12 +1129,11 @@ async def export_qfield_project_geojson(
             shutil.rmtree(download_dir, ignore_errors=True)
 
     if not survey_features:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail=_(
+        raise NotFoundError(
+            _(
                 "No survey data found in the QFieldCloud package. "
                 "Mappers may not have submitted any responses yet."
-            ),
+            )
         )
 
     return {"type": "FeatureCollection", "features": survey_features}
@@ -1578,10 +1152,7 @@ async def _wait_for_package_job(
     )
     job_id = job.get("id")
     if not job_id:
-        raise HTTPException(
-            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail=_("QFieldCloud did not return a package job id."),
-        )
+        raise ServiceError(_("QFieldCloud did not return a package job id."))
 
     elapsed = 0.0
     last_status: Optional[str] = None
@@ -1595,18 +1166,14 @@ async def _wait_for_package_job(
         if last_status == "finished":
             return
         if last_status == "failed":
-            raise HTTPException(
-                status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-                detail=_("QFieldCloud failed to package the project."),
-            )
+            raise ServiceError(_("QFieldCloud failed to package the project."))
 
-    raise HTTPException(
-        status_code=status.HTTP_504_GATEWAY_TIMEOUT,
-        detail=_(
+    raise UpstreamTimeoutError(
+        _(
             "Timed out waiting for QFieldCloud to package the project "
             "(last status: %(status)s)."
         )
-        % {"status": last_status or "unknown"},
+        % {"status": last_status or "unknown"}
     )
 
 
@@ -1614,26 +1181,20 @@ async def _convert_gpkg_via_wrapper(qgis_url: str, gpkg_path: Path) -> dict:
     """POST a .gpkg to the QGIS wrapper's /export endpoint, return its layers dict."""
     gpkg_bytes = gpkg_path.read_bytes()
     headers = {"Content-Type": "application/octet-stream"}
-    async with (
-        ClientSession(timeout=_GPKG_CONVERT_TIMEOUT) as session,
-        session.post(
-            f"{qgis_url.rstrip('/')}/export",
-            data=gpkg_bytes,
-            headers=headers,
-        ) as response,
-    ):
-        body = await response.text()
-        if response.status != status.HTTP_200_OK:
-            log.error("QGIS wrapper /export returned %s: %s", response.status, body)
-            raise HTTPException(
-                status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-                detail=_("GeoPackage conversion failed: %(error)s") % {"error": body},
-            )
-        try:
-            payload = json.loads(body)
-        except json.JSONDecodeError as exc:
-            raise HTTPException(
-                status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-                detail=_("QGIS wrapper returned invalid JSON for /export."),
-            ) from exc
+    async with httpx.AsyncClient(timeout=_GPKG_CONVERT_TIMEOUT) as client:
+        response = await client.post(
+            f"{qgis_url.rstrip('/')}/export", content=gpkg_bytes, headers=headers
+        )
+    body = response.text
+    if response.status_code != status.HTTP_200_OK:
+        log.error("QGIS wrapper /export returned %s: %s", response.status_code, body)
+        raise ServiceError(
+            _("GeoPackage conversion failed: %(error)s") % {"error": body}
+        )
+    try:
+        payload = json.loads(body)
+    except json.JSONDecodeError as exc:
+        raise ServiceError(
+            _("QGIS wrapper returned invalid JSON for /export.")
+        ) from exc
     return payload.get("layers", {}) or {}

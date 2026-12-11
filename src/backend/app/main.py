@@ -28,11 +28,13 @@ from psycopg import AsyncConnection
 from psycopg.rows import tuple_row
 
 from app.__version__ import __version__
+from app.auth.auth_deps import get_local_admin_auth_user
 from app.auth.auth_routes import auth_router
 from app.central.central_routes import central_router
 from app.config import AuthProvider, MonitoringTypes, settings
 from app.db.database import close_db_connection_pool, db_conn, get_db_connection_pool
 from app.db.models import DbUser
+from app.errors import ServiceError
 from app.helpers.helper_routes import helper_router
 from app.htmx.htmx_routes import htmx_router
 from app.i18n import (
@@ -53,7 +55,10 @@ from app.monitoring import (
     set_otel_tracer,
     set_sentry_otel_tracer,
 )
-from app.projects.project_crud import read_and_insert_xlsforms
+from app.projects.mapping_apps import get_mapping_app
+from app.projects.project_crud import fail_stale_jobs, read_and_insert_xlsforms
+from app.projects.project_routes import project_router
+from app.projects.task_plan_routes import task_plan_router
 from app.qfield.qfield_routes import qfield_router
 
 log = logging.getLogger(__name__)
@@ -74,23 +79,33 @@ async def server_init(server: Litestar) -> None:
 
     This sets up:
     - XLSForm templates in the db.
+    - Failing jobs left running by a restart.
     - Database entries for reverse geocoding.
     """
     log.debug("Starting up Litestar server")
+    if settings.AUTH_PROVIDER == AuthProvider.DISABLED:
+        log.warning(
+            "AUTH_PROVIDER=disabled: every request is treated as the local "
+            "admin. Never use this setting on a public server!"
+        )
 
     async with server.state.db_pool.connection() as conn:
         log.debug("Reading XLSForms from DB")
         await read_and_insert_xlsforms(conn, xlsforms_path)
+        await fail_stale_jobs(conn)
         log.debug("Initialising reverse geocoding database")
         async with AsyncNearestCity(conn):
             pass
 
 
 async def create_local_admin_user(server: Litestar) -> None:
-    """Init admin user on application startup."""
+    """Init the local admin user when auth is disabled."""
+    if settings.AUTH_PROVIDER != AuthProvider.DISABLED:
+        return
+    local_admin = get_local_admin_auth_user()
     admin_user = DbUser(
-        sub="custom|1",
-        username="localadmin",
+        sub=local_admin.sub,
+        username=local_admin.username,
         is_admin=True,
         name="Admin",
         email_address="admin@field-tm.dev",
@@ -166,10 +181,11 @@ def _htmx_exception_handler(request: Request, exc: Exception) -> Response:
 
     # Determine error message
     user_msg = _("An unexpected error occurred. Please contact an admin.")
-    if isinstance(exc, HTTPException):
+    if isinstance(exc, HTTPException | ServiceError):
+        detail = exc.detail if isinstance(exc, HTTPException) else exc.message
         if exc.status_code < HTTP_500_INTERNAL_SERVER_ERROR:
             # Show specific details for client errors (4xx)
-            user_msg = str(exc.detail) if exc.detail else user_msg
+            user_msg = str(detail) if detail else user_msg
         status_code = exc.status_code
     else:
         status_code = status.HTTP_500_INTERNAL_SERVER_ERROR
@@ -337,6 +353,7 @@ def _configure_template_engine(engine: JinjaTemplateEngine) -> None:
     engine.engine.globals["current_dir"] = get_current_dir
     engine.engine.globals["supported_locales"] = SUPPORTED_LOCALES
     engine.engine.globals["locale_labels"] = LOCALE_LABELS
+    engine.engine.globals["mapping_app"] = get_mapping_app
 
     hanko_public_url = settings.HANKO_PUBLIC_URL or settings.HANKO_API_URL or ""
     engine.engine.globals["hanko_public_url"] = hanko_public_url
@@ -348,10 +365,13 @@ def _configure_template_engine(engine: JinjaTemplateEngine) -> None:
         frontend_url = f"https://{settings.FTM_DOMAIN}"
     engine.engine.globals["frontend_url"] = frontend_url
 
-    # Login page URL. Explicit LOGIN_URL override wins; otherwise derive the
-    # centralized login app from the public Hanko URL.
+    # Login page URL. Explicit LOGIN_URL override wins; otherwise bundled
+    # (self-hosted) Hanko uses Field-TM's own /login page, which embeds the
+    # login form, and other providers use the centralized login app.
     if settings.AUTH_PROVIDER == AuthProvider.DISABLED:
         login_url = ""
+    elif settings.AUTH_PROVIDER == AuthProvider.BUNDLED:
+        login_url = settings.LOGIN_URL or f"{frontend_url}/login"
     else:
         login_url = settings.LOGIN_URL or build_login_app_url(hanko_public_url)
     engine.engine.globals["login_url"] = login_url
@@ -390,6 +410,8 @@ def create_app() -> Litestar:
         qfield_router,
         helper_router,
         central_router,
+        project_router,
+        task_plan_router,
         htmx_router,
     ]
     if auth_lib_router is not None:

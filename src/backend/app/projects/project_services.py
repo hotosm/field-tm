@@ -15,50 +15,49 @@
 #     You should have received a copy of the GNU General Public License
 #     along with Field-TM.  If not, see <https:#www.gnu.org/licenses/>.
 #
-"""Shared service layer for project operations.
+"""Shared project operations for HTMX and backend workflows."""
 
-These functions contain the core business logic used by HTMX flows and
-other backend workflows. They accept typed arguments and raise domain
-exceptions (not HTTP exceptions), returning plain data structures.
-"""
-
-import json
 import logging
-from asyncio import TimeoutError as AsyncTimeoutError
 from asyncio import get_running_loop
 from dataclasses import dataclass
 from functools import partial
 from io import BytesIO
 from typing import Optional
 
-import aiohttp
 from anyio import to_thread
 from area_splitter import SplittingAlgorithm
-from area_splitter.splitter import split_by_sql, split_by_square
+from area_splitter.splitter import split_by_sql
 from geojson_aoi import parse_aoi
-from litestar import status_codes as status
-from litestar.exceptions import HTTPException
-from osm_fieldwork.json_data_models import data_models_path
+from osm_fieldwork import export
+from osm_fieldwork.enums import NewPointCapture
+from osm_fieldwork.update_xlsform import get_processed_form_options
 from pg_nearest_city import AsyncNearestCity
 from psycopg import AsyncConnection
 from qfieldcloud_sdk.interfaces import QfcRequestException
 
 from app.central import central_crud, central_deps
-from app.central.central_schemas import ODKCentral
 from app.config import settings
-from app.db.enums import FieldMappingApp, ProjectStatus, XLSFormType
+from app.db.enums import FieldMappingApp, ProjectStatus
 from app.db.languages_and_countries import countries
 from app.db.models import DbProject
+from app.errors import (
+    ConflictError,
+    DownstreamDeleteError,
+    NotFoundError,
+    ServiceError,
+    ValidationError,
+)
 from app.helpers.geometry_utils import (
     AREA_LIMIT_KM2,
     check_crs,
-    featcol_keep_single_geom_type,
     geojson_area_km2,
     polygon_to_centroid,
+    stamp_missing_task_ids,
 )
 from app.i18n import _
-from app.projects import project_crud, project_deps, project_schemas
-from app.qfield.qfield_crud import create_qfield_project
+from app.projects import project_deps, project_schemas
+from app.projects.task_sync import tasks_geometry_hash
+from app.qfield.qfield_crud import create_qfield_project, export_qfield_project_geojson
 from app.qfield.qfield_deps import qfield_client
 
 log = logging.getLogger(__name__)
@@ -95,87 +94,11 @@ def _format_simple_fallback_city(centroid) -> str:
     return _("Area {latitude:.4f}_{longitude:.4f}").format(latitude=lat, longitude=lon)
 
 
-# ============================================================================
-# Domain exceptions (no HTTP concepts)
-# ============================================================================
-
-
-class ServiceError(Exception):
-    """Base exception for service layer errors."""
-
-    def __init__(self, message: str, code: str = "error"):
-        """Initialize with message and error code."""
-        self.message = message
-        self.code = code
-        super().__init__(message)
-
-
-class ValidationError(ServiceError):
-    """Input validation failed."""
-
-    def __init__(self, message: str):
-        """Initialize with message."""
-        super().__init__(message, code="validation_error")
-
-
-class NotFoundError(ServiceError):
-    """Resource not found."""
-
-    def __init__(self, message: str):
-        """Initialize with message."""
-        super().__init__(message, code="not_found")
-
-
-class ConflictError(ServiceError):
-    """Resource conflict (e.g. duplicate name)."""
-
-    def __init__(self, message: str):
-        """Initialize with message."""
-        super().__init__(message, code="conflict")
-
-
-class DownstreamDeleteError(ServiceError):
-    """Failed to delete downstream project, so local project must be kept."""
-
-    def __init__(self, message: str):
-        """Initialize with message."""
-        super().__init__(message, code="downstream_delete_failed")
-
-
-@dataclass(slots=True)
-class ODKFinalizeResult:
-    """Details returned after ODK finalization."""
-
-    odk_url: str
-    manager_username: str
-    manager_password: str
-
-
 @dataclass(slots=True)
 class QFieldFinalizeResult:
     """Details returned after QField finalization."""
 
     qfield_url: str
-    manager_username: Optional[str]
-    manager_password: Optional[str]
-
-
-@dataclass(slots=True)
-class SplitAoiOptions:
-    """Options that control AOI splitting."""
-
-    algorithm: str
-    no_of_buildings: int = 10
-    no_of_tasks: int = 10
-    dimension_meters: int = 100
-    include_roads: bool = True
-    include_rivers: bool = True
-    include_railways: bool = True
-    include_aeroways: bool = True
-    # None = splitter default (270s, sized for the sync route behind nginx).
-    # 0 = disable the cap entirely; set this from background-task callers
-    # where there is no proxy budget to protect.
-    statement_timeout_ms: Optional[int] = None
 
 
 @dataclass(slots=True)
@@ -183,39 +106,6 @@ class DeleteProjectResult:
     """Result from deleting project in downstream app + Field-TM."""
 
     downstream_status: str
-
-
-def _first_outline_feature(outline: Optional[dict]) -> Optional[dict]:
-    """Normalize a project outline to a single GeoJSON Feature."""
-    if not outline or not isinstance(outline, dict):
-        return None
-
-    outline_type = str(outline.get("type", "")).strip()
-    if outline_type == "FeatureCollection":
-        features = outline.get("features", [])
-        if isinstance(features, list) and features:
-            first_feature = features[0]
-            if isinstance(first_feature, dict):
-                return first_feature
-        return None
-
-    if outline_type == "Feature":
-        return outline
-
-    # Stored project outlines are typically geometry objects from PostGIS.
-    if "coordinates" in outline:
-        return {"type": "Feature", "geometry": outline, "properties": {}}
-
-    return None
-
-
-def _resolve_odk_public_url(custom_odk_creds: Optional[ODKCentral]) -> str:
-    """Resolve public ODK base URL used for UI links and persisted instance URL."""
-    if custom_odk_creds and custom_odk_creds.external_project_instance_url:
-        return custom_odk_creds.external_project_instance_url.rstrip("/")
-    return str(
-        settings.ODK_CENTRAL_PUBLIC_URL or settings.ODK_CENTRAL_URL or ""
-    ).rstrip("/")
 
 
 def _validate_project_stub_inputs(
@@ -353,11 +243,8 @@ def _build_stub_project_data(
         description=description.strip(),
         outline=outline,
         hashtags=hashtags,
-        merge=True,
     )
 
-    if hasattr(project_data, "merge"):
-        delattr(project_data, "merge")
     project_data.status = ProjectStatus.DRAFT
     return project_data
 
@@ -425,18 +312,11 @@ def _derive_simple_project_metadata(
 
 def _build_simple_outline_payload(outline: dict) -> dict:
     """Normalize simplified-flow outlines to GeoJSON geometry for storage."""
-    featcol = parse_aoi(settings.FTM_DB_URL, outline, merge=True)
-    features = featcol.get("features", [])
-    if not features:
-        raise ValidationError(
-            "You must draw or upload an Area of Interest (AOI) on the map."
-        )
-    geometry = features[0].get("geometry")
-    if not geometry:
-        raise ValidationError(
-            "You must draw or upload an Area of Interest (AOI) on the map."
-        )
-    return geometry
+    try:
+        featcol = parse_aoi(settings.FTM_DB_URL, outline)
+    except ValueError as e:
+        raise ValidationError(str(e)) from e
+    return featcol["features"][0]["geometry"]
 
 
 async def derive_simple_project_metadata(
@@ -494,11 +374,6 @@ async def _populate_project_location(
         project_data.location_str = None
 
 
-# ============================================================================
-# Service functions
-# ============================================================================
-
-
 async def create_project_stub(
     db: AsyncConnection,
     project_name: str,
@@ -508,23 +383,9 @@ async def create_project_stub(
     hashtags: list[str],
     user_sub: str,
 ) -> DbProject:
-    """Create a new project stub in the database.
+    """Create a project stub.
 
-    Args:
-        db: Database connection.
-        project_name: Name for the project.
-        field_mapping_app: The field mapping app (ODK or QField).
-        description: Project description.
-        outline: GeoJSON geometry for the project area.
-        hashtags: List of hashtag strings.
-        user_sub: The authenticated user's sub identifier.
-
-    Returns:
-        The created DbProject.
-
-    Raises:
-        ValidationError: If required fields are missing.
-        ConflictError: If project name already exists.
+    Raises ValidationError for invalid inputs or ConflictError for duplicate names.
     """
     _validate_project_stub_inputs(project_name, field_mapping_app, description, outline)
     await _ensure_project_name_available(db, project_name)
@@ -548,7 +409,38 @@ async def create_project_stub(
     return project
 
 
-async def process_xlsform(
+async def _build_project_xlsform(
+    project_id: int,
+    xlsform_bytes: BytesIO,
+    **form_options,
+) -> bytes:
+    """Validate an uploaded XLSForm and add the Field-TM fields to it."""
+    form_name = f"FTM_Project_{project_id}"
+
+    await central_crud.validate_and_update_user_xlsform(
+        xlsform=xlsform_bytes,
+        form_name=form_name,
+        **form_options,
+    )
+
+    xform_id, project_xlsform = await central_crud.append_fields_to_user_xlsform(
+        xlsform=xlsform_bytes,
+        form_name=form_name,
+        **form_options,
+    )
+
+    project_xlsform.seek(0)
+    xlsform_db_bytes = project_xlsform.getvalue()
+    if len(xlsform_db_bytes) == 0 or not xform_id:
+        raise ValidationError("There was an error modifying the XLSForm!")
+
+    log.debug(
+        f"Built XLSForm for xFormId: {xform_id}, bytes length: {len(xlsform_db_bytes)}"
+    )
+    return xlsform_db_bytes
+
+
+async def process_xlsform(  # noqa: PLR0913
     db: AsyncConnection,
     project_id: int,
     xlsform_bytes: BytesIO,
@@ -557,56 +449,25 @@ async def process_xlsform(
     mandatory_photo_upload: bool = False,
     use_odk_collect: bool = False,
     default_language: str | None = None,
-) -> None:  # noqa: PLR0913
-    """Validate, process, and store an XLSForm for a project.
+    *,
+    new_point_capture: NewPointCapture = NewPointCapture.MAP,
+) -> None:
+    """Validate, process, and store an XLSForm.
 
-    Args:
-        db: Database connection.
-        project_id: The project ID.
-        xlsform_bytes: BytesIO of the XLSForm file.
-        need_verification_fields: Whether to add verification fields.
-        include_photo_upload: Whether to include photo upload question.
-        mandatory_photo_upload: Whether photo upload is mandatory.
-        use_odk_collect: Whether to use ODK Collect.
-        default_language: Default language for the form.
-
-    Raises:
-        ValidationError: If the form is invalid or processing fails.
+    Raises ValidationError if validation or processing fails.
     """
     project = await project_deps.get_project_by_id(db, project_id)
-    form_name = f"FTM_Project_{project.id}"
-
-    # Validate and process the form
-    await central_crud.validate_and_update_user_xlsform(
-        xlsform=xlsform_bytes,
-        form_name=form_name,
+    xlsform_db_bytes = await _build_project_xlsform(
+        project.id,
+        xlsform_bytes,
         need_verification_fields=need_verification_fields,
         include_photo_upload=include_photo_upload,
         mandatory_photo_upload=mandatory_photo_upload,
         default_language=default_language,
         use_odk_collect=use_odk_collect,
+        new_point_capture=new_point_capture,
     )
 
-    xform_id, project_xlsform = await central_crud.append_fields_to_user_xlsform(
-        xlsform=xlsform_bytes,
-        form_name=form_name,
-        need_verification_fields=need_verification_fields,
-        include_photo_upload=include_photo_upload,
-        mandatory_photo_upload=mandatory_photo_upload,
-        default_language=default_language,
-        use_odk_collect=use_odk_collect,
-    )
-
-    # Write XLS form content to db
-    project_xlsform.seek(0)
-    xlsform_db_bytes = project_xlsform.getvalue()
-    if len(xlsform_db_bytes) == 0 or not xform_id:
-        raise ValidationError("There was an error modifying the XLSForm!")
-
-    log.debug(
-        f"Setting project XLSForm db data for xFormId: {xform_id}, "
-        f"bytes length: {len(xlsform_db_bytes)}"
-    )
     await DbProject.update(
         db,
         project_id,
@@ -616,234 +477,36 @@ async def process_xlsform(
     log.debug(f"Successfully saved XLSForm to database for project {project_id}")
 
 
-def _extract_config_path(osm_category: str) -> str:
-    """Resolve the data-model config path for an OSM category."""
-    try:
-        osm_category_enum = XLSFormType[osm_category.lower()]
-    except (KeyError, AttributeError):
-        osm_category_enum = XLSFormType.buildings
-    return f"{data_models_path}/{osm_category_enum.name}.json"
-
-
-def _configure_extract_sources(
-    config_data: dict,
-    geom_type: str,
-    centroid: bool,
-) -> tuple[dict, str]:
-    """Apply the source-table selection for the requested geometry mode."""
-    geom_type_lower = geom_type.lower()
-    data_config = {
-        ("polygon", False): ["ways_poly"],
-        ("point", True): ["ways_poly", "nodes"],
-        ("point", False): ["nodes"],
-        ("polyline", False): ["ways_line"],
-    }
-    config_data["from"] = data_config.get((geom_type_lower, centroid))
-    if geom_type_lower == "polyline":
-        geom_type_lower = "line"
-    return config_data, geom_type_lower
-
-
-async def _download_extract_geojson(download_url: str) -> dict:
-    """Download and parse the GeoJSON payload from the raw-data extract URL."""
-    # aiohttp's default ClientTimeout caps total=300s, which kills downloads of
-    # large (e.g. 88MB+) extracts even when bytes are still arriving. The simple
-    # project create flow runs in a background task, so the total cap is not
-    # protecting any request budget - drop it and bound on stalls only.
-    timeout = aiohttp.ClientTimeout(total=None, sock_connect=30, sock_read=300)
-    async with (
-        aiohttp.ClientSession(timeout=timeout) as session,
-        session.get(download_url) as response,
-    ):
-        if not response.ok:
-            raise ServiceError("Failed to download GeoJSON from extract URL.")
-        text_content = await response.text()
-
-    try:
-        geojson_data = json.loads(text_content)
-    except json.JSONDecodeError as e:
-        raise ServiceError("Failed to parse GeoJSON data from download.") from e
-
-    if not isinstance(geojson_data, dict):
-        raise ServiceError("Downloaded extract is not valid GeoJSON data.")
-    return geojson_data
-
-
-def _validate_downloaded_geojson(geojson_data: dict) -> dict:
-    """Validate the downloaded GeoJSON payload and normalize empty features."""
-    features = geojson_data.get("features")
-    if features is None:
-        features = []
-        geojson_data["features"] = features
-    if not isinstance(features, list):
-        raise ServiceError("Downloaded GeoJSON has invalid feature structure.")
-    if len(features) == 0:
-        raise ValidationError(
-            "No data found in OSM. Please continue with the Collect New "
-            "Data Only option."
-        )
-    return geojson_data
-
-
-async def download_osm_data(
+async def update_odk_project_form(
     db: AsyncConnection,
-    project_id: int,
-    osm_category: str = "buildings",
-    geom_type: str = "POLYGON",
-    centroid: bool = False,
-) -> dict:
-    """Download OSM data extract for a project and return the GeoJSON.
+    project: DbProject,
+    xlsform_bytes: BytesIO,
+) -> None:
+    """Publish a new form version to ODK Central, then store it.
 
-    Args:
-        db: Database connection.
-        project_id: The project ID.
-        osm_category: OSM category (e.g. buildings, highways).
-        geom_type: Geometry type (POLYGON, POINT, POLYLINE).
-        centroid: Whether to generate centroids.
-
-    Returns:
-        A validated GeoJSON FeatureCollection dict.
-
-    Raises:
-        NotFoundError: If project outline is missing.
-        ServiceError: If data extraction fails.
+    The new version keeps the form ID and Field-TM options of the current form.
     """
-    project = await project_deps.get_project_by_id(db, project_id)
-
-    outline = project.outline
-    if not outline:
-        raise NotFoundError("Project outline not found.")
-
-    # Convert outline to FeatureCollection format
-    aoi_featcol = {
-        "type": "FeatureCollection",
-        "features": [{"type": "Feature", "geometry": outline, "properties": {}}],
-    }
-
-    with open(_extract_config_path(osm_category), encoding="utf-8") as f:
-        config_data = json.load(f)
-    config_data, geom_type_lower = _configure_extract_sources(
-        config_data,
-        geom_type,
-        centroid,
+    form_options = get_processed_form_options(project.xlsform_content)
+    xlsform_db_bytes = await _build_project_xlsform(
+        project.id,
+        xlsform_bytes,
+        use_odk_collect=True,
+        **form_options,
     )
 
-    # Generate data extract
-    try:
-        result = await project_crud.generate_data_extract(
-            project.id,
-            aoi_featcol,
-            geom_type_lower,
-            config_data,
-            centroid,
-            True,
-        )
-    except HTTPException as exc:
-        if (
-            exc.status_code == status.HTTP_400_BAD_REQUEST
-            and "Failed to generate data extract from the raw data API."
-            in str(exc.detail)
-        ):
-            raise ServiceError(
-                "OSM data extraction timed out or failed upstream. "
-                "Please reduce the AOI size or choose Collect New Data Only."
-            ) from exc
-        raise
-    except AsyncTimeoutError as exc:
-        raise ServiceError(
-            "OSM data extraction timed out. "
-            "Please reduce the AOI size or choose Collect New Data Only."
-        ) from exc
+    await central_crud.update_odk_xform(
+        int(project.external_project_id),
+        form_options["form_id"],
+        await central_crud.read_and_test_xform(BytesIO(xlsform_db_bytes)),
+        project.get_odk_credentials(),
+    )
 
-    # Download GeoJSON from URL
-    download_url = result.data.get("download_url")
-    if not download_url:
-        raise ServiceError("Failed to get download URL from data extract.")
-
-    geojson_data = await _download_extract_geojson(download_url)
-    geojson_data = _validate_downloaded_geojson(geojson_data)
-
-    # Validate and clean GeoJSON
-    try:
-        featcol = parse_aoi(settings.FTM_DB_URL, geojson_data)
-    except TypeError as exc:
-        raise ValidationError(
-            "No valid geometries found in OSM for the selected extract settings. "
-            "Please continue with the Collect New Data Only option."
-        ) from exc
-
-    if not featcol or not isinstance(featcol, dict) or not featcol.get("features"):
-        raise ValidationError(
-            "No valid geometries found in OSM for the selected extract settings. "
-            "Please continue with the Collect New Data Only option."
-        )
-
-    featcol_single_geom_type = featcol_keep_single_geom_type(featcol)
-
-    if not featcol_single_geom_type:
-        raise ServiceError("Could not process GeoJSON data.")
-
-    await check_crs(featcol_single_geom_type)
-
-    return featcol_single_geom_type
-
-
-async def save_data_extract(
-    db: AsyncConnection,
-    project_id: int,
-    geojson_data: dict,
-) -> int:
-    """Save a GeoJSON data extract to the database.
-
-    Args:
-        db: Database connection.
-        project_id: The project ID.
-        geojson_data: The GeoJSON FeatureCollection dict to save.
-
-    Returns:
-        Number of features saved.
-
-    Raises:
-        ValidationError: If the GeoJSON is empty or invalid.
-    """
-    if not geojson_data:
-        raise ValidationError("No GeoJSON data provided.")
-
-    features = geojson_data.get("features", [])
-    if not features:
-        raise ValidationError("GeoJSON data contains no features.")
-
-    # Validate CRS
-    await check_crs(geojson_data)
-
-    # Save to database
     await DbProject.update(
         db,
-        project_id,
-        project_schemas.ProjectUpdate(
-            data_extract_geojson=geojson_data,
-            # Reset split status when a new extract is accepted.
-            task_areas_geojson=None,
-        ),
+        project.id,
+        project_schemas.ProjectUpdate(xlsform_content=xlsform_db_bytes),
     )
     await db.commit()
-
-    feature_count = len(features)
-    log.info(
-        f"Saved data extract with {feature_count} features for project {project_id}"
-    )
-    return feature_count
-
-
-async def _save_empty_task_areas(db: AsyncConnection, project_id: int) -> dict:
-    """Persist the no-split sentinel value and return it."""
-    await DbProject.update(
-        db,
-        project_id,
-        project_schemas.ProjectUpdate(task_areas_geojson={}),
-    )
-    await db.commit()
-    return {}
 
 
 def _as_aoi_feature_collection(outline: dict) -> dict:
@@ -854,191 +517,46 @@ def _as_aoi_feature_collection(outline: dict) -> dict:
     }
 
 
-def _is_empty_data_extract(parsed_extract) -> bool:
-    """Return True when the project has no usable data extract for splitting."""
-    return parsed_extract == {} or (
-        isinstance(parsed_extract, dict)
-        and parsed_extract.get("type") == "FeatureCollection"
-        and len(parsed_extract.get("features", [])) == 0
-    )
-
-
-def _validate_split_extract(parsed_extract) -> None:
-    """Ensure the data extract is valid for building-based algorithms."""
-    if (
-        not parsed_extract
-        or not isinstance(parsed_extract, dict)
-        or parsed_extract.get("type") != "FeatureCollection"
-    ):
-        raise ValidationError(
-            "Data extract required for task splitting algorithm. "
-            "Please download OSM data or upload GeoJSON first and accept it."
-        )
-
-
-async def _split_with_building_algorithm(  # noqa: PLR0913
-    aoi_featcol: dict,
-    parsed_extract: dict,
-    algorithm_enum: SplittingAlgorithm,
-    algorithm_params: dict,
-    include_roads: bool,
-    include_rivers: bool,
-    include_railways: bool,
-    include_aeroways: bool,
-    statement_timeout_ms: Optional[int] = None,
-) -> dict:
-    """Run one of the SQL-backed building-based split algorithms."""
-    _validate_split_extract(parsed_extract)
-    algorithm_params = {
-        **algorithm_params,
-        "include_roads": "TRUE" if include_roads else "FALSE",
-        "include_rivers": "TRUE" if include_rivers else "FALSE",
-        "include_railways": "TRUE" if include_railways else "FALSE",
-        "include_aeroways": "TRUE" if include_aeroways else "FALSE",
-    }
-    split_sql_call = partial(
-        split_by_sql,
-        aoi_featcol,
-        settings.FTM_DB_URL,
-        num_buildings=None,
-        outfile=None,
-        osm_extract=parsed_extract,
-        algorithm=algorithm_enum,
-        algorithm_params=algorithm_params,
-        statement_timeout_ms=statement_timeout_ms,
-    )
-    return await to_thread.run_sync(split_sql_call)
-
-
-async def _split_with_square_algorithm(
-    aoi_featcol: dict,
-    parsed_extract,
-    dimension_meters: int,
-) -> dict:
-    """Run square-grid splitting."""
-    valid_extract = (
-        parsed_extract
-        if (
-            parsed_extract
-            and isinstance(parsed_extract, dict)
-            and parsed_extract.get("type") == "FeatureCollection"
-        )
-        else None
-    )
-    return await to_thread.run_sync(
-        split_by_square,
-        aoi_featcol,
-        settings.FTM_DB_URL,
-        dimension_meters,
-        valid_extract,
-        None,
-    )
-
-
 async def split_aoi(
     db: AsyncConnection,
     project_id: int,
-    options: SplitAoiOptions,
+    algorithm: SplittingAlgorithm,
+    num_buildings: int,
+    statement_timeout_ms: Optional[int] = None,
 ) -> dict:
-    """Split a project AOI into task areas.
+    """Split a project AOI by building count (used by the simple flow).
 
-    Args:
-        db: Database connection.
-        project_id: The project ID.
-        options: Parsed splitting options.
-
-    Returns:
-        A GeoJSON FeatureCollection of task areas, or empty dict for NO_SPLITTING.
-
-    Raises:
-        ValidationError: If algorithm is invalid or required data is missing.
-        NotFoundError: If project outline is missing.
+    Custom projects split in the browser-based task planner instead.
     """
     project = await DbProject.one(db, project_id)
-
     if not project.outline:
         raise NotFoundError("Project outline not found. Cannot split AOI.")
+    extract = project.data_extract_geojson
+    if not isinstance(extract, dict) or extract.get("type") != "FeatureCollection":
+        raise ValidationError("Data extract required for task splitting.")
 
-    algorithm = options.algorithm
-
-    if not algorithm:
-        raise ValidationError("Please select a splitting option.")
-
-    try:
-        algorithm_enum = SplittingAlgorithm(algorithm)
-    except ValueError as err:
-        raise ValidationError(f"Invalid algorithm type: {algorithm}") from err
-
-    # Handle NO_SPLITTING case
-    if algorithm_enum == SplittingAlgorithm.NO_SPLITTING:
-        await _save_empty_task_areas(db, project_id)
-        log.info(
-            f"No splitting selected for project {project_id}. "
-            "Will use whole AOI as single task."
-        )
-        return {}
-
-    aoi_featcol = _as_aoi_feature_collection(project.outline)
-
-    # Get data extract from database
-    parsed_extract = project.data_extract_geojson
-
-    # If data extract is empty, skip splitting
-    if _is_empty_data_extract(parsed_extract):
-        log.info(
-            f"Empty data extract for project {project_id}. "
-            "Skipping split and saving empty task areas."
-        )
-        return await _save_empty_task_areas(db, project_id)
-
-    # Perform splitting based on algorithm
-    log.info(f"Splitting AOI for project {project_id} using algorithm: {algorithm}")
-
-    # Commit before the split worker so the outer connection doesn't sit
-    # idle-in-transaction (with locks/snapshot) for the duration of the
-    # threaded split on its own connection.
+    # Don't hold the outer transaction open during the threaded split.
     await db.commit()
-
-    if algorithm_enum in (
-        SplittingAlgorithm.AVG_BUILDING_VORONOI,
-        SplittingAlgorithm.AVG_BUILDING_SKELETON,
-    ):
-        features = await _split_with_building_algorithm(
-            aoi_featcol,
-            parsed_extract,
-            algorithm_enum,
-            {"num_buildings": options.no_of_buildings},
-            options.include_roads,
-            options.include_rivers,
-            options.include_railways,
-            options.include_aeroways,
-            statement_timeout_ms=options.statement_timeout_ms,
-        )
-    elif algorithm_enum == SplittingAlgorithm.DIVIDE_BY_SQUARE:
-        features = await _split_with_square_algorithm(
-            aoi_featcol,
-            parsed_extract,
-            options.dimension_meters,
-        )
-    elif algorithm_enum == SplittingAlgorithm.TOTAL_TASKS:
-        features = await _split_with_building_algorithm(
-            aoi_featcol,
-            parsed_extract,
-            algorithm_enum,
-            {"num_enumerators": options.no_of_tasks},
-            options.include_roads,
-            options.include_rivers,
-            options.include_railways,
-            options.include_aeroways,
-        )
-    else:
-        raise ValidationError(f"Algorithm {algorithm} not yet implemented.")
-
+    split = partial(
+        split_by_sql,
+        _as_aoi_feature_collection(project.outline),
+        settings.FTM_DB_URL,
+        num_buildings=None,
+        outfile=None,
+        osm_extract=extract,
+        algorithm=algorithm,
+        algorithm_params={
+            "num_buildings": num_buildings,
+            "include_roads": "TRUE",
+            "include_rivers": "TRUE",
+            "include_railways": "TRUE",
+            "include_aeroways": "TRUE",
+        },
+        statement_timeout_ms=statement_timeout_ms,
+    )
+    features = await to_thread.run_sync(split)
     if not features or not features.get("features"):
-        raise ValidationError(
-            "No task areas generated. Please try different parameters."
-        )
-
+        raise ValidationError("No task areas generated.")
     await check_crs(features)
     return features
 
@@ -1048,25 +566,17 @@ async def save_task_areas(
     project_id: int,
     tasks_geojson: dict,
 ) -> int:
-    """Save task split results to the database.
+    """Store task areas and return their count; {} means no splitting.
 
-    Args:
-        db: Database connection.
-        project_id: The project ID.
-        tasks_geojson: GeoJSON FeatureCollection of task areas (or {} for no splitting).
-
-    Returns:
-        Number of tasks saved (0 for no splitting).
-
-    Raises:
-        ValidationError: If the GeoJSON is invalid.
+    Raises ValidationError for invalid GeoJSON.
     """
     if not isinstance(tasks_geojson, dict):
         raise ValidationError("Invalid task areas data format.")
 
-    # Validate CRS if not empty
     if tasks_geojson and tasks_geojson.get("features"):
         await check_crs(tasks_geojson)
+        # Persist stable task IDs for all export paths.
+        stamp_missing_task_ids(tasks_geojson)
 
     await DbProject.update(
         db,
@@ -1085,335 +595,14 @@ async def save_task_areas(
     return task_count
 
 
-def _validate_odk_finalization_prereqs(
-    project: DbProject,
-    custom_odk_creds: Optional[ODKCentral],
-) -> None:
-    """Validate the project state and ODK credentials before finalization."""
-    if not project.xlsform_content:
-        raise ValidationError("XLSForm is required. Please upload a form first.")
-    if project.data_extract_geojson is None:
-        raise ValidationError(
-            "Data extract is required. "
-            "Please download OSM data or upload GeoJSON first."
-        )
-    if not custom_odk_creds and (
-        not settings.ODK_CENTRAL_URL or not settings.ODK_CENTRAL_USER
-    ):
-        raise ValidationError(
-            "ODK Central credentials are not configured on the server. "
-            "Please provide custom ODK credentials."
-        )
-
-
-async def _ensure_odk_project(
-    db: AsyncConnection,
-    project_id: int,
-    project: DbProject,
-    custom_odk_creds: Optional[ODKCentral],
-) -> int:
-    """Create the downstream ODK project if it does not already exist."""
-    if project.external_project_id:
-        return project.external_project_id
-
-    log.info(f"Creating ODK project for Field-TM project {project_id}")
-    odk_project = await central_crud.create_odk_project(
-        project.project_name,
-        custom_odk_creds,
-    )
-    project_odk_id = odk_project["id"]
-    await DbProject.update(
-        db,
-        project_id,
-        project_schemas.ProjectUpdate(external_project_id=project_odk_id),
-    )
-    await db.commit()
-    log.info(f"Created ODK project {project_odk_id} for Field-TM project {project_id}")
-    return project_odk_id
-
-
-async def _persist_project_odk_details(
-    db: AsyncConnection,
-    project_id: int,
-    project: DbProject,
-    project_odk_id: int,
-    custom_odk_creds: Optional[ODKCentral],
-) -> None:
-    """Persist the ODK connection details used for this project."""
-    odk_instance_url = _resolve_odk_public_url(custom_odk_creds)
-    should_update_odk_details = False
-    update_payload = project_schemas.ProjectUpdate(external_project_id=project_odk_id)
-
-    if odk_instance_url and odk_instance_url != (
-        project.external_project_instance_url or ""
-    ):
-        update_payload.external_project_instance_url = odk_instance_url
-        should_update_odk_details = True
-
-    if custom_odk_creds:
-        if custom_odk_creds.external_project_username:
-            update_payload.external_project_username = (
-                custom_odk_creds.external_project_username
-            )
-            should_update_odk_details = True
-        if custom_odk_creds.external_project_password:
-            update_payload.external_project_password = (
-                custom_odk_creds.external_project_password
-            )
-            should_update_odk_details = True
-
-    if not should_update_odk_details:
-        return
-
-    await DbProject.update(db, project_id, update_payload)
-    await db.commit()
-
-
-def _apply_default_entity_style(entities_list: list[dict]) -> None:
-    """Ensure generated entities include the default map style fields."""
-    default_style = {
-        "fill": "#1a1a1a",
-        "marker-color": "#1a1a1a",
-        "stroke": "#000000",
-        "stroke-width": "6",
-    }
-    for entity in entities_list:
-        data = entity["data"]
-        for key, value in default_style.items():
-            data.setdefault(key, value)
-
-
-async def _build_feature_dataset_payload(
-    project_id: int, project: DbProject
-) -> tuple[list[str], list[dict]]:
-    """Build the `features` dataset property list and entities."""
-    geojson_data = project.data_extract_geojson or {}
-    features = (
-        geojson_data.get("features", []) if isinstance(geojson_data, dict) else []
-    )
-    if not features:
-        log.info(
-            "No existing features supplied for project %s. "
-            "Creating empty 'features' dataset for collect-new-data workflow.",
-            project_id,
-        )
-        return [], []
-
-    entity_properties = list(features[0].get("properties", {}).keys())
-    for field in ["created_by", "fill", "marker-color", "stroke", "stroke-width"]:
-        if field not in entity_properties:
-            entity_properties.append(field)
-
-    entities_list = await central_crud.task_geojson_dict_to_entity_values(
-        geojson_data, additional_features=True
-    )
-    _apply_default_entity_style(entities_list)
-    return entity_properties, entities_list
-
-
-def _task_entity_style(entity_dict: dict, task_number: int) -> dict:
-    """Apply the canonical styling/metadata for a task entity."""
-    entity_dict["label"] = f"Task {task_number}"
-    entity_dict["data"] = {
-        "geometry": entity_dict["data"]["geometry"],
-        "task_id": str(task_number),
-        "status": "ready",
-        "fill": "#3388ff33",
-        "stroke": "#3388ff",
-        "stroke-width": "3",
-    }
-    return entity_dict
-
-
-async def _build_task_entities(project: DbProject) -> list[dict]:
-    """Build the `tasks` dataset entities, creating a fallback task if needed."""
-    task_entities = []
-    task_areas = project.task_areas_geojson
-
-    if task_areas and task_areas.get("features"):
-        log.info(
-            f"Uploading {len(task_areas.get('features', []))} task boundaries to ODK"
-        )
-        for idx, feature in enumerate(task_areas.get("features", []), start=1):
-            if not feature.get("geometry"):
-                continue
-            entity_dict = await central_crud.feature_geojson_to_entity_dict(
-                feature,
-                additional_features=True,
-            )
-            task_entities.append(_task_entity_style(entity_dict, idx))
-
-    if task_entities:
-        return task_entities
-
-    log.info("No task areas found, creating single task entity from project outline")
-    outline_feature = _first_outline_feature(project.outline)
-    if not (outline_feature and outline_feature.get("geometry")):
-        raise ValidationError(
-            "Project outline is missing or invalid. "
-            "Cannot create fallback task for ODK finalization."
-        )
-
-    entity_dict = await central_crud.feature_geojson_to_entity_dict(
-        outline_feature,
-        additional_features=True,
-    )
-    return [_task_entity_style(entity_dict, 1)]
-
-
-async def _create_manager_credentials(
-    project_odk_id: int,
-    project_name: str,
-    custom_odk_creds: Optional[ODKCentral],
-) -> tuple[str, str]:
-    """Create the project-scoped ODK Central manager account."""
-    try:
-        return await central_crud.create_project_manager_user(
-            project_odk_id=project_odk_id,
-            project_name=project_name,
-            odk_credentials=custom_odk_creds,
-        )
-    except Exception as e:
-        manager_error = getattr(e, "detail", str(e))
-        raise ServiceError(
-            f"Failed to create ODK Central manager user. {manager_error}"
-        ) from e
-
-
-async def _generate_project_files(
-    db: AsyncConnection,
-    project_id: int,
-    custom_odk_creds: Optional[ODKCentral],
-) -> bool:
-    """Generate project files, tolerating legacy patched call signatures in tests."""
-    try:
-        return await project_crud.generate_project_files(
-            db,
-            project_id,
-            odk_credentials=custom_odk_creds,
-        )
-    except TypeError as e:
-        if "unexpected keyword argument 'odk_credentials'" not in str(e):
-            raise
-        return await project_crud.generate_project_files(db, project_id)
-
-
-async def finalize_odk_project(
-    db: AsyncConnection,
-    project_id: int,
-    custom_odk_creds: Optional[ODKCentral] = None,
-) -> ODKFinalizeResult:
-    """Create project in ODK Central with all data.
-
-    Args:
-        db: Database connection.
-        project_id: The project ID.
-        custom_odk_creds: Optional custom ODK credentials (None uses env vars).
-
-    Returns:
-        Finalization details including Central URL and manager credentials.
-
-    Raises:
-        ValidationError: If prerequisites are missing.
-        ServiceError: If ODK project creation fails.
-    """
-    project = await DbProject.one(db, project_id)
-
-    _validate_odk_finalization_prereqs(project, custom_odk_creds)
-    project_odk_id = await _ensure_odk_project(
-        db,
-        project_id,
-        project,
-        custom_odk_creds,
-    )
-    await _persist_project_odk_details(
-        db,
-        project_id,
-        project,
-        project_odk_id,
-        custom_odk_creds,
-    )
-
-    # Step 2: Create entity list "features" from data extract
-    entity_properties, entities_list = await _build_feature_dataset_payload(
-        project_id,
-        project,
-    )
-
-    log.info(f"Creating entity list 'features' for ODK project {project_odk_id}")
-    await central_crud.create_entity_list(
-        custom_odk_creds,
-        project_odk_id,
-        properties=entity_properties,
-        dataset_name="features",
-        entities_list=entities_list,
-    )
-
-    # Step 3: Upload task entities (always needed for entity-based task selection)
-    task_entities = await _build_task_entities(project)
-
-    if task_entities:
-        try:
-            async with central_deps.get_odk_dataset(custom_odk_creds) as odk_central:
-                datasets = await odk_central.listDatasets(project_odk_id)
-                if any(ds.get("name") == "tasks" for ds in datasets):
-                    log.info("Tasks dataset already exists, will be replaced")
-        except Exception as e:
-            log.warning(f"Could not check existing datasets: {e}")
-
-        await central_crud.create_entity_list(
-            custom_odk_creds,
-            project_odk_id,
-            properties=[
-                "geometry",
-                "task_id",
-                "status",
-                "fill",
-                "stroke",
-                "stroke-width",
-            ],
-            dataset_name="tasks",
-            entities_list=task_entities,
-        )
-
-    # Step 4: Upload XLSForm
-    xlsform_bytes = BytesIO(project.xlsform_content)
-    xform = await central_crud.read_and_test_xform(xlsform_bytes)
-    log.info(f"Uploading XLSForm to ODK project {project_odk_id}")
-    await central_crud.create_odk_xform(
-        project_odk_id,
-        xform,
-        custom_odk_creds,
-    )
-
-    # Step 5: Generate project files (appusers, QR codes, etc.)
-    log.info(f"Generating project files for project {project_id}")
-    success = await _generate_project_files(db, project_id, custom_odk_creds)
-
-    if not success:
-        raise ServiceError("Failed to generate project files. Please contact support.")
-
-    # Build ODK project URL
-    odk_url = f"{_resolve_odk_public_url(custom_odk_creds)}/#/projects/{project_odk_id}"
-    manager_username, manager_password = await _create_manager_credentials(
-        project_odk_id,
-        project.project_name or f"Project {project_id}",
-        custom_odk_creds,
-    )
-
-    # Update project status to PUBLISHED only after manager account exists.
+async def publish_project(db: AsyncConnection, project_id: int) -> None:
+    """Publish a files-only (Type B) project: there is nothing to sync."""
     await DbProject.update(
         db,
         project_id,
         project_schemas.ProjectUpdate(status=ProjectStatus.PUBLISHED),
     )
     await db.commit()
-
-    return ODKFinalizeResult(
-        odk_url=odk_url,
-        manager_username=manager_username,
-        manager_password=manager_password,
-    )
 
 
 async def finalize_qfield_project(
@@ -1422,20 +611,9 @@ async def finalize_qfield_project(
     custom_qfield_creds=None,
     default_language: str | None = None,
 ) -> QFieldFinalizeResult:
-    """Create project in QField with all data.
+    """Publish to QFieldCloud and return its URL.
 
-    Args:
-        db: Database connection.
-        project_id: The project ID.
-        custom_qfield_creds: Optional custom QField credentials.
-        default_language: Optional form language override for project generation.
-
-    Returns:
-        QFieldFinalizeResult with URL and manager credentials.
-
-    Raises:
-        ValidationError: If prerequisites are missing.
-        ServiceError: If QField project creation fails.
+    Raises ValidationError for missing prerequisites or ServiceError if creation fails.
     """
     project = await DbProject.one(db, project_id)
 
@@ -1448,23 +626,46 @@ async def finalize_qfield_project(
         )
 
     log.info(f"Creating QField project for Field-TM project {project_id}")
-    result = await create_qfield_project(
+    qfield_url = await create_qfield_project(
         db,
         project,
         custom_qfield_creds,
         default_language=default_language,
     )
 
-    # Update project status to PUBLISHED
     await DbProject.update(
         db,
         project_id,
-        project_schemas.ProjectUpdate(status=ProjectStatus.PUBLISHED),
+        project_schemas.ProjectUpdate(
+            status=ProjectStatus.PUBLISHED,
+            tasks_synced_hash=tasks_geometry_hash(project),
+        ),
     )
     await db.commit()
 
-    return QFieldFinalizeResult(
-        qfield_url=result.qfield_url,
-        manager_username=result.manager_username,
-        manager_password=result.manager_password,
+    return QFieldFinalizeResult(qfield_url=qfield_url)
+
+
+async def export_project_geojson(db: AsyncConnection, project: DbProject) -> dict:
+    """Project submissions as a standard GeoJSON FeatureCollection (ODK or QField)."""
+    xlsform = project.xlsform_content
+    media = export.media_fields(bytes(xlsform)) if xlsform else set()
+    osm_fields = export.osm_fields(bytes(xlsform)) if xlsform else {}
+
+    if project.field_mapping_app == FieldMappingApp.QFIELD:
+        survey = await export_qfield_project_geojson(db, project)
+        features = [export.from_qfield(f, media) for f in survey["features"]]
+    elif project.field_mapping_app == FieldMappingApp.ODK:
+        records = await central_crud.get_submissions(
+            project.get_odk_credentials(), int(project.external_project_id)
+        )
+        if not records:
+            raise NotFoundError(_("No submissions found yet."))
+        features = [export.from_odk(r, media) for r in records]
+    else:
+        raise ValidationError(
+            _("Export is only available for ODK and QField projects.")
+        )
+    return export.to_feature_collection(
+        [export.apply_osm_keys(feature, osm_fields) for feature in features]
     )

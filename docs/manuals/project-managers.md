@@ -106,81 +106,201 @@ All project manager permissions are granted to the organisation manager.
 Project creation access is provided to users who have organisation admin or
 higher level of permission.
 
-Go to [field-tm] <https://field.hotosm.org/>
+Go to [field-tm](https://field.hotosm.org/) and click **New Project**.
 
-### 1. Create the project details
+### Choose Your Project Type
 
-- Login to field-tm first to see the option of creating the project.
+Field-TM offers two project creation paths:
 
-  ![image](https://github.com/user-attachments/assets/6bf8604b-d44c-4488-a8c6-5312fb75a975)
+#### Quick Setup - OSM Buildings
 
-- Start by filling in the project basic information such as the name,
-  description,
-  hashtag, etc. This captures essential information about your project.
+- Best for: tagging existing buildings in OSM
+- Field app: QField (Android & iOS)
+- Survey form: pre-built building survey
+- Map data: auto-fetched from OpenStreetMap
+- Task splitting: automatic (~10 buildings per task)
+- Setup time: ~1 minute
 
-- If you want to use drone imagery or any other high resolution base imagery,
-  you can add the TMS layer from this step.
+#### Custom Project
 
-- You can also choose whether you want to create public or private project
-  in Field-TM.
-- You can also choose the option whether you want mappers to use ODK collect
-  mobile application or webform during this step. By default, webform will be
-  used.
+- Best for: everything else
+- Field app: QField **or** ODK Collect
+- Survey form: upload your own XLSForm
+- Map data: upload, fetch from OSM, or start empty
+- Task splitting: configurable
+- Setup time: ~5 minutes
 
-- Finally click Next to proceed.
+---
 
-  ![image](https://github.com/user-attachments/assets/c65c4ae2-d9be-4e45-ac71-a8b5653baba3)
+## Quick Setup: Map OSM Buildings with QField
 
-### 2. Create a project area
+This is the fastest way to start a building-tagging campaign.
+Everything is configured automatically - just draw your area.
 
-- You can draw a freehand polygon on a map interface or you can upload
-  the AOI file.
-- Click on Upload file button to upload the AOI file. The file is only
-  supported by Geojson format. See [preparing map features](#preparing-map-features).
-- Review the displayed map that corresponds to your selected area and
-  click on "Next".
+**Field mapping happens in QField on Android or iOS.**
 
-      !!! tip
+### Step 1 - Draw your area
 
-            Confirm the exact area for the survey before creating the project,
-            as the project boundary cannot be edited once the project is created.
+1. Log in to Field-TM.
+2. Click **New Project** and select **"Add tags to OSM buildings"**.
+3. On the map, draw a freehand polygon around the area you want to map,
+   or upload a GeoJSON file.
+4. Click **Create Project**.
 
-      ![image](https://github.com/user-attachments/assets/64aeda34-c682-4fdc-8c2f-1fd83e29c61f)
+Field-TM will then automatically:
 
-### 3. Upload the survey (or use an existing one)
+- Download building outlines from OpenStreetMap for your area.
+- Split the area into tasks of roughly 10 buildings each, using roads,
+  rivers, railways, and airstrips as natural task boundaries.
+- Package a basemap for offline use (where available).
+- Create a QField Cloud project with the pre-built building survey.
 
-- You may choose to upload a pre-Configured XLSForm or browse the forms.
-  [XLS Form Preparation](#xls-form-preparation)
-- Click the UploadXLSForm if you are uploading the file or download forms
-  by clicking Download form.
-- Finally click Next to proceed.
+Project creation runs in the background. You will be redirected to a
+status page and then to the project once it is ready.
 
-  ![image](https://github.com/user-attachments/assets/cdf1e050-42ec-4149-bf97-0d841bc5117f)
+!!! tip
 
-### 4. Select the geometry type you wish to map
+    If no OSM buildings exist in the area yet, the project will still be
+    created - mappers can digitise new buildings directly in QField.
 
-- Select an option under 'What type of geometry?'
-- If you want to upload your own, click in Upload custom mapdata or else
-  go with the default one of fetch data from OSM.
-- You can also go for 'no existing data' option, if you want to collect map
-  features as well in field.
-- You can also upload additional map feature to have multiple feature
-  selection supported.
+### Step 2 - Share with mappers (QField)
 
-  ![image](https://github.com/user-attachments/assets/8df7c0fc-9a14-4d2d-bfdf-9fb8d9e92b89)
+Once the project is ready:
 
-### 5. Task splitting
+1. Go to the project page and copy the **QField project link** or
+   display the **QR code**.
+2. Mappers install **QField** on their Android or iOS device and log in
+   with their QField Cloud account (free to create at
+   [app.qfield.cloud](https://app.qfield.cloud)). No invites are needed:
+   the project is public and anyone logged in can sync data to it.
+3. They scan the QR code or open the shared link to download the project.
+4. Mapped data syncs to QField Cloud automatically or manually - the
+   project manager can review progress from the Field-TM dashboard.
 
-- Option 1: Split project into squares.
-- Option 2: Use the project area created as the task areas.
-  This could be a single task, or multiple task areas if uploaded.
-- Option 3: The task splitting algorithm which splits
-  the tasks with average number of features which is provided by project
-  creator.
-  - The task splitting may take few seconds to few minutes considering
-    the feature count and size of AOI. Click on "Submit" to create project.
+---
 
-    ![image](https://github.com/user-attachments/assets/7eeaf7ed-c13d-4444-aeeb-d71aed4fee8e)
+## Custom Project Setup (Advanced)
+
+Use this path for anything other than tagging OSM buildings: roads,
+water points, vaccination campaigns, census mapping, infrastructure
+inspections, or any project where you need to bring your own form or
+map data.
+
+Mapping can use **QField (Android & iOS)** or **ODK Collect (Android)**.
+
+### Step 1 - Create project details
+
+1. Log in to Field-TM.
+2. Click **New Project** and select **"Something else"**.
+3. Fill in the project basics: name, description, and hashtag.
+4. If you have drone imagery or other high-resolution basemap, add the
+   TMS URL here.
+5. Choose **Public** or **Private** visibility.
+6. Choose the field mapping app:
+   - **QField** - works on Android and iOS; supports offline basemaps
+     and syncs via QField Cloud.
+   - **ODK Collect** - Android only; submits directly to ODK Central.
+7. Click **Next**.
+
+![image](https://github.com/user-attachments/assets/c65c4ae2-d9be-4e45-ac71-a8b5653baba3)
+
+### Step 2 - Define the project area
+
+- Draw a freehand polygon on the map, or click **Upload file** to
+  upload a GeoJSON AOI.
+- Review the highlighted area on the map and click **Next**.
+
+!!! tip
+
+    Confirm the exact area before proceeding - the project boundary
+    cannot be edited after the project is created.
+
+![image](https://github.com/user-attachments/assets/64aeda34-c682-4fdc-8c2f-1fd83e29c61f)
+
+### Step 3 - Upload the survey form
+
+- Upload a pre-configured XLSForm, or browse the
+  [community XLSForm gallery](https://xlsforms.field.hotosm.org) to
+  download an existing one.
+- Click **Next** once a form is selected.
+
+See [XLS Form Preparation](#xls-form-preparation) for guidance on
+preparing your form.
+
+![image](https://github.com/user-attachments/assets/cdf1e050-42ec-4149-bf97-0d841bc5117f)
+
+### Step 4 - Select map data
+
+Choose what existing features (if any) mappers will survey:
+
+- **Fetch from OSM** - downloads buildings or healthcare features for
+  the AOI automatically.
+- **Upload custom map data** - upload your own GeoJSON file of features.
+- **No existing data** - mappers collect and digitise entirely new
+  features in the field.
+
+You can also upload a secondary supporting layer (e.g. administrative
+boundaries) that mappers can see but cannot edit.
+
+![image](https://github.com/user-attachments/assets/8df7c0fc-9a14-4d2d-bfdf-9fb8d9e92b89)
+
+### Step 5 - Configure task splitting
+
+Choose how the AOI is divided into mapper tasks:
+
+- **Split into squares** - uniform grid; good for areas with sparse
+  features.
+- **Use uploaded areas** - use the uploaded AOI boundaries directly as
+  task areas (one or many).
+- **Split by feature count** - algorithm splits based on a target number
+  of features per task; uses road/river lines as natural boundaries where
+  possible.
+
+Task splitting may take a few seconds to a few minutes depending on
+feature count and AOI size. Click **Submit** to create the project.
+
+![image](https://github.com/user-attachments/assets/7eeaf7ed-c13d-4444-aeeb-d71aed4fee8e)
+
+### After creation - QField projects
+
+If you selected **QField** as the field app:
+
+1. Go to the project page and copy the **QField project link** or
+   display the **QR code**.
+2. Mappers log in to QField with a QField Cloud account
+   ([app.qfield.cloud](https://app.qfield.cloud)) and scan the QR code
+   or open the shared link to download the project.
+3. Submissions sync back to QField Cloud; you can review them from the
+   Field-TM submissions page.
+4. To change the form, layers or styling, open **Edit project in QGIS**
+   on the project page and add your QField Cloud username (or a trusted
+   colleague's) as a manager. Managers can open the project in QGIS with
+   the QFieldSync plugin, and can also delete it. Only the project creator
+   sees this option.
+
+### After creation - ODK Collect projects
+
+If you selected **ODK Collect** as the field app:
+
+1. Mappers install ODK Collect on Android.
+2. Share the project URL (`https://field.hotosm.org/project/{project_id}`)
+   or QR code so mappers can configure the app automatically.
+3. Submissions go to ODK Central and appear in the Field-TM dashboard.
+
+### Changing tasks after publishing
+
+Edit tasks in the task planner, then click **Re-sync tasks to ODK** or
+**Re-sync tasks to QField** in the project's Tasks section. Coordinate
+with your field mappers first:
+
+- **Only assignments, comments or colours changed:** these overwrite any
+  assignment changes mappers made in the app.
+- **Task areas changed:** you must tick **I understand** to continue.
+  - ODK: the task entities are replaced and every task status is reset.
+    Submissions are kept in ODK Central.
+  - QField: the task layer is regenerated and re-uploaded. Mappers must
+    sync or re-download the project. Task progress (in progress, completed)
+    and survey data already synced to QField Cloud are kept.
 
 ### Project Creation Tips
 
@@ -237,8 +357,9 @@ Go to [field-tm] <https://field.hotosm.org/>
 #### XLS Form Preparation
 
 - Be prepared with the XLS form for the project.
-- If updates are required to the form, you can edit the XLS form even
-  after the project is created.
+- If updates are required to the form, ODK projects can upload a new version
+  from the project page. QField projects must edit the project in QGIS and
+  sync the updates.
 - Note that a few fields in the beginning and end of the form will be
   injected to ask for some feature verification.
 - So project managers are requested to fill up the form through odk
@@ -322,37 +443,71 @@ follow the guide [Here][5].
 
 ### Connecting The Data To External Applications
 
-If you want to visualise the submissions and create custom charts
-and diagrams using Field-TM submissions, then you can follow the steps
-below and load the submissions on any data analysis platform using **OData**.
+Field-TM submission data is accessible via **OData** - a standardised
+feed format supported by many data analysis tools including Excel,
+PowerBI, Tableau, Redash, and Grafana.
 
-OData endpoints are a standardised way to ingest
-this data into other tools: PowerBI, Tableau, Redash, Grafana.
+There are two OData endpoint types:
 
-Why PowerBI? You can use other tools too like Tableau, Redash, Grafana or even
-Excel. However, PowerBI is free to use, very powerful, and user friendly to use,
-despite being a proprietary Microsoft tool.
+- **Submission data** - all form submissions:
+  `/v1/projects/{projectId}/forms/{xmlFormId}.svc`
+- **Entity data** - the features/entities dataset:
+  `/v1/projects/{projectId}/datasets/{name}.svc`
 
-The steps shows how to use PowerBI and create custom visualisations.
-ODK already has good docs on this which you can refer to.
+For example:
+
+- `https://odk.hotosm.org/v1/projects/86/forms/df9135c8-84b1-4753-b348-e8963a8b4088.svc`
+- `https://odk.hotosm.org/v1/projects/86/datasets/features.svc`
+
+You can find the exact URLs for your project inside ODK Central under
+**Project → Form → OData Access**.
+
+Authentication uses **Basic Auth** with your ODK Central username and
+password.
+
+#### Visualising in Microsoft Excel
+
+Excel supports OData feeds natively via Power Query, making it a quick
+option for exploratory analysis and simple dashboards without installing
+additional software.
+
+1. Open Excel and go to the **Data** tab.
+2. Click **Get Data → From Other Sources → From OData Feed**.
+3. Paste your OData URL (submission or entity endpoint) and click **OK**.
+4. When prompted for authentication, select **Basic** and enter your
+   ODK Central username and password.
+5. The Power Query Navigator opens. Select the **`Submissions`** table
+   (or `value` for entity feeds) and click **Transform Data** to open
+   the Power Query Editor, or **Load** to import directly.
+6. In Power Query you can expand nested JSON columns, filter rows,
+   rename fields, and reshape the data before loading.
+7. Once loaded into the worksheet, use **Insert → PivotTable** or
+   **Insert → Chart** to build visualisations from the data.
+
+> **Tip:** Click **Data → Refresh All** at any time to pull the latest
+> submissions into your spreadsheet without repeating the setup.
+
+#### Visualising in PowerBI
+
+PowerBI Desktop is free and well-suited for richer interactive
+dashboards. ODK also has dedicated documentation on this workflow:
 <https://docs.getodk.org/tutorial-mapping-households/>
 
-Step 1: Start a new project, add a new data source 'OData Feed'
+> **Note:** PowerBI Desktop (used in the steps below) is Windows-only.
+> On Mac or Linux, use the web-based [Power BI service](https://app.powerbi.com)
+> instead, which can connect to an OData feed via a dataflow.
 
-[Image here]
-
-Step 2: Use the OData URLs shown in the ODK docs:
-a. Submission data: /v1/projects/{projectId}/forms/{xmlFormId}.svc
-e.g. <https://odk.hotosm.org/v1/projects/86/forms/df9135c8-84b1-4753-b348-e8963a8b4088.svc>
-b. Entity data: /v1/projects/{projectId}/datasets/{name}.svc
-e.g. <https://odk.hotosm.org/v1/projects/86/datasets/features.svc>
-
-Step 3: Enter your credentials using Basic Auth
-
-Step 4: Preview the data
-
-Step 5: Transform data as needed, load into charts, graphs, etc, to create the
-dashboard you need.
+1. Open PowerBI Desktop and click **Get Data → OData feed**.
+2. Paste your OData URL and click **OK**.
+3. Select **Basic** authentication and enter your ODK Central username
+   and password.
+4. In the Navigator, select the **`Submissions`** (or **`value`**) table
+   and click **Transform Data**.
+5. Use the Power Query Editor to expand nested columns, filter, and
+   clean the data, then click **Close & Apply**.
+6. Build your report by dragging fields onto the canvas and adding
+   charts, maps, slicers, and other visuals.
+7. Click **Refresh** to pull in the latest submissions at any time.
 
 ## Manage project and users
 
@@ -365,22 +520,6 @@ dashboard you need.
    manage button to edit basic details and XLS form.
 
    ![image](https://github.com/user-attachments/assets/a3225885-c6cd-4fa9-9352-ccd4a8709eff)
-
-### Invite Users
-
-You can invite users (mappers and project managers to your project).
-If the user already exists in Field-TM, they will be directly assigned role.
-
-If they are not registered on Field-TM,, the email invitation will
-be sent, following which users can get necessary permission to that project.
-You can invite users either through osm username or gmail.
-
-1. Choose the mode of invitation, either through osm or gmail.
-2. Provide respective osm username or email address. You can invite
-   multiple users at a time.
-3. Assign the role to users and click on invite.
-4. In case of gmail invitation, copy the link and share to that user
-   through other media.
 
 ## Help and Support
 

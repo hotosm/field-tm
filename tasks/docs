@@ -20,7 +20,6 @@ openapi:
 
   OSM_CLIENT_ID="x" \
   OSM_CLIENT_SECRET="y" \
-  OSM_SECRET_KEY="z" \
   docker compose run --rm --no-deps --entrypoint python backend -c \
     "import json; from app.main import api; print(json.dumps(api.openapi_schema.to_schema(), separators=(',', ':')))" \
     > docs/openapi/openapi.json
@@ -36,6 +35,8 @@ build output_dir="site":
   cd {{justfile_directory()}}
   just docs openapi
 
+  # Create the output dir on the host, so it is not root-owned by the
+  # container (mkdocs only empties it), and coverage can be copied in below
   rm -rf "{{ output_dir }}"
   mkdir -p "{{ output_dir }}"
 
@@ -44,10 +45,22 @@ build output_dir="site":
     -w /work \
     --entrypoint=/bin/sh \
     ghcr.io/hotosm/gh-workflows/mkdocs:main \
-      -c "\
-        git config --global --add safe.directory /work \
-        && mkdocs build --config-file mkdocs.yml --site-dir {{ output_dir }}
-      "
+      -c 'git config --global --add safe.directory /work \
+        && mkdocs build --config-file mkdocs.yml --site-dir "$1"' \
+      sh "{{ output_dir }}"
+
+  # Include the coverage report (from `just test backend-coverage`), if present
+  if [ -d coverage/htmlcov ]; then
+    cp -R coverage/htmlcov "{{ output_dir }}/coverage"
+  fi
+
+  # Include the standalone planner at /planner/ (same gh-pages site)
+  if [ -f src/planner/package.json ]; then
+    docker run --rm --user "$(id -u):$(id -g)" -e HOME=/tmp \
+      -v "$PWD/src/planner:/app" -w /app node:24-alpine \
+      sh -c 'npx -y pnpm@10 install --frozen-lockfile && npx -y pnpm@10 build'
+    cp -R src/planner/dist "{{ output_dir }}/planner"
+  fi
 
 # Run docs website locally in a container
 [no-cd]
@@ -75,7 +88,8 @@ publish output_dir="site":
   #!/usr/bin/env sh
   set -eu
 
-  just docs openapi
+  cd {{justfile_directory()}}
+  just test backend-coverage
   just docs build "{{ output_dir }}"
 
   docker run --rm \
@@ -83,7 +97,6 @@ publish output_dir="site":
     -w /work \
     --entrypoint=/bin/sh \
     ghcr.io/hotosm/gh-workflows/mkdocs:main \
-      -c "\
-        git config --global --add safe.directory /work \
-        && mkdocs gh-deploy --force --clean \
-      "
+      -c 'git config --global --add safe.directory /work \
+        && ghp-import --no-jekyll --push --force "$1"' \
+      sh "{{ output_dir }}"

@@ -34,9 +34,10 @@ from uuid import uuid4
 import pandas as pd
 from python_calamine.pandas import pandas_monkeypatch
 
-from osm_fieldwork.enums import DbGeomType
+from osm_fieldwork.enums import DbGeomType, NewPointCapture
 from osm_fieldwork.form_components.choice_fields import get_choice_fields
 from osm_fieldwork.form_components.mandatory_fields import (
+    NEW_FEATURE,
     meta_df,
     create_survey_df,
     get_photo_fields,
@@ -58,10 +59,30 @@ pandas_monkeypatch()
 FEATURE_COLUMN = "feature"
 NAME_COLUMN = "name"
 TYPE_COLUMN = "type"
+# Standalone geometry question in templates, replaced by the injected geometry
+TEMPLATE_GEOMETRY_NAME = "new_feature"
+# Settings a user's geometry question passes on when merged into new_feature
+MERGED_GEOMETRY_COLUMNS = ("label", "hint", "constraint", "parameters")
+# XLSForm question types asking for geometry, including pyxform aliases.
+# Passive metadata such as start-geopoint asks the mapper nothing, so is left out.
+GEOMETRY_QUESTION_TYPES = {
+    "geopoint": "geopoint",
+    "gps": "geopoint",
+    "location": "geopoint",
+    "add location prompt": "geopoint",
+    "q geopoint": "geopoint",
+    "q location": "geopoint",
+    "geoshape": "geoshape",
+    "q geoshape": "geoshape",
+    "geotrace": "geotrace",
+    "q geotrace": "geotrace",
+}
 DEFAULT_LANGUAGE_NAME = "english"
 DEFAULT_LANGUAGE_TOKEN = (
     f"{DEFAULT_LANGUAGE_NAME}({INCLUDED_LANGUAGES[DEFAULT_LANGUAGE_NAME]})"
 )
+# QGIS expression for the geometry of the feature being edited in QField
+QFIELD_GEOMETRY_EXPRESSION = "geom_to_wkt(@current_geometry)"
 QFIELD_METADATA_NAMES_TO_REMOVE = {
     "start",
     "end",
@@ -71,6 +92,31 @@ QFIELD_METADATA_NAMES_TO_REMOVE = {
     "username",
     "email",
 }
+
+
+def _language_token(name: str) -> str:
+    return f"{name}({INCLUDED_LANGUAGES[name]})"
+
+
+def _language_name_for_code(code: str) -> Optional[str]:
+    return next((name for name, lang_code in INCLUDED_LANGUAGES.items() if lang_code == code), None)
+
+
+def _language_name_for_base(base: str) -> Optional[str]:
+    return next(
+        (name for name, code in INCLUDED_LANGUAGES.items() if code.split("_", maxsplit=1)[0] == base),
+        None,
+    )
+
+
+def _normalize_name_code_token(candidate: str) -> Optional[str]:
+    """Normalize a ``name(code)`` candidate, matching by name then by code."""
+    lang_name, rest = candidate.split("(", maxsplit=1)
+    lang_name = lang_name.strip()
+    if lang_name in INCLUDED_LANGUAGES:
+        return _language_token(lang_name)
+    name = _language_name_for_code(rest.split(")", maxsplit=1)[0].strip())
+    return _language_token(name) if name else None
 
 
 def _normalize_language_token(value: object) -> Optional[str]:
@@ -89,45 +135,16 @@ def _normalize_language_token(value: object) -> Optional[str]:
         candidate = candidate.split("::", maxsplit=1)[1].strip()
 
     if "(" in candidate and ")" in candidate:
-        lang_name = candidate.split("(", maxsplit=1)[0].strip()
-        lang_code = candidate.split("(", maxsplit=1)[1].split(")", maxsplit=1)[0].strip()
-
-        if lang_name in INCLUDED_LANGUAGES:
-            return f"{lang_name}({INCLUDED_LANGUAGES[lang_name]})"
-
-        normalized_by_code = next(
-            (name for name, code in INCLUDED_LANGUAGES.items() if code == lang_code),
-            None,
-        )
-        if normalized_by_code:
-            return f"{normalized_by_code}({lang_code})"
-        return None
+        return _normalize_name_code_token(candidate)
 
     if candidate in INCLUDED_LANGUAGES:
-        return f"{candidate}({INCLUDED_LANGUAGES[candidate]})"
-
-    normalized_by_code = next(
-        (name for name, code in INCLUDED_LANGUAGES.items() if code == candidate),
-        None,
-    )
-    if normalized_by_code:
-        return f"{normalized_by_code}({candidate})"
+        return _language_token(candidate)
 
     # Base-language fallback: "pt" → "portuguese(pt_br)", "es_mx" → "spanish(es)".
-    candidate_base = candidate.split("_", maxsplit=1)[0]
-    normalized_by_base = next(
-        (
-            (name, code)
-            for name, code in INCLUDED_LANGUAGES.items()
-            if code.split("_", maxsplit=1)[0] == candidate_base
-        ),
-        None,
+    name = _language_name_for_code(candidate) or _language_name_for_base(
+        candidate.split("_", maxsplit=1)[0]
     )
-    if normalized_by_base:
-        name, code = normalized_by_base
-        return f"{name}({code})"
-
-    return None
+    return _language_token(name) if name else None
 
 
 def _extract_language_from_survey_column(column_name: str) -> Optional[str]:
@@ -210,7 +227,7 @@ def _standardized_language_column(
 
 def _standardize_one_column(col: str, default_language: str) -> str:
     """Normalize one XLSForm column name against supported base columns."""
-    for base_col in ["label", "hint", "required_message"]:
+    for base_col in ["label", "hint", "required_message", "guidance_hint", "constraint_message"]:
         standardized = _standardized_language_column(col, base_col, default_language)
         if standardized != col:
             return standardized
@@ -282,6 +299,71 @@ def normalize_with_meta(row, meta_df):
     return row
 
 
+def _replace_in_cells(df: pd.DataFrame, pattern: str, replacement: str) -> pd.DataFrame:
+    """Regex replace within text cells, leaving empty cells as they are."""
+    def replace_cell(cell: object) -> object:
+        return re.sub(pattern, replacement, cell) if isinstance(cell, str) else cell
+
+    return df.apply(lambda column: column.map(replace_cell))
+
+
+def _outside_repeats(question_types: pd.Series) -> pd.Series:
+    """Which rows are outside any repeat, where one row is one answer per submission."""
+    depth = (
+        question_types.isin(["begin repeat", "begin_repeat"]).cumsum()
+        - question_types.isin(["end repeat", "end_repeat"]).cumsum()
+    )
+    return depth == 0
+
+
+def _merge_user_geometry_question(
+        mandatory_df: pd.DataFrame,
+        user_question_df: pd.DataFrame,
+    ) -> tuple[pd.DataFrame, pd.DataFrame]:
+    """Fold the user's own geometry question into the injected new_feature question.
+
+    The new_feature name stays because Field-TM calculations depend on it, so the
+    injected question takes the user's wording, constraint and parameters, and
+    references to the user's question are repointed. Required and relevant stay ours,
+    as the new feature workflow depends on them. Only the first match merges: further
+    questions, other geometry types and repeated questions collect separate data.
+    """
+    injected = mandatory_df[NAME_COLUMN] == TEMPLATE_GEOMETRY_NAME
+    # QField forms have no injected question, and a template question is dropped by name
+    if not injected.any() or TEMPLATE_GEOMETRY_NAME in set(user_question_df[NAME_COLUMN]):
+        return mandatory_df, user_question_df
+
+    types = user_question_df[TYPE_COLUMN]
+    injected_geometry = mandatory_df.loc[injected, TYPE_COLUMN].iloc[0]
+    duplicates = user_question_df[(types.map(GEOMETRY_QUESTION_TYPES) == injected_geometry) & _outside_repeats(types)]
+    if duplicates.empty:
+        return mandatory_df, user_question_df
+
+    duplicate_name = duplicates.iloc[0][NAME_COLUMN]
+    log.info(f"Merging question '{duplicate_name}' into {TEMPLATE_GEOMETRY_NAME}")
+    reference = re.escape(f"${{{duplicate_name}}}")
+    repointed_df = _replace_in_cells(user_question_df, reference, NEW_FEATURE)
+    duplicate = repointed_df.loc[duplicates.index[0]]
+
+    merged_mandatory_df = mandatory_df.copy()
+    for column in user_question_df.columns:
+        if column.startswith(MERGED_GEOMETRY_COLUMNS) and pd.notna(duplicate[column]):
+            merged_mandatory_df.loc[injected, column] = duplicate[column]
+
+    return merged_mandatory_df, repointed_df.drop(index=duplicates.index[0])
+
+
+def _drop_empty_groups(df: pd.DataFrame) -> pd.DataFrame:
+    """Remove groups with no questions left in them, which pyxform cannot convert."""
+    while True:
+        begins = df[TYPE_COLUMN].isin(["begin group", "begin_group"])
+        ends = df[TYPE_COLUMN].isin(["end group", "end_group"])
+        empty_begins = begins & ends.shift(-1, fill_value=False)
+        if not empty_begins.any():
+            return df
+        df = df[~(empty_begins | empty_begins.shift(1, fill_value=False))]
+
+
 def merge_dataframes(
         mandatory_df: pd.DataFrame, 
         user_question_df: pd.DataFrame, 
@@ -321,13 +403,17 @@ def merge_dataframes(
             axis=1
         )
     
+    mandatory_df, user_question_df = _merge_user_geometry_question(mandatory_df, user_question_df)
+
     # NOTE filter out 'end group' from duplicate check as they have empty NAME_COLUMN
     is_end_group = user_question_df["type"].isin(["end group", "end_group"])
     
     # Find duplicate fields
     digitisation_names = set() if digitisation_df is None else set(digitisation_df[NAME_COLUMN])
     photo_collection_names = set() if photo_collection_df is None else set(photo_collection_df[NAME_COLUMN])
-    all_existing_names = set(mandatory_df[NAME_COLUMN]).union(digitisation_names).union(photo_collection_names)
+    all_existing_names = set(mandatory_df[NAME_COLUMN]).union(
+        digitisation_names, photo_collection_names, {TEMPLATE_GEOMETRY_NAME}
+    )
     duplicate_fields = set(user_question_df[NAME_COLUMN]).intersection(all_existing_names)
     
     # Filter out duplicates but keep end group rows
@@ -372,7 +458,7 @@ def merge_dataframes(
     if photo_collection_df is not None:
         frames.append(photo_collection_df)
     
-    return pd.concat(frames, ignore_index=True)
+    return _drop_empty_groups(pd.concat(frames, ignore_index=True))
 
 
 def append_select_one_from_file_row(df: pd.DataFrame, entity_name: str) -> pd.DataFrame:
@@ -417,55 +503,31 @@ async def _process_all_form_tabs(
     form_name: str = f"ftm_{uuid4()}",
     additional_entities: Optional[list[str]] = None,
     new_geom_type: DbGeomType = DbGeomType.POINT,
+    new_point_capture: NewPointCapture = NewPointCapture.MAP,
     need_verification_fields: bool = True,
     include_photo_upload: bool = True,
     mandatory_photo_upload: bool = False,
     use_odk_collect: bool = False,
     label_cols: list[str] = [],
     default_language: str | None = None,
+    form_id: str | None = None,
 ) -> tuple[str, pd.DataFrame]:
-    if "label" in label_cols:
-        add_label = False
-        digitisation_df = pd.DataFrame([
-            add_label_translations(field, label_cols)
-            for field in digitisation_fields
-        ])
-        digitisation_choices_df = pd.DataFrame([
-            add_label_translations(choice)
-            for choice in digitisation_choices
-        ])
-        choices_df = pd.DataFrame([
-            add_label_translations(choice, label_cols)
-            for choice in get_choice_fields(use_odk_collect)
-        ])
-        photo_collection_df = pd.DataFrame([
-            add_label_translations(field, label_cols)
-            for field in get_photo_fields(mandatory_photo_upload)
-        ])
-    else:
-        add_label = True
-        digitisation_df = pd.DataFrame([
-            add_label_translations(field)
-            for field in digitisation_fields
-        ])
-        digitisation_choices_df = pd.DataFrame([
-            add_label_translations(choice)
-            for choice in digitisation_choices
-        ])
-        choices_df = pd.DataFrame([
-            add_label_translations(choice)
-            for choice in get_choice_fields(use_odk_collect)
-        ])
-        photo_collection_df = pd.DataFrame([
-            add_label_translations(field)
-            for field in get_photo_fields(mandatory_photo_upload)
-        ])
+    add_label = "label" not in label_cols
+    field_label_cols = None if add_label else label_cols
+
+    def translated_df(rows: list[dict], cols: Optional[list[str]] = None) -> pd.DataFrame:
+        return pd.DataFrame([add_label_translations(row, cols) for row in rows])
+
+    digitisation_df = translated_df(digitisation_fields, field_label_cols)
+    digitisation_choices_df = translated_df(digitisation_choices)
+    choices_df = translated_df(get_choice_fields(use_odk_collect), field_label_cols)
+    photo_collection_df = translated_df(get_photo_fields(mandatory_photo_upload), field_label_cols)
 
     # Configure form settings
-    xform_id = _configure_form_settings(custom_sheets, form_name, default_language)
+    xform_id = _configure_form_settings(custom_sheets, form_name, default_language, form_id)
 
     # Select appropriate form components based on target platform
-    form_components = _get_form_components(use_odk_collect, new_geom_type, need_verification_fields, choices_df, digitisation_df, digitisation_choices_df, photo_collection_df if include_photo_upload else None, label_cols)
+    form_components = _get_form_components(use_odk_collect, new_geom_type, new_point_capture, need_verification_fields, choices_df, digitisation_df, digitisation_choices_df, photo_collection_df if include_photo_upload else None, label_cols)
 
     # Process survey sheet
     custom_sheets["survey"] = _process_survey_sheet(
@@ -516,6 +578,9 @@ async def append_field_mapping_fields(
     mandatory_photo_upload: bool = False,
     default_language: str | None = None,
     use_odk_collect: bool = False,
+    form_id: str | None = None,
+    *,
+    new_point_capture: NewPointCapture = NewPointCapture.MAP,
 ) -> tuple[str, BytesIO]:
     """Append mandatory fields to the XLSForm for use in Field-TM.
 
@@ -530,6 +595,10 @@ async def append_field_mapping_fields(
             Defaults to True.
         use_odk_collect (bool): Whether to use ODK Collect-specific components.
             Defaults to False.
+        form_id (str, optional): Use this xFormId instead of the one in the form.
+            A new version of a published form must keep its xFormId.
+        new_point_capture (NewPointCapture): Whether new points are placed on a map
+            or captured by GPS in ODK Collect. Defaults to NewPointCapture.MAP.
 
     Returns:
         tuple[str, BytesIO]: The xFormId and the updated XLSForm wrapped in BytesIO.
@@ -557,14 +626,41 @@ async def append_field_mapping_fields(
         form_name=form_name,
         additional_entities=additional_entities,
         new_geom_type=new_geom_type,
+        new_point_capture=new_point_capture,
         need_verification_fields=need_verification_fields,
         include_photo_upload=include_photo_upload,
         mandatory_photo_upload=mandatory_photo_upload,
         use_odk_collect=use_odk_collect,
         label_cols=label_cols,
         default_language=resolved_default_language,
+        form_id=form_id,
     )
     return (xformid, await write_xlsform(updated_form))
+
+
+def _get_new_point_capture(survey: pd.DataFrame) -> NewPointCapture:
+    """The capture method of a processed form, recorded by the new_feature appearance."""
+    if "appearance" not in survey:
+        return NewPointCapture.MAP
+    appearance = survey.loc[survey["name"] == TEMPLATE_GEOMETRY_NAME, "appearance"]
+    return NewPointCapture.GPS if appearance.isna().any() else NewPointCapture.MAP
+
+
+def get_processed_form_options(xlsform: bytes) -> dict:
+    """The append_field_mapping_fields options a processed XLSForm was built with."""
+    sheets = pd.read_excel(BytesIO(xlsform), sheet_name=["survey", "settings"], engine="calamine")
+    survey = sheets["survey"]
+    settings = sheets["settings"].iloc[0]
+    # Older forms have a single image question instead of the photos repeat.
+    photo_rows = survey[survey["name"].isin(["photos", "image"])]
+    return {
+        "form_id": str(settings["form_id"]),
+        "default_language": settings.get("default_language"),
+        "need_verification_fields": (survey["name"] == "verification").any().item(),
+        "include_photo_upload": not photo_rows.empty,
+        "mandatory_photo_upload": (photo_rows["required"] == "yes").any().item(),
+        "new_point_capture": _get_new_point_capture(survey),
+    }
 
 
 async def modify_form_for_qfield(
@@ -626,6 +722,7 @@ async def modify_form_for_qfield(
         qf_survey_df = qf_survey_df[qf_survey_df["save_to"].isna()].reset_index(drop=True)
 
     qf_survey_df = _drop_group_from_survey(qf_survey_df, "verification")
+    qf_survey_df = _merge_extra_geometry_questions(qf_survey_df)
 
     names_to_remove = {
         "feature_exists",
@@ -660,10 +757,39 @@ async def modify_form_for_qfield(
     if start_geopoint_mask.any():
         qf_survey_df = qf_survey_df[~start_geopoint_mask].reset_index(drop=True)
 
-    # 4. Update survey sheet in updated_form
+    # 4. QField has no ODK Entities, and the sheet references rows removed above
+    custom_sheets.pop("entities", None)
+
+    # 5. Update survey sheet in updated_form
     custom_sheets["survey"] = qf_survey_df
 
     return (form_language, await write_xlsform(custom_sheets))
+
+
+def _merge_extra_geometry_questions(df: pd.DataFrame) -> pd.DataFrame:
+    """Reduce a QField form to the one geometry question its layer can use.
+
+    xlsform2qgis takes the layer geometry from the first question and gives the others
+    no field, so anything referencing them would always be empty. Repeats are kept,
+    as they become child layers with their own geometry.
+    """
+    is_extra = (
+        df[TYPE_COLUMN].isin(GEOMETRY_QUESTION_TYPES)
+        & _outside_repeats(df[TYPE_COLUMN])
+        & (df[NAME_COLUMN] != FEATURE_COLUMN)
+    )
+    if not is_extra.any():
+        return df
+
+    log.info(f"Merging into the QField geometry: {df.loc[is_extra, NAME_COLUMN].tolist()}")
+    names = "|".join(re.escape(name) for name in df.loc[is_extra, NAME_COLUMN])
+    # Label text is shown as written, so an expression only works in expression columns
+    expression_columns = [col for col in df.columns if not col.startswith(("label", "hint"))]
+    remaining_df = df[~is_extra].copy()
+    remaining_df[expression_columns] = _replace_in_cells(
+        remaining_df[expression_columns], rf"\$\{{({names})\}}", QFIELD_GEOMETRY_EXPRESSION
+    )
+    return _drop_empty_groups(remaining_df).reset_index(drop=True)
 
 
 def _find_matching_end_group(df: pd.DataFrame, begin_idx: int) -> Optional[int]:
@@ -738,6 +864,7 @@ def _move_row_into_group(
 def _get_form_components(
         use_odk_collect: bool,
         new_geom_type: DbGeomType,
+        new_point_capture: NewPointCapture,
         need_verification_fields: bool,
         choices_df: pd.DataFrame,
         digitisation_df: pd.DataFrame,
@@ -754,7 +881,7 @@ def _get_form_components(
         digitisation_df.loc[digitisation_correct_col, "read_only"] = "${new_feature} != ''"
 
     return {
-        "survey_df": create_survey_df(use_odk_collect, new_geom_type, need_verification_fields, label_cols),
+        "survey_df": create_survey_df(use_odk_collect, new_geom_type, new_point_capture, need_verification_fields, label_cols),
         "choices_df": choices_df,
         "digitisation_df": digitisation_df,
         "photo_collection_df": photo_collection_df,
@@ -817,12 +944,14 @@ def _configure_form_settings(
     custom_sheets: dict,
     form_name: str,
     default_language: str | None,
+    form_id: str | None = None,
 ) -> str:
     """Configure form settings and extract/set form ID.
     
     Args:
         custom_sheets: Dictionary containing dataframes for each sheet
         form_name: Name of the form to be used as form_title
+        form_id: Overrides any form ID already in the settings sheet
         
     Returns:
         str: The form ID (xform_id)
@@ -833,7 +962,7 @@ def _configure_form_settings(
     )
     # Check if settings sheet exists and create if needed
     if "settings" not in custom_sheets or custom_sheets["settings"].empty:
-        xform_id = str(uuid4())
+        xform_id = form_id or str(uuid4())
         custom_sheets["settings"] = pd.DataFrame([{
             "form_id": xform_id,
             "version": current_datetime,
@@ -849,7 +978,12 @@ def _configure_form_settings(
     settings = custom_sheets["settings"]
     
     # Extract existing form id if present, else set to random uuid
-    xform_id = settings["form_id"].iloc[0] if "form_id" in settings else str(uuid4())
+    if form_id:
+        xform_id = form_id
+    elif "form_id" in settings:
+        xform_id = settings["form_id"].iloc[0]
+    else:
+        xform_id = str(uuid4())
     log.debug(f"Using form_id: {xform_id}")
 
     # Update settings
