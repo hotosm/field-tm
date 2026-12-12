@@ -15,7 +15,7 @@
 #     along with Field-TM.  If not, see <https:#www.gnu.org/licenses/>.
 #
 ARG PYTHON_IMG_TAG=3.13
-ARG UV_IMG_TAG=0.13.10
+ARG UV_IMG_TAG=0.13.15
 FROM ghcr.io/astral-sh/uv:${UV_IMG_TAG} AS uv
 FROM ghcr.io/hotosm/lightningcss:1.31.1 AS lightningcss
 

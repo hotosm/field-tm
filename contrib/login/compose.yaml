@@ -75,7 +75,7 @@ services:
   # Render the Hanko config template with environment variable substitution.
   # Output is written to the hanko_config volume, consumed by hanko-migrate and hanko.
   hanko-config:
-    image: alpine:3.23
+    image: alpine:3.25
     command: >
       sh -c "apk add --no-cache gettext &&
              envsubst < /tpl/hanko-config.tpl.yaml > /config/hanko-config.yaml &&
