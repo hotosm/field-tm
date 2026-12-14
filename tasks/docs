@@ -54,10 +54,12 @@ build output_dir="site":
     cp -R coverage/htmlcov "{{ output_dir }}/coverage"
   fi
 
-  # Include the standalone planner at /planner/ (same gh-pages site)
+  # Include the standalone planner at /planner/ (same gh-pages site).
+  # Mount all of src/, as the planner imports SQL from the backend
+  # area-splitter package (../backend/packages/area-splitter).
   if [ -f src/planner/package.json ]; then
     docker run --rm --user "$(id -u):$(id -g)" -e HOME=/tmp \
-      -v "$PWD/src/planner:/app" -w /app node:24-alpine \
+      -v "$PWD/src:/src" -w /src/planner node:24-alpine \
       sh -c 'npx -y pnpm@10 install --frozen-lockfile && npx -y pnpm@10 build'
     cp -R src/planner/dist "{{ output_dir }}/planner"
   fi
