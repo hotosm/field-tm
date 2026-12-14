@@ -21,7 +21,7 @@ repos:
 
   # Deps: ensure Python uv lockfile is up to date
   - repo: https://github.com/astral-sh/uv-pre-commit
-    rev: 0.13.10
+    rev: 0.13.13
     hooks:
       - id: uv-lock
         files: src/backend/pyproject.toml
@@ -110,7 +110,7 @@ repos:
 
   # Lint & Autoformat: SQL
   - repo: https://github.com/sqlfluff/sqlfluff
-    rev: 4.5.0
+    rev: 4.6.0
     hooks:
       - id: sqlfluff-lint
         files: ^src/migrations/.*\.sql$
@@ -172,6 +172,6 @@ repos:
           ]
 
   - repo: https://github.com/betterleaks/betterleaks
-    rev: v2.0.0-rc.16
+    rev: v2.0.0-rc.17
     hooks:
       - id: betterleaks
