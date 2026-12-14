@@ -9,7 +9,7 @@ repos:
   # Lint / autoformat: Python code
   - repo: https://github.com/astral-sh/ruff-pre-commit
     # Ruff version.
-    rev: "v0.17.6"
+    rev: "v0.17.7"
     hooks:
       # Run the linter
       - id: ruff
@@ -21,7 +21,7 @@ repos:
 
   # Deps: ensure Python uv lockfile is up to date
   - repo: https://github.com/astral-sh/uv-pre-commit
-    rev: 0.13.13
+    rev: 0.13.15
     hooks:
       - id: uv-lock
         files: src/backend/pyproject.toml
@@ -172,6 +172,6 @@ repos:
           ]
 
   - repo: https://github.com/betterleaks/betterleaks
-    rev: v2.0.0-rc.17
+    rev: v2.0.0-rc.21
     hooks:
       - id: betterleaks
