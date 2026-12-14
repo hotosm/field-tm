@@ -65,7 +65,20 @@ def _clean_properties(properties: dict) -> dict:
         if len(colour) == 4:  # noqa: PLR2004 (#rgb -> #rrggbb)
             colour = "#" + "".join(c * 2 for c in colour[1:])
         cleaned["colour"] = colour.lower()
-    return cleaned
+    return {**cleaned, **_terrain_scores(properties)}
+
+
+def _terrain_scores(properties: dict) -> dict:
+    """Scores from "Divide among teams", kept so a reopened plan shows them."""
+    slope = properties.get("slope_deg")
+    hilly = properties.get("hilly")
+    is_number = isinstance(slope, (int, float)) and not isinstance(slope, bool)
+    scores = {}
+    if is_number and math.isfinite(slope):
+        scores["slope_deg"] = slope
+    if isinstance(hilly, bool):
+        scores["hilly"] = hilly
+    return scores
 
 
 def _valid_position(position: object) -> bool:

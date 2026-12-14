@@ -148,8 +148,12 @@ async def test_project_setup_tasks_step_links_to_planner(client, db, project):
     response = await client.get(f"/projects/{project.id}")
 
     assert response.status_code == status.HTTP_200_OK
-    assert f'href="/planner/?fieldtm={project.id}"' in response.text
-    assert f'src="/planner/?fieldtm={project.id}&view=1"' in response.text
+    api = f"%2Fapi%2Fv1%2Fprojects%2F{project.id}%2F"
+    view = f'src="/planner/?aoi={api}aoi&amp;tasks={api}task-plan&amp;name='
+    assert view in response.text
+    assert "edit=none" in response.text
+    assert f"edit=tasks&amp;features={api}data-extract" in response.text
+    assert f"save_to={api}task-plan" in response.text
     assert "Use whole area as one task" in response.text
     # Finalise waits until tasks are decided.
     assert 'id="step-5-container"' not in response.text

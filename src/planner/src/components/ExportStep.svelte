@@ -1,39 +1,49 @@
 <script lang="ts">
   import type { Planner } from '../lib/planner.svelte';
   import { planGeoJSON } from '../lib/exports';
-  import { download } from '../lib/io/files';
-  import { ApiError, loginUrl, projectUrl, saveTaskPlan } from '../lib/io/fieldtm';
+  import { ApiError, credentialsFor, download } from '../lib/io/files';
+  import { saveTaskPlan } from '../lib/io/save';
 
-  let { planner, project, returnTo }: { planner: Planner; project?: { id: number | string; name: string }; returnTo?: string } = $props();
+  interface Props {
+    planner: Planner;
+    saveTo?: string;
+    returnTo?: string;
+    name?: string;
+  }
+  let { planner, saveTo, returnTo, name }: Props = $props();
+  const project = $derived(name ?? 'the project');
+  const saveHost = $derived(saveTo ? new URL(saveTo, location.href).host : '');
 
-  let saved = $state<number | null>(null);
+  let saved = $state(false);
   let authError = $state(false);
   let downloaded = $state(false);
 
   function downloadPlan() {
     planner.run('Preparing download', async () => {
-      download(`${project ? `project-${project.id}-` : ''}task-plan.geojson`, planGeoJSON(planner.plan));
+      download('task-plan.geojson', planGeoJSON(planner.plan));
       planner.unsaved = false;
       downloaded = true;
     });
   }
 
   async function save() {
-    if (!project) return;
-    saved = null;
+    if (!saveTo) return;
+    const url = saveTo;
+    saved = false;
     authError = false;
-    const res = await planner.run('Saving to Field-TM', async () => {
+    const ok = await planner.run(`Saving to ${project}`, async () => {
       try {
-        return await saveTaskPlan(project.id, planner.plan);
+        await saveTaskPlan(url, planner.plan, credentialsFor(url, new URL(location.href)));
+        return true;
       } catch (e) {
         if (e instanceof ApiError && e.isAuth) authError = true;
         throw e;
       }
     });
-    if (res) {
-      saved = res.task_count;
+    if (ok) {
+      saved = true;
       planner.unsaved = false;
-      window.top!.location.assign(`${projectUrl(project.id)}#tasks-section`);
+      if (returnTo) window.top!.location.assign(returnTo);
     }
   }
 </script>
@@ -42,16 +52,17 @@
   <p>Split the area first.</p>
 {:else}
   <p>{planner.tasks.length} tasks.</p>
-  {#if project}
+  {#if saveTo}
     <div><wa-button class="cta" variant="brand" onclick={save} disabled={!!planner.busy}>Save tasks & continue</wa-button></div>
-    {#if saved != null}
-      <wa-callout variant="success" size="s" role="status">Saved {saved} tasks. Returning to the project… <a href={`${projectUrl(project.id)}#tasks-section`} target="_top">Go now</a></wa-callout>
+    <p class="hint">Sends the task plan to {saveHost}.</p>
+    {#if saved}
+      <wa-callout variant="success" size="s" role="status">Saved {planner.tasks.length} tasks.{#if returnTo} Returning to the project… <a href={returnTo} target="_top">Go now</a>{/if}</wa-callout>
     {/if}
     {#if authError}
-      <wa-callout variant="warning" size="s"><a href={loginUrl(location.pathname + location.search)} target="_top">Log in to Field-TM</a>, then save again. Your work is kept in this browser.</wa-callout>
+      <wa-callout variant="warning" size="s">Log in to {project} in another tab, then save again. Your work is kept in this browser.</wa-callout>
     {/if}
   {/if}
-  {#if !project}
+  {#if !saveTo && !returnTo}
     <wa-callout variant="brand" size="s">
       <strong>To use this in Field-TM:</strong> create a project for the same area, then upload this file
       in the Tasks section of the project page ("Or upload a task plan file"). Or open the task planner
@@ -59,13 +70,13 @@
     </wa-callout>
   {/if}
   <div>
-    <wa-button class={project ? '' : 'cta'} variant={project ? 'neutral' : 'brand'} appearance={project ? 'outlined' : 'accent'} onclick={downloadPlan}>Download task plan (GeoJSON)</wa-button>
+    <wa-button class={saveTo ? '' : 'cta'} variant={saveTo ? 'neutral' : 'brand'} appearance={saveTo ? 'outlined' : 'accent'} onclick={downloadPlan}>Download task plan (GeoJSON)</wa-button>
     <p class="hint">Keep the file as a backup: you can import it again in step 1 to keep editing.</p>
   </div>
-  {#if returnTo && !project}
+  {#if returnTo && !saveTo}
     <div>
-      <wa-button variant="brand" appearance={downloaded ? 'accent' : 'outlined'} href={returnTo} target="_top">Return to Field-TM project</wa-button>
-      {#if !downloaded}<p class="hint">Download the task plan first, so you have the file to upload.</p>{/if}
+      <wa-button variant="brand" appearance={downloaded ? 'accent' : 'outlined'} href={returnTo} target="_top">Return to {name ?? 'project'}</wa-button>
+      {#if !downloaded}<p class="hint">Download the task plan first, so you have the file to import there.</p>{/if}
     </div>
   {/if}
   <p class="hint">
@@ -75,7 +86,7 @@
   {#if planner.unsaved}
     <p class="hint">
       Drafts are kept in this browser only{planner.draftSavedAt ? ` (last saved ${planner.draftSavedAt})` : ''}.
-      {project ? 'Save to Field-TM' : 'Download the task plan'} to keep your work.
+      {saveTo ? 'Save' : 'Download the task plan'} to keep your work.
     </p>
   {/if}
 {/if}

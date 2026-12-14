@@ -4,14 +4,19 @@
   import { classify, SKELETON_MAX_FEATURES, type SplitAlgorithm } from '../lib/engine/splitter';
   import { bbox } from '../lib/geo';
   import { canFetchRoads } from '../lib/io/postpass';
+  import type { TaskType } from '../lib/urlParams';
   import { dropEmptyByDefault, estimateTasks, gridSize, recommend, MAX_TASKS, ROUTE_LENGTH_M } from '../lib/recommend';
 
-  /** The Field-TM project, or undefined when planning standalone (every method offered). */
-  let { planner, project, ondone }: { planner: Planner; project?: { field_mapping_app: string | null }; ondone?: () => void } = $props();
-  const fromProject = $derived(!!project);
+  interface Props {
+    planner: Planner;
+    taskType?: TaskType;
+    fromProject?: boolean;
+    ondone?: () => void;
+  }
+  let { planner, taskType, fromProject = false, ondone }: Props = $props();
   // Route tasks are lines, which only street imagery apps can use. ODK and QField need areas.
-  const streetImagery = $derived(project?.field_mapping_app === 'Panoramax');
-  const routesAllowed = $derived(!project || streetImagery);
+  const streetImagery = $derived(taskType === 'route');
+  const routesAllowed = $derived(taskType !== 'area');
 
   type Method = { id: SplitAlgorithm; label: string; help: string; ok: boolean };
   const data = $derived(classify(planner.features, planner.currentRoads));
@@ -29,7 +34,7 @@
   function unavailable(id: SplitAlgorithm): string {
     if (id === 'SPLIT_BY_ROADS' || id === 'SPLIT_INTO_ROUTES') return 'The area is too large to fetch roads from OpenStreetMap. Upload your own in step 2.';
     if (data.polys.length > SKELETON_MAX_FEATURES) return `Only for up to ${SKELETON_MAX_FEATURES} features.`;
-    return fromProject ? 'Add features to map in the Field-TM project setup.' : 'Add features to map in step 2.';
+    return fromProject ? 'Add features to map in the project setup.' : 'Add features to map in step 2.';
   }
 
   const rec = $derived(planner.aoi ? recommend(planner.aoi, data.polys.length, data.lines.length, streetImagery && !noRoads) : null);
