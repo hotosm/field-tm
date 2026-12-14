@@ -12,11 +12,13 @@
   ],
   "rangeStrategy": "update-lockfile",
   "lockFileMaintenance": {
-    "enabled": false
+    "enabled": true,
+    "schedule": ["before 7am on the first day of the month"]
   },
   "ignoreDeps": [
     "postgres",
     "python",
+    "docker.io/python",
     "pyodk",
     "@hotosm/ui",
     "@awesome.me/webawesome",
