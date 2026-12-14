@@ -53,8 +53,8 @@ dev = [
     "babel>=2.18.0",
 ]
 test = [
-    "pytest==8.4.2",
-    "pytest-asyncio==0.26.0",
+    "pytest==9.2.0",
+    "pytest-asyncio==1.5.0",
     "pyinstrument==5.1.4",
     "coverage==7.18.0",
     "asgi-lifespan==2.1.0",
@@ -66,7 +66,7 @@ debug = [
 docs = [
     "mkdocs==1.6.1",
     "mkdocs-material==9.8.2",
-    "mkdocstrings-python==1.19.0",
+    "mkdocstrings-python==2.0.11",
     "mkdocs-exclude==1.0.2",
     "python-dotenv==1.2.4",
     "mkdocs-git-revision-date-localized-plugin==1.8.0",

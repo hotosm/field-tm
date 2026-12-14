@@ -1,3 +1,9 @@
+# Backend ci target, with the docs deps, git and the planner build
+docs_image := "ghcr.io/hotosm/field-tm:docs"
+
+# Repo at its host path, so git finds the actions/checkout push token in CI
+docs_run := 'docker run --rm --user "$(id -u):$(id -g)" -e HOME=/tmp -v "$PWD:$PWD" -w "$PWD"'
+
 # List available commands
 [private]
 default:
@@ -13,6 +19,7 @@ openapi:
   just config generate-dotenv
 
   # Ensure backend image is built
+  export TAG_OVERRIDE=docs TARGET_OVERRIDE=ci
   just build backend
 
   cd {{justfile_directory()}}
@@ -35,33 +42,16 @@ build output_dir="site":
   cd {{justfile_directory()}}
   just docs openapi
 
-  # Create the output dir on the host, so it is not root-owned by the
-  # container (mkdocs only empties it), and coverage can be copied in below
+  # Include the planner at /planner/, built in the image
   rm -rf "{{ output_dir }}"
-  mkdir -p "{{ output_dir }}"
-
-  docker run --rm \
-    -v "$PWD:/work" \
-    -w /work \
-    --entrypoint=/bin/sh \
-    ghcr.io/hotosm/gh-workflows/mkdocs:main \
-      -c 'git config --global --add safe.directory /work \
-        && mkdocs build --config-file mkdocs.yml --site-dir "$1"' \
-      sh "{{ output_dir }}"
+  {{ docs_run }} {{ docs_image }} sh -c \
+    'mkdocs build --config-file mkdocs.yml --site-dir "$1" \
+      && cp -R /opt/planner "$1/planner"' \
+    sh "{{ output_dir }}"
 
   # Include the coverage report (from `just test backend-coverage`), if present
   if [ -d coverage/htmlcov ]; then
     cp -R coverage/htmlcov "{{ output_dir }}/coverage"
-  fi
-
-  # Include the standalone planner at /planner/ (same gh-pages site).
-  # Mount all of src/, as the planner imports SQL from the backend
-  # area-splitter package (../backend/packages/area-splitter).
-  if [ -f src/planner/package.json ]; then
-    docker run --rm --user "$(id -u):$(id -g)" -e HOME=/tmp \
-      -v "$PWD/src:/src" -w /src/planner node:24-alpine \
-      sh -c 'npx -y pnpm@12.11.2 install --frozen-lockfile && npx -y pnpm@12.11.2 build'
-    cp -R src/planner/dist "{{ output_dir }}/planner"
   fi
 
 # Run docs website locally in a container
@@ -73,16 +63,8 @@ serve:
   cd {{justfile_directory()}}
   just docs openapi
 
-  docker run --rm -it \
-    -p "8000:8000" \
-    -v "$PWD:/work" \
-    -w /work \
-    --entrypoint=/bin/sh \
-    ghcr.io/hotosm/gh-workflows/mkdocs:main \
-      -c "\
-        git config --global --add safe.directory /work \
-        && mkdocs serve --config-file mkdocs.yml --dev-addr 0.0.0.0:8000 \
-      "
+  {{ docs_run }} -it -p "8000:8000" {{ docs_image }} \
+    mkdocs serve --config-file mkdocs.yml --dev-addr 0.0.0.0:8000
 
 # Build publishable docs bundle
 [no-cd]
@@ -94,11 +76,5 @@ publish output_dir="site":
   just test backend-coverage
   just docs build "{{ output_dir }}"
 
-  docker run --rm \
-    -v "$PWD:/work" \
-    -w /work \
-    --entrypoint=/bin/sh \
-    ghcr.io/hotosm/gh-workflows/mkdocs:main \
-      -c 'git config --global --add safe.directory /work \
-        && ghp-import --no-jekyll --push --force "$1"' \
-      sh "{{ output_dir }}"
+  {{ docs_run }} ${RUNNER_TEMP:+-v "$RUNNER_TEMP:$RUNNER_TEMP"} {{ docs_image }} \
+    ghp-import --no-jekyll --push --force "{{ output_dir }}"
