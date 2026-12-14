@@ -27,7 +27,7 @@ requires-python = ">=3.13"
 dependencies = [
     "uvicorn==0.57.0",
     "litestar[jinja]==2.25.0",
-    "pydantic==2.14.4",
+    "pydantic==2.13.5",
     "pydantic-settings==2.16.4",
     "geojson-pydantic==1.2.0",
     "python-multipart==0.0.34",
