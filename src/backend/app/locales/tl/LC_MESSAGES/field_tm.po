@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Field-TM VERSION\n"
 "Report-Msgid-Bugs-To: tech@hotosm.org\n"
-"POT-Creation-Date: 2026-06-01 17:10+0100\n"
+"POT-Creation-Date: 2026-11-05 16:09+0000\n"
 "PO-Revision-Date: 2026-03-18 15:17+0000\n"
 "Last-Translator: Sam Woodcock sam.woodcock@hotosm.org\n"
 "Language: tl\n"
@@ -18,67 +18,58 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Generated-By: Babel 2.18.0\n"
 
-#: app/main.py:144
+#: app/main.py:159
 msgid "Validation failed"
 msgstr "Nabigo ang pagpapatunay"
 
-#: app/main.py:168
+#: app/main.py:183
 msgid "An unexpected error occurred. Please contact an admin."
 msgstr ""
 "May nangyaring hindi inaasahang error. Mangyaring makipag-ugnayan sa "
 "admin."
 
-#: app/main.py:313
+#: app/main.py:329
 msgid "Could not connect to database"
 msgstr "Hindi makakonekta sa database"
 
-#: app/auth/auth_deps.py:73
+#: app/auth/auth_deps.py:81
 msgid "Authenticated user is missing a valid identifier."
 msgstr "Authenticated user."
 
-#: app/auth/roles.py:142
-msgid "User must be an administrator"
-msgstr "ay dapat na isang administrator"
-
-#: app/auth/roles.py:163
+#: app/auth/roles.py:120
 msgid "User does not have permission to access the project."
 msgstr "User na i-access ang proyekto."
 
-#: app/auth/roles.py:234
-#, python-format
-msgid "Project is locked since it is in %(state)s state."
-msgstr "Project dahil nasa %(state)s state ito."
+#: app/auth/roles.py:178
+msgid "You must be logged in to view this project."
+msgstr "Kailangan mong mag-log in para makita ang proyektong ito."
 
-#: app/auth/user_crud.py:88
+#: app/auth/user_crud.py:84
 #, python-format
 msgid "User (%(user_sub)s) could not be inserted in db"
 msgstr "User (%(user_sub)s) ay hindi maipasok sa db"
 
-#: app/central/central_crud.py:153
-#, python-format
-msgid "Error listing projects on ODK Central: %(error)s"
-msgstr "Error sa paglilista ng mga proyekto sa ODK Central: %(error)s"
-
-#: app/central/central_crud.py:184
+#: app/central/central_crud.py:166
 #, python-format
 msgid "Error creating project on ODK Central: %(error)s"
 msgstr "Error sa paggawa ng proyekto sa ODK Central: %(error)s"
 
-#: app/central/central_crud.py:246
+#: app/central/central_crud.py:218
 #, python-format
 msgid "Failed to upload form to ODK Central: %(error)s"
 msgstr "ang form sa ODK Central: %(error)s"
 
-#: app/central/central_crud.py:261
-msgid "form_id is required to list submissions with pyodk."
-msgstr "form_id upang ilista ang mga pagsusumite na may pyodk."
+#: app/central/central_crud.py:239
+#, python-format
+msgid "Failed to update form in ODK Central: %(error)s"
+msgstr ""
 
-#: app/central/central_crud.py:309
+#: app/central/central_crud.py:287
 #, python-format
 msgid "Could not read XLSForm file: %(error)s"
 msgstr "Hindi mabasa ang XLSForm file: %(error)s"
 
-#: app/central/central_crud.py:349
+#: app/central/central_crud.py:312
 #, python-format
 msgid ""
 "XLSForm has select questions referencing lists that aren't defined in the"
@@ -88,59 +79,59 @@ msgstr ""
 "sanggunian na hindi tinukoy sa sheet ng mga pagpipilian: %(rows)s. Suriin"
 " ang iyong survey at mga pagpipiliang sheet."
 
-#: app/central/central_crud.py:375
+#: app/central/central_crud.py:331
 #, python-format
 msgid "XLSForm is invalid: %(error)s"
 msgstr "XLSForm: %(error)s"
 
-#: app/central/central_crud.py:507
-msgid "Conversion GeoJSON --> CSV failed"
-msgstr "Conversion GeoJSON --> Nabigo ang CSV"
-
-#: app/central/central_crud.py:578
-msgid "Project contains no submissions yet"
-msgstr "Project"
-
-#: app/central/central_crud.py:640
+#: app/central/central_crud.py:420
 msgid "'geometry' data field is mandatory"
 msgstr "ay sapilitan"
 
-#: app/central/central_crud.py:908
+#: app/central/central_crud.py:734
 msgid "ODK project_id is missing; cannot create/merge entity lists."
 msgstr ""
 "ODK project_id ay nawawala; hindi maaaring gumawa/magsama ng mga listahan"
 " ng entity."
 
-#: app/central/central_crud.py:1041
+#: app/central/central_crud.py:788
 msgid "Could not generate token for app user."
 msgstr "para sa user ng app."
 
-#: app/central/central_crud.py:1073 app/central/central_crud.py:1079
+#: app/central/central_crud.py:816 app/central/central_crud.py:821
 msgid "An error occurred while creating the app user token."
 msgstr "May naganap na error habang ginagawa ang token ng user ng app."
 
-#: app/central/central_crud.py:1093
+#: app/central/central_crud.py:834
 #, python-format
 msgid "Could not assign %(scope)s role to app user."
 msgstr "Hindi maitalaga ang tungkuling %(scope)s sa user ng app."
 
-#: app/central/central_crud.py:1132
+#: app/central/central_crud.py:871
 msgid "Could not find 'Project Manager' role in ODK Central."
 msgstr "Buksan ang proyekto sa ODK Central"
 
-#: app/central/central_crud.py:1157
+#: app/central/central_crud.py:893
 msgid "ODK Central returned no user ID after creation."
 msgstr "ODK Central pagkatapos gawin."
 
-#: app/central/central_crud.py:1290
+#: app/central/central_crud.py:1009
 msgid "Failed to create ODK Central manager user."
 msgstr "na gumawa ng user ng tagapamahala ng ODK Central."
 
-#: app/central/central_crud.py:1310
+#: app/central/central_crud.py:1024
+msgid "ODK credentials are invalid, or may have changed."
+msgstr "Hindi wasto ang mga kredensyal ng ODK, o maaaring nagbago na."
+
+#: app/central/central_crud.py:1029
+msgid "Failed to connect to Central. Is the URL valid?"
+msgstr "Hindi makakonekta sa Central. Wasto ba ang URL?"
+
+#: app/central/central_crud.py:1034
 msgid "Unexpected error while testing ODK Central credentials."
 msgstr "May nangyaring hindi inaasahang error habang ginagawa ang QR code."
 
-#: app/central/central_deps.py:199
+#: app/central/central_deps.py:144
 #: app/htmx/project_create/project_create_templates.py:104
 msgid "Provide a valid .xls or .xlsx file"
 msgstr "Magbigay ng wastong .xls o .xlsx file"
@@ -149,237 +140,7 @@ msgstr "Magbigay ng wastong .xls o .xlsx file"
 msgid "No data provided."
 msgstr "Walang ibinigay na data extract."
 
-#: app/helpers/basemap_services.py:26
-#, python-format
-msgid "%(action)s failed with HTTP %(status_code)s."
-msgstr "%(action)s gamit ang HTTP %(status_code)s."
-
-#: app/helpers/basemap_services.py:40
-#, python-format
-msgid "%(action)s failed due to upstream connection error."
-msgstr "%(action)s dahil sa error sa upstream na koneksyon."
-
-#: app/helpers/basemap_services.py:181
-#, python-format
-msgid "Tilepack API returned HTTP %(status_code)s."
-msgstr "Tilepack API ay nagbalik ng HTTP %(status_code)s."
-
-#: app/helpers/helper_routes.py:78
-msgid "Failed to convert YAML form to XLSForm."
-msgstr "Nabigong i-convert ang YAML form sa XLSForm."
-
-#: app/helpers/helper_routes.py:101
-msgid "Provide a valid .json or .geojson file"
-msgstr "Magbigay ng wastong .xls o .xlsx file"
-
-#: app/helpers/helper_routes.py:139
-msgid "Provide a valid .csv"
-msgstr "Magbigay ng wastong .xls o .xlsx file"
-
-#: app/helpers/helper_routes.py:193
-msgid "Provide a valid .json file"
-msgstr "Magbigay ng wastong .xls o .xlsx file"
-
-#: app/helpers/helper_routes.py:228
-msgid "Could not login to raw-data-api"
-msgstr "Hindi makapag-log in sa raw-data-api"
-
-#: app/helpers/helper_routes.py:252
-msgid "No geometries present"
-msgstr "Walang mga geometries na naroroon"
-
-#: app/helpers/helper_routes.py:269
-msgid "Your geojson file is invalid."
-msgstr "Ang iyong geojson file ay hindi wasto."
-
-#: app/htmx/project_detail_routes.py:118
-msgid "Mapper Login (QFieldCloud)"
-msgstr "Pag-login ng Mapper (QFieldCloud)"
-
-#: app/htmx/project_detail_routes.py:121
-#: app/templates/partials/project_details/fragments/finalize_success_odk.html:15
-#: app/templates/partials/project_details/fragments/finalize_success_qfield.html:16
-msgid "Username:"
-msgstr "Pangalan ng User:"
-
-#: app/htmx/project_detail_routes.py:124
-#: app/templates/partials/project_details/fragments/finalize_success_odk.html:18
-#: app/templates/partials/project_details/fragments/finalize_success_qfield.html:19
-msgid "Password:"
-msgstr "Kontrasenyas:"
-
-#: app/htmx/project_detail_routes.py:127
-msgid "Scan the QR code, then enter these credentials in QField."
-msgstr ""
-"I-scan ang QR code, pagkatapos ay ilagay ang mga kredensyal na ito sa "
-"QField."
-
-#: app/htmx/project_detail_routes.py:140
-msgid "Scan QR Code"
-msgstr "I-scan ang QR Code"
-
-#: app/htmx/project_detail_routes.py:142
-#, python-format
-msgid "Use %(app_name)s to scan this QR code and load the project."
-msgstr ""
-"Gamitin ang %(app_name)s para i-scan ang QR code na ito at i-load ang "
-"proyekto."
-
-#: app/htmx/project_detail_routes.py:144
-msgid "Project QR Code"
-msgstr "QR Code ng Proyekto"
-
-#: app/htmx/project_detail_routes.py:145
-msgid "Download QR Code"
-msgstr "I-download ang QR Code"
-
-#: app/htmx/project_detail_routes.py:148
-#, python-format
-msgid "Open in %(app_name)s"
-msgstr "Buksan sa %(app_name)s"
-
-#: app/htmx/project_detail_routes.py:149
-#, python-format
-msgid "If %(app_name)s is installed on this device."
-msgstr "Kung naka-install ang %(app_name)s sa device na ito."
-
-#: app/htmx/project_detail_routes.py:215
-msgid ""
-"Cannot reach the mapping server. Check that ODK Central or QFieldCloud is"
-" running."
-msgstr ""
-"Hindi maabot ang mapping server. Tiyaking tumatakbo ang ODK Central o "
-"QFieldCloud."
-
-#: app/htmx/project_detail_routes.py:219
-msgid "The mapping server returned an error. Check its logs for details."
-msgstr ""
-"Nagbalik ng error ang mapping server. Suriin ang logs nito para sa "
-"detalye."
-
-#: app/htmx/project_detail_routes.py:222
-msgid ""
-"Authentication failed connecting to the mapping server. Check the "
-"configured credentials."
-msgstr ""
-"Nabigo ang authentication sa pagkonekta sa mapping server. Suriin ang "
-"naka-configure na mga kredensyal."
-
-#: app/htmx/project_detail_routes.py:225
-msgid "An unexpected error occurred while generating the QR code."
-msgstr "May nangyaring hindi inaasahang error habang ginagawa ang QR code."
-
-#: app/htmx/project_detail_routes.py:298
-#, python-format
-msgid "Project (%(project_id)s) not found."
-msgstr "Hindi nahanap ang proyekto (%(project_id)s)."
-
-#: app/htmx/project_detail_routes.py:305
-msgid "Only the project manager can delete this project."
-msgstr ""
-"Tanging ang project manager lamang ang maaaring magtanggal sa proyektong "
-"ito."
-
-#: app/htmx/project_detail_routes.py:343 app/templates/project_details.html:300
-msgid "Project not found."
-msgstr "Hindi nahanap ang proyekto."
-
-#: app/htmx/project_detail_routes.py:379
-#: app/htmx/setup_steps/setup_step_responses.py:70
-#, python-format
-msgid "Error: %(error_msg)s"
-msgstr "Kamalian: %(error_msg)s"
-
-#: app/htmx/project_detail_routes.py:413
-#, python-format
-msgid "Added the following user(s) as project editors: %(names)s."
-msgstr ""
-"Idinagdag ang sumusunod na (mga) user bilang mga editor ng proyekto: "
-"%(names)s."
-
-#: app/htmx/project_detail_routes.py:417
-#, python-format
-msgid "Could not add '%(username)s': %(reason)s"
-msgstr "Hindi maidagdag ang '%(username)s': %(reason)s"
-
-#: app/htmx/project_detail_routes.py:423
-msgid "Add more collaborators"
-msgstr "Magdagdag pa ng mga collaborator"
-
-#: app/htmx/project_detail_routes.py:436
-msgid "Invite QFieldCloud collaborators"
-msgstr "Mag-imbita ng mga collaborator ng QFieldCloud"
-
-#: app/htmx/project_detail_routes.py:439
-msgid ""
-"Mappers must have an account on QFieldCloud before you can give them "
-"access to this project."
-msgstr ""
-"Dapat ay may account ang mga Mapper sa QFieldCloud bago mo sila mabigyan "
-"ng access sa proyektong ito."
-
-#: app/htmx/project_detail_routes.py:445
-msgid ""
-"Have each mapper create a free account at <a "
-"href=\"https://app.qfield.cloud\" target=\"_blank\" rel=\"noopener\" "
-"class=\"ftm-link--brand\">app.qfield.cloud</a>."
-msgstr ""
-"Hayaang gumawa ng libreng account ang bawat mapper sa <a "
-"href=\"https://app.qfield.cloud\" target=\"_blank\" rel=\"noopener\" "
-"class=\"ftm-link--brand\">app.qfield.cloud</a>."
-
-#: app/htmx/project_detail_routes.py:451
-msgid ""
-"Enter their QFieldCloud usernames below (comma-separated for multiple "
-"users) and click submit. They will be added as editors and can log in to "
-"QField to start mapping."
-msgstr ""
-"Ilagay ang kanilang mga QFieldCloud username sa ibaba (pinaghihiwalay ng "
-"kuwit para sa maraming user) at i-click ang isumite. Idaragdag sila "
-"bilang mga editor at maaaring mag-log in sa QField upang simulan ang "
-"pagmamapa."
-
-#: app/htmx/project_detail_routes.py:457
-msgid "e.g. alice, bob, charlie"
-msgstr "hal. alice, bob, charlie"
-
-#: app/htmx/project_detail_routes.py:458
-msgid "Add collaborators"
-msgstr "Magdagdag ng mga collaborator"
-
-#: app/htmx/project_detail_routes.py:550
-msgid "Enter at least one QFieldCloud username."
-msgstr "Maglagay ng kahit isang QFieldCloud username."
-
-#: app/htmx/project_detail_routes.py:560
-msgid "QFieldCloud project ID not found for this project."
-msgstr "Hindi nakita ang project ID ng QFieldCloud para sa proyektong ito."
-
-#: app/htmx/project_detail_routes.py:566
-msgid ""
-"This project was created on a custom QFieldCloud instance. Use the "
-"QFieldCloud Admin tab to manage collaborators."
-msgstr ""
-"Ang proyektong ito ay ginawa sa isang custom na halimbawa ng QFieldCloud."
-" Gamitin ang tab na QFieldCloud Admin para pamahalaan ang mga "
-"collaborator."
-
-#: app/htmx/project_detail_routes.py:632
-msgid "GeoJSON export is only available for QField projects."
-msgstr ""
-"Ang pag-export ng GeoJSON ay magagamit lamang para sa mga proyekto ng "
-"QField."
-
-#: app/htmx/project_detail_routes.py:637
-msgid "This project is not yet linked to a QFieldCloud project."
-msgstr "Ang proyektong ito ay hindi pa naka-link sa isang proyekto ng QFieldCloud."
-
-#: app/htmx/project_detail_routes.py:648
-#, python-format
-msgid "Failed to export GeoJSON: %(error)s"
-msgstr "Nabigong i-export ang GeoJSON: %(error)s"
-
-#: app/htmx/basemap/basemap_attach_flow.py:69
+#: app/helpers/basemap_attach.py:91
 msgid ""
 "Basemap attach failed for now. Your project is ready to use. Please retry"
 " attach."
@@ -387,7 +148,7 @@ msgstr ""
 "Nabigo muna ang pag-attach ng basemap. Handa nang gamitin ang iyong "
 "proyekto. Pakisubukang i-attach muli."
 
-#: app/htmx/basemap/basemap_attach_flow.py:74
+#: app/helpers/basemap_attach.py:96
 msgid ""
 "Basemap attach could not complete due to a temporary network issue. Your "
 "project is ready to use. Please retry attach."
@@ -396,21 +157,126 @@ msgstr ""
 "problema sa network. Handa nang gamitin ang iyong proyekto. Pakisubukang "
 "i-attach muli."
 
-#: app/htmx/basemap/basemap_attach_flow.py:123
+#: app/helpers/basemap_services.py:26
+#, python-format
+msgid "%(action)s failed with HTTP %(status_code)s."
+msgstr "%(action)s gamit ang HTTP %(status_code)s."
+
+#: app/helpers/basemap_services.py:36
+#, python-format
+msgid "%(action)s failed due to upstream connection error."
+msgstr "%(action)s dahil sa error sa upstream na koneksyon."
+
+#: app/helpers/basemap_services.py:175
+#, python-format
+msgid "Tilepack API returned HTTP %(status_code)s."
+msgstr "Tilepack API ay nagbalik ng HTTP %(status_code)s."
+
+#: app/helpers/geometry_utils.py:82
+msgid "Project outline is missing or has no geometry."
+msgstr "Project."
+
+#: app/helpers/geometry_utils.py:85
+msgid "Project outline geometry has no coordinates."
+msgstr "Project outline geometry ay walang mga coordinate."
+
+#: app/helpers/helper_routes.py:55
+msgid "Failed to convert YAML form to XLSForm."
+msgstr "Nabigong i-convert ang YAML form sa XLSForm."
+
+#: app/htmx/project_detail_routes.py:167 app/htmx/project_detail_routes.py:215
+#, python-format
+msgid "Project (%(project_id)s) not found."
+msgstr "Hindi nahanap ang proyekto (%(project_id)s)."
+
+#: app/htmx/project_detail_routes.py:174
+msgid "Only the project manager can delete this project."
+msgstr ""
+"Tanging ang project manager lamang ang maaaring magtanggal sa proyektong "
+"ito."
+
+#: app/htmx/project_detail_routes.py:222
+msgid "Only the project creator can update the form."
+msgstr ""
+
+#: app/htmx/project_detail_routes.py:230
+msgid "Only published ODK projects can update their form."
+msgstr ""
+
+#: app/htmx/project_detail_routes.py:245
+msgid "Could not update the form. Please check the file and try again."
+msgstr ""
+
+#: app/htmx/project_detail_routes.py:250
+msgid "Survey form updated in ODK Central."
+msgstr ""
+
+#: app/htmx/project_detail_routes.py:279 app/templates/project_details.html:213
+msgid "Project not found."
+msgstr "Hindi nahanap ang proyekto."
+
+#: app/htmx/project_detail_routes.py:314
+#: app/htmx/setup_steps/setup_step_responses.py:68
+#, python-format
+msgid "Error: %(error_msg)s"
+msgstr "Kamalian: %(error_msg)s"
+
+#: app/htmx/project_detail_routes.py:355
+msgid "This project is not yet linked to ODK Central or QFieldCloud."
+msgstr ""
+
+#: app/htmx/project_detail_routes.py:366
+#, python-format
+msgid "Failed to export GeoJSON: %(error)s"
+msgstr "Nabigong i-export ang GeoJSON: %(error)s"
+
+#: app/htmx/static_routes.py:140
+msgid "Not found."
+msgstr "Hindi nahanap."
+
+#: app/htmx/static_routes.py:143
+msgid ""
+"The task planner has not been built. Run `just build planner`, or set "
+"PLANNER_DIR to the planner build directory."
+msgstr ""
+"Hindi pa na-build ang task planner. Patakbuhin ang `just build planner`, "
+"o itakda ang PLANNER_DIR sa build directory ng planner."
+
+#: app/htmx/task_plan_routes.py:62
+msgid "The file is not valid GeoJSON."
+msgstr "Hindi wastong GeoJSON ang file."
+
+#: app/htmx/task_plan_routes.py:89
+msgid "Only published ODK and QField projects can be re-synced."
+msgstr ""
+"Mga nai-publish na proyekto ng ODK at QField lang ang maaaring i-sync "
+"muli."
+
+#: app/htmx/task_plan_routes.py:134
+#, python-format
+msgid "Could not update the tasks in %(app)s. Please try again."
+msgstr "Hindi ma-update ang mga gawain sa %(app)s. Pakisubukang muli."
+
+#: app/htmx/task_plan_routes.py:139
+#, python-format
+msgid "Tasks updated in %(app)s."
+msgstr "Na-update ang mga gawain sa %(app)s."
+
+#: app/htmx/basemap/basemap_attach_flow.py:33
 msgid "Basemap attach is available after publication."
 msgstr "Magagamit ang pagdikit ng basemap pagkatapos mailathala."
 
-#: app/htmx/basemap/basemap_attach_flow.py:132
+#: app/htmx/basemap/basemap_attach_flow.py:42
 msgid "Basemap attach is only available for QField projects."
 msgstr "Ang pagdikit ng basemap ay para lamang sa mga proyektong QField."
 
-#: app/htmx/basemap/basemap_attach_flow.py:142
+#: app/htmx/basemap/basemap_attach_flow.py:52
 msgid "Basemap is not ready yet. Please wait for generation to complete."
 msgstr ""
 "Hindi pa handa ang basemap. Mangyaring maghintay hanggang matapos ang "
 "paggawa."
 
-#: app/htmx/basemap/basemap_attach_flow.py:157
+#: app/htmx/basemap/basemap_attach_flow.py:67
 msgid ""
 "Basemap download URL is not available yet. Please refresh status and try "
 "again shortly."
@@ -418,7 +284,7 @@ msgstr ""
 "Hindi pa available ang URL sa pag-download ng basemap. I-refresh ang "
 "status at subukang muli maya-maya."
 
-#: app/htmx/basemap/basemap_attach_flow.py:173
+#: app/htmx/basemap/basemap_attach_flow.py:83
 #, python-format
 msgid ""
 "QField basemap attach is not configured on this deployment. Missing "
@@ -428,7 +294,7 @@ msgstr ""
 "ito. Nawawala ang %(config)s."
 
 #: app/htmx/basemap/basemap_fragments.py:17
-#: app/htmx/setup_steps/setup_step_responses.py:90
+#: app/htmx/setup_steps/setup_step_responses.py:88
 msgid "Project not found or access denied."
 msgstr "Hindi nahanap ang proyekto o tinanggihan ang access."
 
@@ -472,7 +338,7 @@ msgstr ""
 "Dapat valid na JSON ang lugar ng proyekto (GeoJSON Polygon, MultiPolygon,"
 " Feature, o FeatureCollection)."
 
-#: app/htmx/project_create/project_create_simple_flow.py:60
+#: app/htmx/project_create/project_create_simple_flow.py:90
 msgid ""
 "No existing OSM buildings were found in this area. Continue mapping from "
 "scratch."
@@ -480,15 +346,15 @@ msgstr ""
 "Walang nahanap na umiiral na OSM buildings sa lugar na ito. Ipagpatuloy "
 "ang pagmamapa mula sa simula."
 
-#: app/htmx/project_create/project_create_simple_flow.py:157
+#: app/htmx/project_create/project_create_simple_flow.py:188
 msgid "Could not load default OSM Buildings form for simple project creation."
 msgstr ""
 "Hindi ma-load ang default na OSM Buildings form para sa simpleng paggawa "
 "ng proyekto."
 
-#: app/htmx/project_create/project_create_simple_flow.py:270
-#: app/htmx/project_create/project_create_submit_routes.py:140
-#: app/htmx/project_create/project_create_submit_routes.py:210
+#: app/htmx/project_create/project_create_simple_flow.py:316
+#: app/htmx/project_create/project_create_submit_routes.py:138
+#: app/htmx/project_create/project_create_submit_routes.py:212
 msgid "An unexpected error occurred. Please try again."
 msgstr "May naganap na hindi inaasahang error. Pakisubukang muli."
 
@@ -500,247 +366,65 @@ msgstr "Hindi na-load ang template form."
 msgid "Please select a form or upload a file."
 msgstr "Mangyaring pumili ng form o mag-upload ng file."
 
-#: app/htmx/project_create/project_create_xlsform_routes.py:132
+#: app/htmx/project_create/project_create_xlsform_routes.py:128
 msgid "Form validated and uploaded successfully! Reloading page..."
 msgstr "Matagumpay na napatunayan at na-upload ang form! Nire-reload ang pahina..."
 
-#: app/htmx/qfc_admin/qfc_admin_routes.py:73
-msgid "This user does not exist. Please create it first."
-msgstr "Hindi umiiral ang user na ito. Pakigawa muna ito."
+#: app/htmx/setup_steps/setup_step_extract_handlers.py:43
+msgid ""
+"Tasks were planned with the old data. They are kept, but reopen the task "
+"planner to update feature counts."
+msgstr ""
+"Pinlano ang mga gawain gamit ang lumang data. Nananatili ang mga ito, "
+"pero buksan muli ang task planner para ma-update ang bilang ng mga "
+"feature."
 
-#: app/htmx/qfc_admin/qfc_admin_routes.py:75
-msgid "This user is already a collaborator on this project."
-msgstr "Kasali na ang user na ito bilang collaborator sa proyektong ito."
-
-#: app/htmx/qfc_admin/qfc_admin_routes.py:76 app/qfield/qfield_crud.py:1393
-#, python-format
-msgid "Failed to add collaborator: %(exc)s"
-msgstr "Nabigong magdagdag ng collaborator: %(exc)s"
-
-#: app/htmx/qfc_admin/qfc_admin_routes.py:106
-msgid "All fields are required."
-msgstr "Kinakailangan ang lahat ng field."
-
-#: app/htmx/qfc_admin/qfc_admin_routes.py:121
-msgid "Login succeeded but no token received."
-msgstr "Matagumpay ang pag-login ngunit walang natanggap na token."
-
-#: app/htmx/qfc_admin/qfc_admin_routes.py:129
-msgid "Login failed. Check your URL and credentials."
-msgstr "Nabigo ang pag-login. Suriin ang iyong URL at mga kredensyal."
-
-#: app/htmx/qfc_admin/qfc_admin_routes.py:168
-msgid "Session expired. Please log in again."
-msgstr "Nag-expire ang session. Mangyaring mag-log in muli."
-
-#: app/htmx/qfc_admin/qfc_admin_routes.py:183
-#, python-format
-msgid "Could not load collaborators: %(exc)s"
-msgstr "Hindi ma-load ang mga collaborator: %(exc)s"
-
-#: app/htmx/qfc_admin/qfc_admin_routes.py:214
-msgid "Username is required."
-msgstr "Kinakailangan ang username."
-
-#: app/htmx/qfc_admin/qfc_admin_routes.py:268
-#, python-format
-msgid "Failed to remove collaborator: %(exc)s"
-msgstr "Nabigong alisin ang collaborator: %(exc)s"
-
-#: app/htmx/qfc_admin/qfc_admin_routes.py:311
-#, python-format
-msgid "Failed to update collaborator: %(exc)s"
-msgstr "Nabigong i-update ang collaborator: %(exc)s"
-
-#: app/htmx/qfc_admin/qfc_admin_routes.py:338
-#, python-format
-msgid "Collaborator refresh failed: %(exc)s"
-msgstr "Nabigo ang pag-refresh ng collaborator: %(exc)s"
-
-#: app/htmx/qfc_admin/qfc_admin_templates.py:9
-msgid "Admin"
-msgstr "Administrator"
-
-#: app/htmx/qfc_admin/qfc_admin_templates.py:10
-#: app/templates/project_details.html:200
-msgid "Manager"
-msgstr "Tagapamahala"
-
-#: app/htmx/qfc_admin/qfc_admin_templates.py:11
-msgid "Editor"
-msgstr "Tagapag-edit"
-
-#: app/htmx/qfc_admin/qfc_admin_templates.py:12
-msgid "Reporter"
-msgstr "Tagapag-ulat"
-
-#: app/htmx/qfc_admin/qfc_admin_templates.py:13
-msgid "Reader"
-msgstr "Mambabasa"
-
-#: app/htmx/qfc_admin/qfc_admin_templates.py:51
-msgid "QFieldCloud Projects"
-msgstr "Mga Proyekto sa QFieldCloud"
-
-#: app/htmx/qfc_admin/qfc_admin_templates.py:56
-msgid "Connected as"
-msgstr "Nakakonekta bilang"
-
-#: app/htmx/qfc_admin/qfc_admin_templates.py:57
-msgid "to"
-msgstr "sa"
-
-#: app/htmx/qfc_admin/qfc_admin_templates.py:63
-msgid "Log Out"
-msgstr "Mag-log Out"
-
-#: app/htmx/qfc_admin/qfc_admin_templates.py:68
-msgid "No projects found."
-msgstr "Walang nahanap na proyekto."
-
-#: app/htmx/qfc_admin/qfc_admin_templates.py:77
-msgid "Public"
-msgstr "Pampubliko"
-
-#: app/htmx/qfc_admin/qfc_admin_templates.py:79
-msgid "Private"
-msgstr "Pribado"
-
-#: app/htmx/qfc_admin/qfc_admin_templates.py:93
-msgid "Manage"
-msgstr "Pamahalaan"
-
-#: app/htmx/qfc_admin/qfc_admin_templates.py:103
-msgid "Project"
-msgstr "Proyekto"
-
-#: app/htmx/qfc_admin/qfc_admin_templates.py:103
-msgid "Owner"
-msgstr "May-ari"
-
-#: app/htmx/qfc_admin/qfc_admin_templates.py:103
-msgid "Visibility"
-msgstr "Pagiging nakikita"
-
-#: app/htmx/qfc_admin/qfc_admin_templates.py:103
-#: app/templates/project_details.html:186
-msgid "Description"
-msgstr "Paglalarawan"
-
-#: app/htmx/qfc_admin/qfc_admin_templates.py:175
-msgid "Update"
-msgstr "I-update"
-
-#: app/htmx/qfc_admin/qfc_admin_templates.py:178
-#: app/htmx/qfc_admin/qfc_admin_templates.py:185
-#: app/htmx/qfc_admin/qfc_admin_templates.py:193
-msgid "Remove"
-msgstr "Alisin"
-
-#: app/htmx/qfc_admin/qfc_admin_templates.py:183
-msgid "Remove Collaborator"
-msgstr "Alisin ang Collaborator"
-
-#: app/htmx/qfc_admin/qfc_admin_templates.py:185
-msgid "from this project?"
-msgstr "mula sa proyektong ito?"
-
-#: app/htmx/qfc_admin/qfc_admin_templates.py:189
-#: app/templates/new_project_custom.html:172
-#: app/templates/partials/project_details/setup_steps/step5_finalize.html:67
-#: app/templates/partials/project_details/setup_steps/step5_finalize.html:177
-msgid "Cancel"
-msgstr "Kanselahin"
-
-#: app/htmx/qfc_admin/qfc_admin_templates.py:199
-msgid "User"
-msgstr "Gumagamit"
-
-#: app/htmx/qfc_admin/qfc_admin_templates.py:199
-msgid "Role"
-msgstr "Tungkulin"
-
-#: app/htmx/qfc_admin/qfc_admin_templates.py:199
-msgid "Actions"
-msgstr "Mga Aksyon"
-
-#: app/htmx/qfc_admin/qfc_admin_templates.py:205
-msgid "No collaborators yet."
-msgstr "Wala pang mga collaborator."
-
-#: app/htmx/qfc_admin/qfc_admin_templates.py:218
-#: app/templates/partials/project_details/setup_steps/step5_finalize.html:91
-#: app/templates/partials/project_details/setup_steps/step5_finalize.html:97
-#: app/templates/partials/project_details/setup_steps/step5_finalize.html:140
-#: app/templates/qfc_admin.html:52
-msgid "Username"
-msgstr "Pangalan ng User"
-
-#: app/htmx/qfc_admin/qfc_admin_templates.py:228
-msgid "Add Collaborator"
-msgstr "Magdagdag ng Collaborator"
-
-#: app/htmx/qfc_admin/qfc_admin_templates.py:236
-msgid "Close"
-msgstr "Isara"
-
-#: app/htmx/qfc_admin/qfc_admin_templates.py:243
-msgid "Collaborators"
-msgstr "Mga Collaborator"
-
-#: app/htmx/setup_steps/setup_step_extract_handlers.py:66
-#: app/htmx/setup_steps/setup_step_extract_handlers.py:150
-msgid "Data Extract"
-msgstr "Nakuha na Data"
-
-#: app/htmx/setup_steps/setup_step_extract_handlers.py:78
+#: app/htmx/setup_steps/setup_step_extract_handlers.py:76
 #, python-format
 msgid "OSM data downloaded successfully! Found %(feature_count)s features."
 msgstr ""
 "Matagumpay na na-download ang OSM data! Nakakita ng %(feature_count)s "
 "feature."
 
-#: app/htmx/setup_steps/setup_step_extract_handlers.py:81
-#, python-format
+#: app/htmx/setup_steps/setup_step_extract_handlers.py:79
 msgid ""
-"Previewing %(feature_count)s features on map. Review the data below. If "
-"satisfied, click \"Accept Data Extract\" to save. Otherwise, try "
+"If this looks right, click \"Accept Data Extract\". Otherwise, try "
 "downloading again with different parameters."
 msgstr ""
-"Ipinapakita ang preview ng %(feature_count)s feature sa mapa. Suriin ang "
-"data sa ibaba. Kung ayos na, i-click ang \"Accept Data Extract\" para "
-"i-save. Kung hindi, subukang mag-download muli gamit ang ibang mga "
-"parameter."
+"Kung mukhang tama, i-click ang \"Tanggapin ang Data Extract\". Kung "
+"hindi, subukang mag-download muli gamit ang ibang mga parameter."
 
-#: app/htmx/setup_steps/setup_step_extract_handlers.py:111
-#: app/templates/partials/project_details/style_and_scripts.html:26
+#: app/htmx/setup_steps/setup_step_extract_handlers.py:112
+#: app/templates/partials/project_details/style_and_scripts.html:24
 msgid "Invalid file type. Please upload a .geojson or .json file."
 msgstr "Hindi wastong uri ng file. Mangyaring mag-upload ng .geojson o .json file."
 
-#: app/htmx/setup_steps/setup_step_extract_handlers.py:134
-msgid "No valid geometries found in GeoJSON."
-msgstr "Walang nakitang wastong geometry sa GeoJSON."
+#: app/htmx/setup_steps/setup_step_extract_handlers.py:126
+msgid "The file could not be read as GeoJSON."
+msgstr ""
 
-#: app/htmx/setup_steps/setup_step_extract_handlers.py:162
+#: app/htmx/setup_steps/setup_step_extract_handlers.py:145
 #, python-format
 msgid "✓ GeoJSON uploaded successfully! Found %(feature_count)s features."
 msgstr ""
 "✓ Matagumpay na na-upload ang GeoJSON! Nakakita ng %(feature_count)s "
 "feature."
 
-#: app/htmx/setup_steps/setup_step_extract_handlers.py:165
-#, python-format
+#: app/htmx/setup_steps/setup_step_extract_handlers.py:148
 msgid ""
-"Previewing %(feature_count)s features on map. Review the data below. If "
-"satisfied, click \"Accept Data Extract\" to save. Otherwise, try "
+"If this looks right, click \"Accept Data Extract\". Otherwise, try "
 "uploading a different file."
 msgstr ""
-"Ipinapakita ang preview ng %(feature_count)s feature sa mapa. Suriin ang "
-"data sa ibaba. Kung ayos na, i-click ang \"Accept Data Extract\" para "
-"i-save. Kung hindi, subukang mag-upload ng ibang file."
+"Kung mukhang tama, i-click ang \"Tanggapin ang Data Extract\". Kung "
+"hindi, subukang mag-upload ng ibang file."
 
-#: app/htmx/setup_steps/setup_step_extract_handlers.py:195
-#: app/htmx/setup_steps/setup_step_extract_handlers.py:317
+#: app/htmx/setup_steps/setup_step_extract_handlers.py:181
+msgid "✓ Collect-new-data mode selected. You can continue."
+msgstr ""
+"✓ Napili ang mode na pangongolekta ng bagong data. Maaari ka nang "
+"magpatuloy."
+
+#: app/htmx/setup_steps/setup_step_extract_handlers.py:215
 msgid ""
 "No GeoJSON data found. Please download OSM data or upload a GeoJSON file "
 "first."
@@ -748,50 +432,21 @@ msgstr ""
 "Walang nahanap na GeoJSON data. Pakidownload muna ang OSM data o mag-"
 "upload muna ng GeoJSON file."
 
-#: app/htmx/setup_steps/setup_step_extract_handlers.py:216
-#: app/htmx/setup_steps/setup_step_map_layers.py:27
-msgid "Project AOI"
-msgstr "AOI ng Proyekto"
-
-#: app/htmx/setup_steps/setup_step_extract_handlers.py:227
-#, python-format
-msgid "Data Extract (%(feature_count)s features)"
-msgstr "Data Extract (%(feature_count)s feature)"
-
-#: app/htmx/setup_steps/setup_step_extract_handlers.py:244
-#, python-format
-msgid ""
-"Previewing %(feature_count)s data features on map. Review the data, then "
-"continue to the next step."
+#: app/htmx/setup_steps/setup_step_extract_handlers.py:234
+msgid "✓ Data extract successfully saved! You can now continue to the Tasks step."
 msgstr ""
-"Ipinapakita ang preview ng %(feature_count)s data feature sa mapa. Suriin"
-" ang data, pagkatapos ay magpatuloy sa susunod na hakbang."
+"✓ Matagumpay na nai-save ang data extract! Maaari ka nang magpatuloy sa "
+"hakbang na Mga Gawain."
 
 #: app/htmx/setup_steps/setup_step_extract_handlers.py:281
 msgid ""
-"✓ Collect-new-data mode selected. Task splitting is skipped and you can "
-"continue."
+"No data extract is staged. Please download OSM data or upload a GeoJSON "
+"file first."
 msgstr ""
-"✓ Napili ang collect-new-data mode. Lalaktawan ang paghahati ng gawain at"
-" maaari ka nang magpatuloy."
+"Walang nakahandang data extract. Mag-download muna ng OSM data o mag-"
+"upload ng GeoJSON file."
 
-#: app/htmx/setup_steps/setup_step_extract_handlers.py:336
-msgid ""
-"✓ Data extract successfully saved! You can now proceed to Step 4 (split "
-"tasks)."
-msgstr ""
-"✓ Matagumpay na na-save ang data extract! Maaari ka nang magpatuloy sa "
-"Hakbang 4 (hatiin ang mga gawain)."
-
-#: app/htmx/setup_steps/setup_step_extract_handlers.py:374
-msgid "No data extract provided."
-msgstr "Walang ibinigay na data extract."
-
-#: app/htmx/setup_steps/setup_step_extract_handlers.py:381
-msgid "Invalid data extract format."
-msgstr "Hindi wastong format ng data extract."
-
-#: app/htmx/setup_steps/setup_step_extract_handlers.py:398
+#: app/htmx/setup_steps/setup_step_extract_handlers.py:296
 #, python-format
 msgid ""
 "✓ Data extract accepted! Saved %(feature_count)s features. Step 3 is now "
@@ -799,6 +454,12 @@ msgid ""
 msgstr ""
 "✓ Tinanggap ang data extract! Na-save ang %(feature_count)s feature. "
 "Kumpleto na ngayon ang Hakbang 3."
+
+#: app/htmx/setup_steps/setup_step_extract_handlers.py:336
+msgid "Data extract discarded. Choose a data source above to try again."
+msgstr ""
+"Itinapon ang data extract. Pumili ng data source sa itaas para subukang "
+"muli."
 
 #: app/htmx/setup_steps/setup_step_extract_helpers.py:42
 msgid "Invalid GeoJSON data in request. Please try uploading again."
@@ -808,11 +469,11 @@ msgstr "Hindi wastong GeoJSON data sa request. Pakisubukang mag-upload muli."
 msgid "Error reading GeoJSON data from request."
 msgstr "Nagkaroon ng error sa pagbabasa ng GeoJSON data mula sa request."
 
-#: app/htmx/setup_steps/setup_step_finalize_routes.py:95
+#: app/htmx/setup_steps/setup_step_finalize_routes.py:92
 msgid "Project mapping app is not configured for finalisation."
 msgstr "Hindi naka-configure ang mapping app ng proyekto para sa finalisation."
 
-#: app/htmx/setup_steps/setup_step_finalize_routes.py:133
+#: app/htmx/setup_steps/setup_step_finalize_routes.py:130
 msgid ""
 "Provide ODK URL, username, and password (all 3), or leave them all blank "
 "to use server defaults."
@@ -820,60 +481,11 @@ msgstr ""
 "Magbigay ng ODK URL, username, at password (lahat ng 3), o iwanang "
 "blangko ang lahat para gamitin ang default ng server."
 
-#: app/htmx/setup_steps/setup_step_map_layers.py:39
-#, python-format
-msgid "Data Extract (%(data_feature_count)s features)"
-msgstr "Data Extract (%(data_feature_count)s feature)"
-
-#: app/htmx/setup_steps/setup_step_map_layers.py:52
-#, python-format
-msgid "Task Boundaries (%(task_count)s tasks)"
-msgstr "Mga Hangganan ng Gawain (%(task_count)s gawain)"
-
-#: app/htmx/setup_steps/setup_step_map_layers.py:61
-msgid "Task ID"
-msgstr "ID ng Gawain"
-
-#: app/htmx/setup_steps/setup_step_map_layers.py:62
-msgid "Building Count"
-msgstr "Bilang ng Gusali"
-
-#: app/htmx/setup_steps/setup_step_map_layers.py:81
-msgid ""
-"No task boundaries found. Please split the project into tasks first using"
-" the \"Split AOI\" button above."
-msgstr ""
-"Walang nahanap na hangganan ng gawain. Hatiin muna ang proyekto sa mga "
-"gawain gamit ang button na \"Split AOI\" sa itaas."
-
-#: app/htmx/setup_steps/setup_step_map_layers.py:132
-#, python-format
-msgid ""
-"✓ AOI split successfully! Generated %(task_count)s task areas using "
-"%(algorithm)s."
-msgstr ""
-"✓ Matagumpay na nahati ang AOI! Nakabuo ng %(task_count)s task area gamit"
-" ang %(algorithm)s."
-
-#: app/htmx/setup_steps/setup_step_map_layers.py:139
-#, python-format
-msgid ""
-"Previewing %(task_count)s task boundaries%(data_extract_info)s. Review "
-"the results below. If satisfied, click \"Accept Task Choices\" to save. "
-"Otherwise, adjust parameters above and click \"Split Again\" to "
-"regenerate."
-msgstr ""
-"Ipinapakita ang preview ng %(task_count)s hangganan ng "
-"gawain%(data_extract_info)s. Suriin ang mga resulta sa ibaba. Kung ayos "
-"na, i-click ang \"Accept Task Choices\" para i-save. Kung hindi, ayusin "
-"ang mga parameter sa itaas at i-click ang \"Split Again\" para muling "
-"buuin."
-
-#: app/htmx/setup_steps/setup_step_responses.py:85
+#: app/htmx/setup_steps/setup_step_responses.py:83
 msgid "An unexpected error occurred"
 msgstr "May nangyaring hindi inaasahang error"
 
-#: app/htmx/setup_steps/setup_step_responses.py:160
+#: app/htmx/setup_steps/setup_step_responses.py:158
 msgid ""
 "Project finalisation failed. Please check your settings and try again. If"
 " it continues, send the technical details below to your instance "
@@ -883,68 +495,29 @@ msgstr ""
 "subukan muli. Kung magpatuloy ito, ipadala ang mga teknikal na detalye sa"
 " ibaba sa administrator ng iyong instance o sa support team."
 
-#: app/htmx/setup_steps/setup_step_split_routes.py:99
-msgid ""
-"No data extract found. Please download OSM data or upload a GeoJSON file "
-"first."
-msgstr ""
-"Walang nahanap na data extract. Pakidownload muna ang OSM data o mag-"
-"upload muna ng GeoJSON file."
+#: app/htmx/setup_steps/setup_step_validate_routes.py:58
+msgid "Could not reach Tasking Manager. Please try again later."
+msgstr "Hindi maabot ang Tasking Manager. Pakisubukang muli mamaya."
 
-#: app/htmx/setup_steps/setup_step_split_routes.py:130
+#: app/htmx/setup_steps/setup_step_validate_routes.py:63
 #, python-format
-msgid ""
-"Previewing whole AOI (no splitting) with %(data_feature_count)s data "
-"features. The entire AOI will be used as a single task."
-msgstr ""
-"Ipinapakita ang preview ng buong AOI (walang paghahati) na may "
-"%(data_feature_count)s data feature. Gagamitin ang buong AOI bilang "
-"iisang gawain."
+msgid "Tasking Manager project %(id)s was not found."
+msgstr "Hindi nahanap ang proyekto %(id)s sa Tasking Manager."
 
-#: app/htmx/setup_steps/setup_step_split_routes.py:137
+#: app/htmx/setup_steps/setup_step_validate_routes.py:68
 #, python-format
-msgid ""
-"Previewing %(task_count)s task boundaries and %(data_feature_count)s data"
-" features together."
+msgid "Tasking Manager returned an error (HTTP %(status)s)."
+msgstr "Nagbalik ng error ang Tasking Manager (HTTP %(status)s)."
+
+#: app/htmx/setup_steps/setup_step_validate_routes.py:81
+msgid "Tasking Manager returned an invalid response."
+msgstr "Nagbalik ng hindi wastong tugon ang Tasking Manager."
+
+#: app/htmx/setup_steps/setup_step_validate_routes.py:101
+msgid "The project area contains invalid geometry. Please fix it and retry."
 msgstr ""
-"Ipinapakita ang preview ng %(task_count)s hangganan ng gawain at "
-"%(data_feature_count)s data feature nang magkasama."
 
-#: app/htmx/setup_steps/setup_step_split_routes.py:190
-msgid "Project outline not found. Cannot skip task splitting."
-msgstr ""
-"Hindi nahanap ang outline ng proyekto. Hindi maaaring laktawan ang "
-"paghahati ng gawain."
-
-#: app/htmx/setup_steps/setup_step_split_routes.py:215
-msgid ""
-"✓ Task splitting skipped. The whole AOI will be used as a single task. "
-"You can proceed to Step 5."
-msgstr ""
-"✓ Nilaktawan ang paghahati ng gawain. Gagamitin ang buong AOI bilang "
-"iisang gawain. Maaari ka nang magpatuloy sa Step 5."
-
-#: app/htmx/setup_steps/setup_step_split_routes.py:270
-msgid "Please select a splitting option."
-msgstr "Mangyaring pumili ng opsyon sa paghahati."
-
-#: app/htmx/setup_steps/setup_step_split_routes.py:294
-msgid "✓ Task splitting is not required for this project setup."
-msgstr "✓ Hindi kailangan ang paghahati ng gawain para sa setup ng proyektong ito."
-
-#: app/htmx/setup_steps/setup_step_split_routes.py:344
-msgid "No task areas data provided."
-msgstr "Walang ibinigay na data para sa task areas."
-
-#: app/htmx/setup_steps/setup_step_split_routes.py:348
-msgid "Invalid task areas data format."
-msgstr "Hindi wastong format ng data para sa task areas."
-
-#: app/htmx/setup_steps/setup_step_split_routes.py:371
-msgid "✓ Split tasks saved successfully"
-msgstr "✓ Matagumpay na na-save ang mga hinating gawain"
-
-#: app/htmx/setup_steps/setup_step_validate_routes.py:47
+#: app/htmx/setup_steps/setup_step_validate_routes.py:118
 #, python-format
 msgid ""
 "Area is %(area_km2)s km², which exceeds the %(area_limit)s km² limit. "
@@ -953,7 +526,16 @@ msgstr ""
 "Ang area ay %(area_km2)s km², na lumalampas sa limit na %(area_limit)s "
 "km². Pakibawasan ang area ng proyekto."
 
-#: app/htmx/setup_steps/setup_step_validate_routes.py:52
+#: app/htmx/setup_steps/setup_step_validate_routes.py:123
+#, python-format
+msgid ""
+"Area is %(area_km2)s km², over %(area_large)s km². Projects this large "
+"will likely fail to download OSM data, generate basemaps or split into "
+"tasks. Use them only for very sparse data collection, with your own "
+"uploaded data extract."
+msgstr ""
+
+#: app/htmx/setup_steps/setup_step_validate_routes.py:130
 #, python-format
 msgid ""
 "Area is %(area_km2)s km². Large areas (>%(area_warn)s km²) may take "
@@ -962,45 +544,171 @@ msgstr ""
 "Ang area ay %(area_km2)s km². Maaaring mas matagal iproseso ang "
 "malalaking area (>%(area_warn)s km²)."
 
-#: app/htmx/setup_steps/setup_step_validate_routes.py:77
+#: app/htmx/setup_steps/setup_step_validate_routes.py:155
 msgid "GeoJSON is required"
 msgstr "Kinakailangan ang GeoJSON"
 
-#: app/htmx/setup_steps/setup_step_validate_routes.py:87
-msgid "No polygon geometries found. Project area must be a polygon."
-msgstr "Walang nakitang polygon geometry. Ang lawak ng proyekto ay dapat polygon."
+#: app/htmx/setup_steps/setup_step_validate_routes.py:205
+msgid "Tasking Manager project ID must be a positive integer."
+msgstr "Dapat positibong integer ang ID ng proyekto sa Tasking Manager."
 
-#: app/projects/project_crud.py:136
+#: app/projects/data_extract_services.py:204
 msgid "Selected area is too large. Please select an area smaller than 200 km²."
 msgstr ""
 "Masyadong malaki ang napiling lugar. Mangyaring pumili ng lugar na mas "
 "maliit sa 200 km²."
 
-#: app/projects/project_crud.py:147
+#: app/projects/data_extract_services.py:211
 msgid "Failed to generate data extract from the raw data API."
 msgstr "Nabigong bumuo ng data extract mula sa raw data API."
 
-#: app/projects/project_crud.py:901
+#: app/projects/mapping_apps.py:53
+msgid "GIS mapping app for Android and iOS, with our simple task plugin."
+msgstr ""
+"GIS mapping app para sa Android at iOS, kasama ang aming simpleng task "
+"plugin."
+
+#: app/projects/mapping_apps.py:54
+msgid "Drawing and editing geometry, detailed surveys"
+msgstr "Pagguhit at pag-edit ng geometry, detalyadong survey"
+
+#: app/projects/mapping_apps.py:62
+msgid "Form-based survey app for Android."
+msgstr "Survey app na batay sa form para sa Android."
+
+#: app/projects/mapping_apps.py:63
+msgid "Form-heavy surveys, simple phones"
+msgstr "Mga survey na maraming form, simpleng telepono"
+
+#: app/projects/mapping_apps.py:71
+msgid "Fast OpenStreetMap editor for shops, amenities and entrances."
+msgstr ""
+"Mabilis na OpenStreetMap editor para sa mga tindahan, pasilidad at "
+"pasukan."
+
+#: app/projects/mapping_apps.py:72
+msgid "Updating existing OSM buildings and points of interest"
+msgstr "Pag-update ng mga umiiral na gusali at point of interest sa OSM"
+
+#: app/projects/mapping_apps.py:80
+msgid "Answer simple quests to complete OpenStreetMap data."
+msgstr "Sagutin ang mga simpleng quest para kumpletuhin ang data ng OpenStreetMap."
+
+#: app/projects/mapping_apps.py:81
+msgid "Quick OSM attribute quests on roads and points of interest"
+msgstr "Mabilis na OSM attribute quest sa mga kalsada at point of interest"
+
+#: app/projects/mapping_apps.py:89
+msgid "Offline-first mapping for communities and territories."
+msgstr "Offline-first na pagmamapa para sa mga komunidad at teritoryo."
+
+#: app/projects/mapping_apps.py:90
+msgid "Offline, community-led mapping"
+msgstr "Offline na pagmamapa na pinamumunuan ng komunidad"
+
+#: app/projects/mapping_apps.py:98
+msgid "Offline maps and navigation, with OSM editing."
+msgstr "Mga offline na mapa at nabigasyon, may pag-edit ng OSM."
+
+#: app/projects/mapping_apps.py:99
+msgid "Navigating to tasks, editing OSM points"
+msgstr "Pagpunta sa mga gawain, pag-edit ng mga OSM point"
+
+#: app/projects/mapping_apps.py:107
+msgid "Open street-level imagery, captured with any camera."
+msgstr "Bukas na street-level na imahe, kinunan gamit ang anumang camera."
+
+#: app/projects/mapping_apps.py:108
+msgid "Street-level imagery along roads"
+msgstr "Street-level na imahe sa kahabaan ng mga kalsada"
+
+#: app/projects/mapping_apps.py:116
+msgid "Print paper maps, sketch on them, scan them back."
+msgstr "Mag-print ng mga papel na mapa, gumuhit sa mga ito, at i-scan pabalik."
+
+#: app/projects/mapping_apps.py:117
+msgid "Paper maps and sketch mapping"
+msgstr "Mga papel na mapa at sketch mapping"
+
+#: app/projects/mapping_apps.py:125
+msgid "Turn locations shared in chat apps into a map."
+msgstr "Gawing mapa ang mga lokasyong ibinahagi sa mga chat app."
+
+#: app/projects/mapping_apps.py:126
+msgid "Location sharing from chat apps"
+msgstr "Pagbabahagi ng lokasyon mula sa mga chat app"
+
+#: app/projects/mapping_apps.py:130
+msgid "Other app"
+msgstr "Ibang app"
+
+#: app/projects/mapping_apps.py:134
+msgid "Any other app. Share the tasks as files and links."
+msgstr "Anumang ibang app. Ibahagi ang mga gawain bilang mga file at link."
+
+#: app/projects/mapping_apps.py:135
+msgid "Any app"
+msgstr "Anumang app"
+
+#: app/projects/mapping_apps.py:162
+msgid ""
+"Not for OpenStreetMap: QField for map-based capture and editing, or ODK "
+"for form-heavy surveys."
+msgstr ""
+"Hindi para sa OpenStreetMap: QField para sa pangongolekta at pag-edit sa "
+"mapa, o ODK para sa mga survey na maraming form."
+
+#: app/projects/mapping_apps.py:167
+msgid "Poorly mapped: QField lets mappers draw the missing geometry."
+msgstr ""
+"Kulang sa mapa: hinahayaan ng QField ang mga mapper na iguhit ang "
+"nawawalang geometry."
+
+#: app/projects/mapping_apps.py:171
+msgid ""
+"Already mapped: Every Door is the quickest way to update buildings and "
+"points of interest."
+msgstr ""
+"Mapa na: Every Door ang pinakamabilis na paraan para i-update ang mga "
+"gusali at point of interest."
+
+#: app/projects/mapping_apps.py:176
+msgid ""
+"Already mapped: StreetComplete for road details, or Panoramax for street-"
+"level imagery."
+msgstr ""
+"Mapa na: StreetComplete para sa mga detalye ng kalsada, o Panoramax para "
+"sa street-level na imahe."
+
+#: app/projects/mapping_apps.py:179
+msgid "QField handles any kind of feature."
+msgstr "Kaya ng QField ang anumang uri ng feature."
+
+#: app/projects/project_crud.py:130
+msgid "This job was interrupted. Please try again."
+msgstr "Naantala ang trabahong ito. Pakisubukang muli."
+
+#: app/projects/project_crud.py:611
 msgid "QField project ID not found."
 msgstr "Hindi nahanap ang proyekto."
 
-#: app/projects/project_crud.py:934
+#: app/projects/project_crud.py:628
 msgid "Project name not found."
 msgstr "Hindi nahanap ang proyekto."
 
-#: app/projects/project_crud.py:941
+#: app/projects/project_crud.py:632
 msgid "ODK project ID not found."
 msgstr "Hindi nahanap ang proyekto."
 
-#: app/projects/project_crud.py:950
+#: app/projects/project_crud.py:638
 msgid "Appuser token not found."
 msgstr "Hindi nahanap ang proyekto."
 
-#: app/projects/project_crud.py:967
+#: app/projects/project_crud.py:652
 msgid "Failed to generate QR code."
 msgstr "Hindi na-load ang template form."
 
-#: app/projects/project_services.py:75
+#: app/projects/project_services.py:74
 msgid ""
 "This project was created with a simplified workflow in FieldTM and is "
 "made to collect building data to enhance OpenStreetMap."
@@ -1009,57 +717,101 @@ msgstr ""
 "FieldTM at nakalaan ito para mangolekta ng datos ng mga gusali upang "
 "mapahusay ang OpenStreetMap."
 
-#: app/projects/project_services.py:82
+#: app/projects/project_services.py:81
 msgid "Unnamed Area"
 msgstr "Lugar na Walang Pangalan"
 
-#: app/projects/project_services.py:95
+#: app/projects/project_services.py:94
 #, python-brace-format
 msgid "Area {latitude:.4f}_{longitude:.4f}"
 msgstr "Lugar {latitude:.4f}_{longitude:.4f}"
 
-#: app/projects/project_services.py:408
+#: app/projects/project_services.py:299
 #, python-brace-format
 msgid "{location} OSM Buildings"
 msgstr "{location} OSM Buildings"
 
-#: app/qfield/qfield_crud.py:166
-msgid "Project outline is missing or has no geometry."
-msgstr "Project."
+#: app/projects/project_services.py:662
+msgid "No submissions found yet."
+msgstr ""
 
-#: app/qfield/qfield_crud.py:172
-msgid "Project outline geometry has no coordinates."
-msgstr "Project outline geometry ay walang mga coordinate."
+#: app/projects/project_services.py:666
+msgid "Export is only available for ODK and QField projects."
+msgstr ""
 
-#: app/qfield/qfield_crud.py:476
-msgid "Project outline is required for QField project creation."
-msgstr "✓ Hindi kailangan ang paghahati ng gawain para sa setup ng proyektong ito."
+#: app/projects/task_plan.py:32
+#, python-format
+msgid "Values must be %(max_length)s characters or fewer."
+msgstr "Dapat %(max_length)s character o mas kaunti ang mga value."
 
-#: app/qfield/qfield_crud.py:481
-msgid "XLSForm is required for QField project creation."
-msgstr "XLSForm para sa paggawa ng proyekto ng QField."
+#: app/projects/task_plan.py:45
+msgid "Group labels may only contain letters, numbers, hyphens and underscores."
+msgstr ""
+"Mga titik, numero, gitling at underscore lang ang maaaring nasa mga label"
+" ng grupo."
 
-#: app/qfield/qfield_crud.py:498
-msgid "Failed to modify XLSForm for QField."
-msgstr "ang XLSForm para sa QField."
+#: app/projects/task_plan.py:62
+msgid "Colours must be hex values such as #d63f3f."
+msgstr "Dapat hex value ang mga kulay, gaya ng #d63f3f."
 
-#: app/qfield/qfield_crud.py:547
+#: app/projects/task_plan.py:113
+#, python-format
+msgid "Task %(number)s must be a Polygon with WGS84 coordinates."
+msgstr "Dapat polygon na may WGS84 coordinates ang Gawain %(number)s."
+
+#: app/projects/task_plan.py:123
+#, python-format
+msgid "Task %(number)s: %(error)s"
+msgstr "Gawain %(number)s: %(error)s"
+
+#: app/projects/task_plan.py:144
+msgid "A task plan must be a GeoJSON FeatureCollection."
+msgstr "Dapat GeoJSON FeatureCollection ang task plan."
+
+#: app/projects/task_plan.py:146
+msgid "The task plan has no tasks."
+msgstr "Walang gawain ang task plan."
+
+#: app/projects/task_plan.py:149
+#, python-format
+msgid "A task plan can have at most %(max_tasks)s tasks."
+msgstr "Hanggang %(max_tasks)s gawain lang ang maaaring nasa isang task plan."
+
+#: app/projects/task_sync.py:185
+msgid "Task areas changed. Confirm the reset to re-sync the tasks."
+msgstr ""
+"Nagbago ang mga lugar ng gawain. Kumpirmahin ang pag-reset para i-sync "
+"muli ang mga gawain."
+
+#: app/qfield/qfield_crud.py:386
 msgid "QGIS wrapper completed but wrote no output files."
 msgstr "QGIS wrapper ngunit walang naisulat na mga output file."
 
-#: app/qfield/qfield_crud.py:559
+#: app/qfield/qfield_crud.py:395
 msgid "QGIS wrapper completed but no .qgz file in output."
 msgstr "QGIS wrapper ngunit walang .qgz file sa output."
 
-#: app/qfield/qfield_crud.py:590
+#: app/qfield/qfield_crud.py:416
+msgid "Project outline is required for QField project creation."
+msgstr "✓ Hindi kailangan ang paghahati ng gawain para sa setup ng proyektong ito."
+
+#: app/qfield/qfield_crud.py:419
+msgid "XLSForm is required for QField project creation."
+msgstr "XLSForm para sa paggawa ng proyekto ng QField."
+
+#: app/qfield/qfield_crud.py:428
+msgid "Failed to modify XLSForm for QField."
+msgstr "ang XLSForm para sa QField."
+
+#: app/qfield/qfield_crud.py:496
 msgid "QField project ID is missing; cannot attach basemap."
 msgstr "QField project ID ay nawawala; hindi makapag-attach ng basemap."
 
-#: app/qfield/qfield_crud.py:627
+#: app/qfield/qfield_crud.py:532
 msgid "Basemap attach completed but produced no project files."
 msgstr "Naikabit na ang basemap sa proyekto ng QField."
 
-#: app/qfield/qfield_crud.py:813
+#: app/qfield/qfield_crud.py:716
 #, python-format
 msgid ""
 "QFieldCloud did not finish processing the project file after %(attempts)d"
@@ -1068,84 +820,62 @@ msgstr ""
 "Hindi natapos ng QFieldCloud ang pagproseso ng file ng proyekto "
 "pagkatapos ng %(attempts)d pagsubok (huling status: %(status)s)."
 
-#: app/qfield/qfield_crud.py:871 app/qfield/qfield_crud.py:885
+#: app/qfield/qfield_crud.py:769 app/qfield/qfield_crud.py:779
 #, python-format
 msgid "QGIS project generation failed: %(error)s"
 msgstr "QGIS: %(error)s"
 
-#: app/qfield/qfield_crud.py:878
+#: app/qfield/qfield_crud.py:774
 msgid "QGIS wrapper returned invalid JSON."
 msgstr "QGIS wrapper ay nagbalik ng di-wastong JSON."
 
-#: app/qfield/qfield_crud.py:902
+#: app/qfield/qfield_crud.py:793
 #, python-format
 msgid "Failed to download basemap MBTiles for upload (HTTP %(status)s)."
 msgstr "ang basemap MBTiles para sa pag-upload (HTTP %(status)s)."
 
-#: app/qfield/qfield_crud.py:917
+#: app/qfield/qfield_crud.py:803
 msgid "Downloaded basemap MBTiles is empty."
 msgstr "I-download ang QR Code"
 
-#: app/qfield/qfield_crud.py:1044
+#: app/qfield/qfield_crud.py:876
 #, python-format
 msgid "Failed to upload files to QFieldCloud: %(error)s"
 msgstr "ang mga file sa QFieldCloud: %(error)s"
 
-#: app/qfield/qfield_crud.py:1218 app/qfield/qfield_crud.py:1380
-#, python-format
-msgid "User '%(username)s' does not exist on QFieldCloud."
-msgstr "User na '%(username)s' ay wala sa QFieldCloud."
-
-#: app/qfield/qfield_crud.py:1338
-#, python-format
-msgid "QFieldCloud project '%(project_id)s' not found."
-msgstr "Hindi nahanap ang proyekto (%(project_id)s)."
-
-#: app/qfield/qfield_crud.py:1362
-#, python-format
-msgid ""
-"Project belongs to organization '%(owner)s'. Could not add '%(username)s'"
-" to the organization: %(error)s"
-msgstr ""
-"Project ay kabilang sa organisasyong '%(owner)s'. Hindi maidagdag ang "
-"'%(username)s' sa organisasyon: %(error)s"
-
-#: app/qfield/qfield_crud.py:1387
-#, python-format
-msgid "User '%(username)s' is already a collaborator on this project."
-msgstr "Ang user na '%(username)s' ay collaborator na sa proyektong ito."
-
-#: app/qfield/qfield_crud.py:1428
+#: app/qfield/qfield_crud.py:988
 msgid "QFieldCloud credentials are invalid."
 msgstr "✓ Wasto ang mga kredensyal!"
 
-#: app/qfield/qfield_crud.py:1497
+#: app/qfield/qfield_crud.py:1017
 msgid "This project is not linked to a QFieldCloud project."
 msgstr "Ang proyektong ito ay hindi naka-link sa isang proyekto ng QFieldCloud."
 
-#: app/qfield/qfield_crud.py:1504
+#: app/qfield/qfield_crud.py:1022
 msgid "QFIELDCLOUD_QGIS_URL is not configured."
 msgstr "Ang QFIELDCLOUD_QGIS_URL ay hindi na-configure."
 
-#: app/qfield/qfield_crud.py:1534
+#: app/qfield/qfield_crud.py:1049
 msgid "No GeoPackage files were found in the QFieldCloud package."
 msgstr "Walang nakitang GeoPackage file sa QFieldCloud package."
 
-#: app/qfield/qfield_crud.py:1556
+#: app/qfield/qfield_crud.py:1066
 msgid ""
 "No survey data found in the QFieldCloud package. Mappers may not have "
 "submitted any responses yet."
-msgstr "Walang nakitang data ng survey sa QFieldCloud package. Maaaring hindi pa nagsumite ng anumang mga tugon ang mga Mapper."
+msgstr ""
+"Walang nakitang data ng survey sa QFieldCloud package. Maaaring hindi pa "
+"nagsumite ng anumang mga tugon ang mga Mapper."
 
-#: app/qfield/qfield_crud.py:1579
+#: app/qfield/qfield_crud.py:1087
 msgid "QFieldCloud did not return a package job id."
 msgstr "Ang QFieldCloud ay hindi nagbalik ng isang package job id."
 
-#: app/qfield/qfield_crud.py:1596
+#: app/qfield/qfield_crud.py:1101
 msgid "QFieldCloud failed to package the project."
 msgstr "Nabigo ang QFieldCloud na i-package ang proyekto."
 
-#: app/qfield/qfield_crud.py:1602
+#: app/qfield/qfield_crud.py:1105
 #, python-format
 msgid ""
 "Timed out waiting for QFieldCloud to package the project (last status: "
@@ -1154,131 +884,140 @@ msgstr ""
 "Nag-time out sa paghihintay para sa QFieldCloud na i-package ang proyekto"
 " (huling status: %(status)s)."
 
-#: app/qfield/qfield_crud.py:1626
+#: app/qfield/qfield_crud.py:1124
 #, python-format
 msgid "GeoPackage conversion failed: %(error)s"
 msgstr "Nabigo ang conversion ng GeoPackage: %(error)s"
 
-#: app/qfield/qfield_crud.py:1633
+#: app/qfield/qfield_crud.py:1130
 msgid "QGIS wrapper returned invalid JSON for /export."
 msgstr "Ang QGIS wrapper ay nagbalik ng hindi wastong JSON para sa /export."
 
-#: app/templates/home.html:13
-msgid "Filters"
-msgstr "Mga Filter"
+#: app/templates/home.html:4 app/templates/layout.html:286
+msgid "Projects"
+msgstr "Mga Proyekto"
 
-#: app/templates/home.html:17
-msgid "All projects"
-msgstr "Lahat ng proyekto"
-
-#: app/templates/home.html:17
-msgid "Draft"
-msgstr "Burador"
-
-#: app/templates/home.html:18
-msgid "Published"
-msgstr "Na-publish"
-
-#: app/templates/home.html:18
-msgid "Completed"
-msgstr "Tapos na"
-
-#: app/templates/home.html:18
-msgid "Archived"
-msgstr "Naka-archive"
-
-#: app/templates/home.html:21
-msgid "Project Status"
-msgstr "Status ng Proyekto"
-
-#: app/templates/home.html:35
-msgid "Newest first"
-msgstr "Pinakabago muna"
-
-#: app/templates/home.html:35
-msgid "Oldest first"
-msgstr "Pinakaluma muna"
-
-#: app/templates/home.html:36
-msgid "Name (A-Z)"
-msgstr "Pangalan (A-Z)"
-
-#: app/templates/home.html:36
-msgid "Name (Z-A)"
-msgstr "Pangalan (Z-A)"
-
-#: app/templates/home.html:38
-msgid "Sort By"
-msgstr "Ayusin ayon sa"
-
-#: app/templates/home.html:52
-msgid "Search"
-msgstr "Maghanap"
-
-#: app/templates/home.html:58
-msgid "Search projects…"
-msgstr "Maghanap ng mga proyekto…"
-
-#: app/templates/home.html:68 app/templates/landing.html:503
-#: app/templates/layout.html:282 app/templates/new_project_chooser.html:1
-#: app/templates/new_project_simple.html:43
+#: app/templates/home.html:7 app/templates/landing.html:472
+#: app/templates/new_project_chooser.html:1
+#: app/templates/new_project_simple.html:42
 msgid "Create Project"
 msgstr "Lumikha ng Proyekto"
 
-#: app/templates/home.html:69
-msgid "+ New"
-msgstr "+ Bago"
+#: app/templates/home.html:11
+msgid "All projects"
+msgstr "Lahat ng proyekto"
 
-#: app/templates/home.html:74
+#: app/templates/home.html:11
+msgid "Draft"
+msgstr "Burador"
+
+#: app/templates/home.html:12
+msgid "Published"
+msgstr "Na-publish"
+
+#: app/templates/home.html:12
+msgid "Completed"
+msgstr "Tapos na"
+
+#: app/templates/home.html:12
+msgid "Archived"
+msgstr "Naka-archive"
+
+#: app/templates/home.html:13
+msgid "Newest first"
+msgstr "Pinakabago muna"
+
+#: app/templates/home.html:13
+msgid "Oldest first"
+msgstr "Pinakaluma muna"
+
+#: app/templates/home.html:14
+msgid "Name (A-Z)"
+msgstr "Pangalan (A-Z)"
+
+#: app/templates/home.html:14
+msgid "Name (Z-A)"
+msgstr "Pangalan (Z-A)"
+
+#: app/templates/home.html:20
+msgid "Project Status"
+msgstr "Status ng Proyekto"
+
+#: app/templates/home.html:31
+msgid "Sort By"
+msgstr "Ayusin ayon sa"
+
+#: app/templates/home.html:43
+msgid "Search"
+msgstr "Maghanap"
+
+#: app/templates/home.html:44
+msgid "Search projects…"
+msgstr "Maghanap ng mga proyekto…"
+
+#: app/templates/home.html:53
 #, python-format
 msgid "Showing %(count)s project"
 msgid_plural "Showing %(count)s projects"
 msgstr[0] "Ipinapakita ang %(count)s proyekto"
 msgstr[1] "Ipinapakita ang %(count)s proyekto"
 
-#: app/templates/home.html:75
+#: app/templates/home.html:54
 #, python-format
 msgid "in %(status)s"
 msgstr "na nasa %(status)s"
 
-#: app/templates/home.html:76
+#: app/templates/home.html:55
 #, python-format
 msgid ""
 "matching\n"
-"      \"%(query)s\""
+"    \"%(query)s\""
 msgstr "na tumutugma sa \"%(query)s\""
 
-#: app/templates/home.html:93
+#: app/templates/home.html:70
 msgid "Private Project"
 msgstr "Pribadong Proyekto"
 
-#: app/templates/home.html:117 app/templates/project_details.html:33
+#: app/templates/home.html:85 app/templates/project_details.html:22
 msgid "Unnamed Project"
 msgstr "Proyektong Walang Pangalan"
 
-#: app/templates/home.html:126
+#: app/templates/home.html:90
 msgid "Location:"
 msgstr "Lokasyon:"
 
-#: app/templates/home.html:145
+#: app/templates/home.html:106
 msgid "Created:"
 msgstr "Ginawa:"
 
-#: app/templates/home.html:146
-msgid "N/A"
-msgstr "Hindi available"
+#: app/templates/home.html:117
+msgid "Project pages"
+msgstr "Mga pahina ng proyekto"
 
-#: app/templates/home.html:156
+#: app/templates/home.html:121
+msgid "Previous"
+msgstr "Nakaraan"
+
+#: app/templates/home.html:124
+#, python-format
+msgid "Page %(page)s"
+msgstr "Pahina %(page)s"
+
+#: app/templates/home.html:127
+msgid "Next"
+msgstr "Susunod"
+
+#: app/templates/home.html:133
 msgid "No projects found. Create your first project to get started!"
 msgstr ""
 "Walang nahanap na proyekto. Gawin ang una mong proyekto para "
 "makapagsimula."
 
-#: app/templates/landing.html:493
+#: app/templates/landing.html:458
 msgid "Coordinate field campaigns"
 msgstr "I-coordinate ang mga field campaign"
 
-#: app/templates/landing.html:496
+#: app/templates/landing.html:461
 msgid ""
 "Enhancing field mapping efficiency and accuracy through seamless "
 "coordination."
@@ -1286,19 +1025,19 @@ msgstr ""
 "Pinapahusay ang kahusayan at katumpakan ng field mapping sa pamamagitan "
 "ng maayos na koordinasyon."
 
-#: app/templates/landing.html:500
+#: app/templates/landing.html:465
 msgid "Explore Projects"
 msgstr "Tuklasin ang mga Proyekto"
 
-#: app/templates/landing.html:513
+#: app/templates/landing.html:482
 msgid "Loading metrics..."
 msgstr "Nilo-load ang mga sukatan..."
 
-#: app/templates/landing.html:521
+#: app/templates/landing.html:490
 msgid "What is it?"
 msgstr "Ano ito?"
 
-#: app/templates/landing.html:523
+#: app/templates/landing.html:492
 msgid ""
 "The Field Tasking Manager (Field-TM) helps teams add local knowledge to "
 "map features\n"
@@ -1308,7 +1047,7 @@ msgstr ""
 "magdagdag ng lokal na kaalaman sa mga feature ng mapa sa pamamagitan ng "
 "pag-coordinate ng field mapping."
 
-#: app/templates/landing.html:527
+#: app/templates/landing.html:496
 msgid ""
 "Field-TM facilitates collaborative mapping by supporting and extending "
 "mature tools\n"
@@ -1323,21 +1062,21 @@ msgstr ""
 "mga team na mahusay na mangolekta ng geospatial data gamit ang karaniwang"
 " available na mga Android device."
 
-#: app/templates/landing.html:534
+#: app/templates/landing.html:503
 msgid "A project manager demonstrates FieldTM mapping workflow on a laptop"
 msgstr ""
 "Isang project manager ang nagpapakita ng FieldTM mapping workflow sa "
 "isang laptop"
 
-#: app/templates/landing.html:540
+#: app/templates/landing.html:509
 msgid "Main Features"
 msgstr "Pangunahing Mga Tampok"
 
-#: app/templates/landing.html:543
+#: app/templates/landing.html:512
 msgid "Flexible Data Collection"
 msgstr "Nababagong Pagkolekta ng Data"
 
-#: app/templates/landing.html:545
+#: app/templates/landing.html:514
 msgid ""
 "Support diverse survey forms, multiple data formats, and adaptable "
 "workflows that\n"
@@ -1346,11 +1085,11 @@ msgstr ""
 "Sinusuportahan ang iba't ibang survey form, maraming format ng data, at "
 "nababagong workflow na akma sa iba't ibang pangangailangan sa operasyon."
 
-#: app/templates/landing.html:550
+#: app/templates/landing.html:519
 msgid "Open Source and Customizable"
 msgstr "Open Source at Nako-customize"
 
-#: app/templates/landing.html:552
+#: app/templates/landing.html:521
 msgid ""
 "Adapt Field-TM to your own survey logic, data structures, and integration"
 "\n"
@@ -1359,11 +1098,11 @@ msgstr ""
 "Iangkop ang Field-TM sa sarili mong survey logic, mga istruktura ng data,"
 " at mga pangangailangan sa integration."
 
-#: app/templates/landing.html:557
+#: app/templates/landing.html:526
 msgid "Entity-Level Tracking"
 msgstr "Pagsubaybay sa Antas ng Entity"
 
-#: app/templates/landing.html:559
+#: app/templates/landing.html:528
 msgid ""
 "Monitor survey progress at task and feature level so managers can make "
 "informed\n"
@@ -1372,19 +1111,19 @@ msgstr ""
 "Subaybayan ang progreso ng survey sa antas ng gawain at feature upang "
 "mabilis na makagawa ng desisyong may sapat na basehan ang mga manager."
 
-#: app/templates/landing.html:567
+#: app/templates/landing.html:536
 msgid "Who is it for?"
 msgstr "Para kanino ito?"
 
-#: app/templates/landing.html:570
+#: app/templates/landing.html:539
 msgid "Project Manager"
 msgstr "Tagapamahala ng Proyekto"
 
-#: app/templates/landing.html:571
+#: app/templates/landing.html:540
 msgid "Create and coordinate field campaigns"
 msgstr "Lumikha at mag-coordinate ng mga field campaign"
 
-#: app/templates/landing.html:573
+#: app/templates/landing.html:542
 msgid ""
 "Project managers use Field-TM to set up mapping projects, define areas of"
 " interest,\n"
@@ -1394,33 +1133,33 @@ msgstr ""
 "mapping project, tukuyin ang mga area of interest, magdisenyo ng mga "
 "survey form, at hatiin ang trabaho sa mga gawaing madaling pamahalaan."
 
-#: app/templates/landing.html:577
+#: app/templates/landing.html:546
 msgid "Define a project area and upload or choose a survey form"
 msgstr "Tukuyin ang lugar ng proyekto at mag-upload o pumili ng survey form"
 
-#: app/templates/landing.html:578
+#: app/templates/landing.html:547
 msgid "Split the area into tasks and generate a data extract"
 msgstr "Hatiin ang lugar sa mga gawain at bumuo ng data extract"
 
-#: app/templates/landing.html:579
+#: app/templates/landing.html:548
 msgid "Publish the project to ODK Central or QFieldCloud"
 msgstr "I-publish ang proyekto sa ODK Central o QFieldCloud"
 
-#: app/templates/landing.html:580
+#: app/templates/landing.html:549
 msgid "Share a QR code so mappers can start collecting data"
 msgstr ""
 "Magbahagi ng QR code upang makapagsimulang mangolekta ng data ang mga "
 "mapper"
 
-#: app/templates/landing.html:584
+#: app/templates/landing.html:553
 msgid "Field Mapper"
 msgstr "Tagapagmapa sa Field"
 
-#: app/templates/landing.html:585
+#: app/templates/landing.html:554
 msgid "Collect data in the field with your phone"
 msgstr "Mangolekta ng data sa field gamit ang iyong telepono"
 
-#: app/templates/landing.html:587
+#: app/templates/landing.html:556
 msgid ""
 "Mappers do not need to log in to Field-TM. Once a project manager "
 "publishes a\n"
@@ -1431,35 +1170,35 @@ msgstr ""
 "na ng project manager ang isang proyekto, direkta nila itong maa-access "
 "sa mobile app na kanilang pinili."
 
-#: app/templates/landing.html:591
+#: app/templates/landing.html:560
 msgid "Scan the QR code shared by your project manager"
 msgstr "I-scan ang QR code na ibinahagi ng iyong project manager"
 
-#: app/templates/landing.html:592
+#: app/templates/landing.html:561
 msgid "The project loads automatically in ODK Collect or QField"
 msgstr "Awtomatikong nilo-load ang proyekto sa ODK Collect o QField"
 
-#: app/templates/landing.html:593
+#: app/templates/landing.html:562
 msgid "Navigate to your assigned task area and collect data"
 msgstr "Pumunta sa nakatalagang task area at mangolekta ng data"
 
-#: app/templates/landing.html:594
+#: app/templates/landing.html:563
 msgid "Submit your survey, which goes straight to the server"
 msgstr "Isumite ang iyong survey, na direktang mapupunta sa server"
 
-#: app/templates/landing.html:601
+#: app/templates/landing.html:570
 msgid "Field-TM Use Cases"
 msgstr "Mga Use Case ng Field-TM"
 
-#: app/templates/landing.html:606
+#: app/templates/landing.html:575
 msgid "Field mapping in progress"
 msgstr "Isinasagawang field mapping"
 
-#: app/templates/landing.html:611
+#: app/templates/landing.html:580
 msgid "1. Community Mapping"
 msgstr "1. Pagmamapa ng Komunidad"
 
-#: app/templates/landing.html:613
+#: app/templates/landing.html:582
 msgid ""
 "Field Tasking Manager empowers communities to map informal settlements, "
 "public\n"
@@ -1469,11 +1208,11 @@ msgstr ""
 " ang mga impormal na pamayanan, pampublikong pasilidad, at lokal na "
 "serbisyo para sa inklusibong pagpaplano."
 
-#: app/templates/landing.html:618
+#: app/templates/landing.html:587
 msgid "2. Urban Planning and Management"
 msgstr "2. Urban Planning at Pamamahala"
 
-#: app/templates/landing.html:620
+#: app/templates/landing.html:589
 msgid ""
 "Build smarter cities with coordinated surveys of houses, roads, and "
 "utilities\n"
@@ -1483,11 +1222,11 @@ msgstr ""
 "survey ng mga bahay, kalsada, at utility gamit ang malinaw at madaling "
 "pamahalaang mga gawaing pang-mapping."
 
-#: app/templates/landing.html:625
+#: app/templates/landing.html:594
 msgid "3. Disaster Response and Recovery"
 msgstr "3. Pagtugon at Pagbangon mula sa Sakuna"
 
-#: app/templates/landing.html:627
+#: app/templates/landing.html:596
 msgid ""
 "Rapidly map damaged infrastructure after disasters, coordinate "
 "volunteers, and\n"
@@ -1497,97 +1236,139 @@ msgstr ""
 "i-coordinate ang mga boluntaryo, at maghatid ng mapagkakatiwalaang data "
 "para sa mga operasyong pangtulong."
 
-#: app/templates/landing.html:636
+#: app/templates/landing.html:605
 msgid "Resources"
 msgstr "Mga Resource"
 
-#: app/templates/landing.html:644
+#: app/templates/landing.html:613
 msgid "Data Prep"
 msgstr "Paghahanda ng Data"
 
-#: app/templates/landing.html:645
+#: app/templates/landing.html:614
 msgid "HOT Export Tool"
 msgstr "Kasangkapan sa Pag-export ng HOT"
 
-#: app/templates/landing.html:647
+#: app/templates/landing.html:616
 msgid "Download task-ready geospatial data extracts for your project area."
 msgstr ""
 "Mag-download ng task-ready na geospatial data extract para sa lugar ng "
 "iyong proyekto."
 
-#: app/templates/landing.html:656 app/templates/landing.html:668
+#: app/templates/landing.html:625 app/templates/landing.html:637
 msgid "Documentation"
 msgstr "Dokumentasyon"
 
-#: app/templates/landing.html:657
+#: app/templates/landing.html:626
 msgid "ODK Central Guide"
 msgstr "Gabay sa ODK Central"
 
-#: app/templates/landing.html:659
+#: app/templates/landing.html:628
 msgid "Learn how to manage forms, app users, and field submissions in ODK."
 msgstr ""
 "Alamin kung paano pamahalaan ang mga form, app user, at mga field "
 "submission sa ODK."
 
-#: app/templates/landing.html:669
+#: app/templates/landing.html:638
 msgid "QField Guide"
 msgstr "Gabay sa QField"
 
-#: app/templates/landing.html:671
+#: app/templates/landing.html:640
 msgid "Set up QFieldCloud projects and mobile workflows for offline mapping."
 msgstr ""
 "I-set up ang mga proyekto sa QFieldCloud at mga mobile workflow para sa "
 "offline mapping."
 
-#: app/templates/landing.html:681
-msgid "Need assistance?"
-msgstr "Kailangan ng tulong?"
+#: app/templates/landing.html:648 app/templates/landing.html:661
+msgid "Join the Community"
+msgstr ""
 
-#: app/templates/landing.html:682
-msgid "Email:"
-msgstr "Adres ng email:"
+#: app/templates/landing.html:650
+msgid ""
+"Field-TM is built in the open with mappers, developers and partners "
+"around the world.\n"
+"        Come and say hello on the HOTOSM Slack."
+msgstr ""
 
-#: app/templates/layout.html:13
+#: app/templates/layout.html:14
 msgid "Coordinated field mapping for Open Mapping campaigns."
 msgstr "Koordinadong field mapping para sa mga kampanya ng Open Mapping."
 
-#: app/templates/layout.html:197 app/templates/login.html:1
+#: app/templates/layout.html:125
+msgid "Login off (dev)"
+msgstr "Naka-off ang login (dev)"
+
+#: app/templates/layout.html:151
+msgid "Please confirm"
+msgstr "Pakikumpirma"
+
+#: app/templates/layout.html:154 app/templates/new_project_custom.html:147
+#: app/templates/partials/project_details/fragments/task_sync_confirm.html:36
+#: app/templates/partials/project_details/setup_steps/step5_finalize.html:88
+#: app/templates/partials/project_details/setup_steps/step5_finalize.html:157
+msgid "Cancel"
+msgstr "Kanselahin"
+
+#: app/templates/layout.html:156
+msgid "Confirm"
+msgstr "Kumpirmahin"
+
+#: app/templates/layout.html:161
+msgid "Need help or have a request?"
+msgstr "Kailangan ng tulong o may hiling?"
+
+#: app/templates/layout.html:163
+msgid "Submit a tech request"
+msgstr "Magsumite ng tech request"
+
+#: app/templates/layout.html:167 app/templates/layout.html:289
+msgid "Docs"
+msgstr "Docs"
+
+#: app/templates/layout.html:287
+msgid "Create project"
+msgstr "Gumawa ng proyekto"
+
+#: app/templates/layout.html:288
+msgid "Task planner"
+msgstr "Task planner"
+
+#: app/templates/layout.html:291
+msgid "Report a bug"
+msgstr "Mag-ulat ng bug"
+
+#: app/templates/login.html:1
 msgid "Login"
 msgstr "Mag-login"
 
-#: app/templates/layout.html:275
-msgid "Projects"
-msgstr "Mga Proyekto"
-
-#: app/templates/layout.html:289
-msgid "QField Admin"
-msgstr "Administrator ng QField"
-
-#: app/templates/login.html:5
+#: app/templates/login.html:7
 msgid "Sign in to Field-TM"
 msgstr "Mag-sign in sa Field-TM"
 
-#: app/templates/login.html:8
+#: app/templates/login.html:18
 msgid "Redirecting to the centralized login service."
 msgstr "Nire-redirect sa sentralisadong serbisyo sa pag-login."
 
-#: app/templates/login.html:9
+#: app/templates/login.html:20
 msgid "Continue to login"
 msgstr "Magpatuloy sa pag-login"
 
-#: app/templates/login.html:17
+#: app/templates/login.html:30
 msgid "Authentication is disabled on this deployment."
 msgstr "Naka-disable ang authentication sa deployment na ito."
 
-#: app/templates/login.html:20
+#: app/templates/login.html:34
 msgid "Back to home"
 msgstr "Bumalik sa home"
 
-#: app/templates/new_project_chooser.html:4
+#: app/templates/new_project_chooser.html:7
+msgid "More details about this option"
+msgstr "Higit pang mga detalye tungkol sa opsyong ito"
+
+#: app/templates/new_project_chooser.html:12
 msgid "What do you want to map?"
 msgstr "Ano ang gusto mong i-map?"
 
-#: app/templates/new_project_chooser.html:6
+#: app/templates/new_project_chooser.html:14
 msgid ""
 "Pick the option that fits your project. You can change your mind later by"
 " starting over."
@@ -1595,74 +1376,38 @@ msgstr ""
 "Piliin ang opsiyong akma sa iyong proyekto. Maaari kang magbago ng isip "
 "mamaya sa pamamagitan ng pagsisimula muli."
 
-#: app/templates/new_project_chooser.html:20
-#: app/templates/new_project_chooser.html:32
+#: app/templates/new_project_chooser.html:27
+#: app/templates/new_project_chooser.html:44
 msgid "Add tags to OSM buildings"
 msgstr "Magdagdag ng mga tag sa mga gusali ng OSM"
 
-#: app/templates/new_project_chooser.html:23
+#: app/templates/new_project_chooser.html:33
 msgid "Quickest way to start. Just draw your area on the map and you're done."
 msgstr ""
 "Pinakamabilis na paraan para magsimula. Iguhit lang ang iyong lugar sa "
 "mapa at tapos na."
 
-#: app/templates/new_project_chooser.html:27
+#: app/templates/new_project_chooser.html:37
 msgid "Use building outlines already in OpenStreetMap"
 msgstr "Gumamit ng mga balangkas ng gusali na nasa OpenStreetMap na"
 
-#: app/templates/new_project_chooser.html:28
+#: app/templates/new_project_chooser.html:38
 msgid "Includes a ready-made survey to add OSM tags to existing buildings"
 msgstr ""
 "May kasamang handa na survey upang magdagdag ng mga tag ng OSM sa mga "
 "kasalukuyang gusali"
 
-#: app/templates/new_project_chooser.html:29
+#: app/templates/new_project_chooser.html:39
 msgid "Fill in gaps for unmapped buildings during digitisation"
 msgstr ""
 "Punan ang mga puwang para sa mga hindi naka-map na gusali sa panahon ng "
 "digitization"
 
-#: app/templates/new_project_chooser.html:38
-#: app/templates/new_project_chooser.html:97
-msgid "More details about this option"
-msgstr "Higit pang mga detalye tungkol sa opsyong ito"
-
-#: app/templates/new_project_chooser.html:44
-msgid "How this option is set up"
-msgstr "Paano naka-set up ang opsyong ito"
-
-#: app/templates/new_project_chooser.html:46
-msgid "Mapping happens in QField on Android."
-msgstr "Nangyayari ang pagmamapa sa QField sa Android."
-
-#: app/templates/new_project_chooser.html:48
-msgid ""
-"The area is split into tasks of ~10 buildings each, using roads, rivers,\n"
-"              railways and airstrips as boundaries."
-msgstr ""
-"Ang lugar ay nahahati sa mga gawain ng ~10 gusali bawat isa, gamit ang "
-"mga kalsada, ilog,\n"
-"              mga riles at paliparan bilang mga hangganan."
-
 #: app/templates/new_project_chooser.html:51
-msgid "Photo upload is enabled but optional."
-msgstr "Ang pag-upload ng larawan ay pinagana ngunit opsyonal."
-
-#: app/templates/new_project_chooser.html:52
-msgid "A basemap is generated automatically for offline use (if available)."
-msgstr ""
-"Ang isang basemap ay awtomatikong nabuo para sa offline na paggamit (kung"
-" magagamit)."
-
-#: app/templates/new_project_chooser.html:55
-msgid "Preview the building survey in XLSForm Editor →"
-msgstr "Silipin ang survey ng gusali sa XLSForm Editor →"
-
-#: app/templates/new_project_chooser.html:71
 msgid "Something else"
 msgstr "Iba pa"
 
-#: app/templates/new_project_chooser.html:74
+#: app/templates/new_project_chooser.html:57
 msgid ""
 "For anything that isn't tagging OSM buildings - bring your own survey, or"
 " use one\n"
@@ -1672,7 +1417,7 @@ msgstr ""
 "ng sarili mong survey, o gumamit ng isa\n"
 "          kontribusyon ng komunidad."
 
-#: app/templates/new_project_chooser.html:80
+#: app/templates/new_project_chooser.html:63
 msgid ""
 "Other OpenStreetMap features - roads, water points, schools, healthcare, "
 "and\n"
@@ -1682,7 +1427,7 @@ msgstr ""
 "paaralan, pangangalaga sa kalusugan, at\n"
 "            higit pa"
 
-#: app/templates/new_project_chooser.html:84
+#: app/templates/new_project_chooser.html:67
 msgid ""
 "Non-OSM surveys - vaccination campaigns, census mapping, healthcare "
 "facility\n"
@@ -1692,35 +1437,73 @@ msgstr ""
 "census, pasilidad ng pangangalagang pangkalusugan\n"
 "            pag-audit, inspeksyon sa imprastraktura"
 
-#: app/templates/new_project_chooser.html:87
+#: app/templates/new_project_chooser.html:70
 msgid "Bring your own map data, or start with an empty map"
 msgstr "Dalhin ang sarili mong datos ng mapa, o magsimula sa walang laman na mapa"
 
-#: app/templates/new_project_chooser.html:88
+#: app/templates/new_project_chooser.html:71
 msgid "Control how the area is divided up for mappers"
 msgstr "Kontrolin kung paano hahatiin ang lugar para sa mga mapper"
 
-#: app/templates/new_project_chooser.html:91
+#: app/templates/new_project_chooser.html:72
+msgid "Use QField, ODK or another app such as Every Door or StreetComplete"
+msgstr "Gamitin ang QField, ODK o ibang app gaya ng Every Door o StreetComplete"
+
+#: app/templates/new_project_chooser.html:82
 msgid "Set up a custom project"
 msgstr "Maghanap ng mga proyekto…"
 
-#: app/templates/new_project_chooser.html:103
+#: app/templates/new_project_chooser.html:89
+msgid "How this option is set up"
+msgstr "Paano naka-set up ang opsyong ito"
+
+#: app/templates/new_project_chooser.html:91
+msgid "Mapping happens in QField on Android."
+msgstr "Nangyayari ang pagmamapa sa QField sa Android."
+
+#: app/templates/new_project_chooser.html:93
+msgid ""
+"The area is split into tasks of ~10 buildings each, using roads, rivers, "
+"railways\n"
+"          and airstrips as boundaries."
+msgstr ""
+"Hinahati ang lugar sa mga gawain na may tig-~10 gusali, gamit ang mga "
+"kalsada, ilog, riles at airstrip bilang hangganan."
+
+#: app/templates/new_project_chooser.html:96
+msgid "Photo upload is enabled but optional."
+msgstr "Ang pag-upload ng larawan ay pinagana ngunit opsyonal."
+
+#: app/templates/new_project_chooser.html:97
+msgid "A basemap is generated automatically for offline use (if available)."
+msgstr ""
+"Ang isang basemap ay awtomatikong nabuo para sa offline na paggamit (kung"
+" magagamit)."
+
+#: app/templates/new_project_chooser.html:100
+msgid "Preview the building survey in XLSForm Editor →"
+msgstr "Silipin ang survey ng gusali sa XLSForm Editor →"
+
+#: app/templates/new_project_chooser.html:108
 msgid "Where to find a survey"
 msgstr "Kung saan makakahanap ng survey"
 
-#: app/templates/new_project_chooser.html:105
+#: app/templates/new_project_chooser.html:110
 msgid "Upload your own XLSForm, or"
 msgstr "Mag-upload ng sarili mong XLSForm, o"
 
-#: app/templates/new_project_chooser.html:108
+#: app/templates/new_project_chooser.html:113
 msgid "Browse the community XLSForm gallery →"
 msgstr "I-browse ang komunidad XLSForm gallery →"
 
-#: app/templates/new_project_chooser.html:112
-msgid "Mapping can use QField (iOS + Android) or ODK Collect (Android only)."
+#: app/templates/new_project_chooser.html:117
+msgid ""
+"Pick from QField, ODK Collect and other apps. We recommend one based on "
+"what you\n"
+"          map."
 msgstr ""
-"Maaaring gamitin ng pagmamapa ang QField (iOS + Android) o ODK Collect "
-"(Android lang)."
+"Pumili mula sa QField, ODK Collect at iba pang app. Magrerekomenda kami "
+"ng isa batay sa iyong imamapa."
 
 #: app/templates/new_project_custom.html:1
 msgid "Create Custom Project"
@@ -1731,19 +1514,19 @@ msgstr "Lumikha ng Proyekto"
 msgid "Back"
 msgstr "Bumalik"
 
-#: app/templates/new_project_custom.html:7
+#: app/templates/new_project_custom.html:6
 msgid "Set up your project"
 msgstr "Tuklasin ang mga Proyekto"
 
-#: app/templates/new_project_custom.html:9
+#: app/templates/new_project_custom.html:8
 msgid ""
 "Just the basics on this page: what you're mapping, where, and which app "
 "mappers will use.\n"
-"    You'll pick your survey questions and map data on the next page."
+"    You'll set up the survey, map data and tasks on the next page."
 msgstr ""
-"Mga pangunahing bagay lang sa pahinang ito: ano ang ima-map mo, saan, at "
-"aling app ang gagamitin ng mga mapper. Pipiliin mo ang mga tanong sa "
-"survey at datos ng mapa sa susunod na pahina."
+"Mga pangunahing bagay lang sa pahinang ito: ano ang imamapa mo, saan, at "
+"aling app ang gagamitin ng mga mapper. Sa susunod na pahina mo ise-set up"
+" ang survey, data ng mapa at mga gawain."
 
 #: app/templates/new_project_custom.html:32
 msgid "About your project"
@@ -1758,19 +1541,20 @@ msgstr ""
 "Bigyan ang proyekto ng malinaw na pangalan at maikling buod para alam ng "
 "mga mapper kung tungkol saan ito."
 
-#: app/templates/new_project_custom.html:40
+#: app/templates/new_project_custom.html:43
 msgid "Project name"
 msgstr "Pangalan ng Proyekto"
 
-#: app/templates/new_project_custom.html:45
+#: app/templates/new_project_custom.html:44
 msgid "e.g. Buildings in West Nairobi"
 msgstr "hal. Mga gusali sa Kanlurang Nairobi"
 
 #: app/templates/new_project_custom.html:53
+#: app/templates/new_project_custom.html:82
 msgid "What are you mapping?"
 msgstr "Handa para sa Mapping"
 
-#: app/templates/new_project_custom.html:58
+#: app/templates/new_project_custom.html:54
 msgid ""
 "A short description. e.g. Mapping water points and toilets in informal "
 "settlements."
@@ -1778,63 +1562,77 @@ msgstr ""
 "Maikling paglalarawan. hal. Pagmamapa ng mga punto ng tubig at palikuran "
 "sa mga informal settlement."
 
-#: app/templates/new_project_custom.html:67
+#: app/templates/new_project_custom.html:65
 msgid "Which app will mappers use?"
 msgstr "Aling app ang gagamitin ng mga mapper?"
 
-#: app/templates/new_project_custom.html:69
-msgid "Pick the app you want mappers to install on their phone to do the survey."
+#: app/templates/new_project_custom.html:67
+msgid "Answer three quick questions for a recommendation, or pick any app below."
 msgstr ""
-"Piliin ang app na gusto mong ipa-install sa telepono ng mga mapper para "
-"gawin ang survey."
+"Sagutin ang tatlong mabilis na tanong para sa rekomendasyon, o pumili ng "
+"anumang app sa ibaba."
 
-#: app/templates/new_project_custom.html:88
-#: app/templates/new_project_custom.html:120
-msgid "Available platforms"
-msgstr "Magagamit na mga platform"
+#: app/templates/new_project_custom.html:85
+msgid "Buildings"
+msgstr "Mga gusali"
 
-#: app/templates/new_project_custom.html:99
-msgid ""
-"Powerful GIS-style mapping app, including geometry editing, but with a "
-"simple\n"
-"                mapping pathway enabled via our HOT plugin."
-msgstr ""
-"Makapangyarihang GIS-style mapping app, kabilang ang pag-edit ng "
-"geometry, pero may simpleng daloy ng pagmamapa na pinagana ng aming HOT "
-"plugin."
+#: app/templates/new_project_custom.html:85
+msgid "Roads"
+msgstr "Mga kalsada"
 
-#: app/templates/new_project_custom.html:123
-msgid "Android only"
-msgstr "Android lang"
+#: app/templates/new_project_custom.html:86
+msgid "Rivers"
+msgstr "Mga ilog"
 
-#: app/templates/new_project_custom.html:127
-msgid ""
-"Simple form-based survey app. Best for straightforward question-and-"
-"answer\n"
-"                surveys."
-msgstr ""
-"Simpleng form-based survey app. Pinakamainam para sa tuwirang mga survey "
-"na tanong-at-sagot."
+#: app/templates/new_project_custom.html:86
+msgid "Points of interest"
+msgstr "Mga point of interest"
 
-#: app/templates/new_project_custom.html:136
+#: app/templates/new_project_custom.html:86
+msgid "Other"
+msgstr "Iba pa"
+
+#: app/templates/new_project_custom.html:93
+msgid "Will the data go into OpenStreetMap?"
+msgstr "Mapupunta ba ang data sa OpenStreetMap?"
+
+#: app/templates/new_project_custom.html:96
+#: app/templates/new_project_custom.html:105
+msgid "Yes"
+msgstr "Oo"
+
+#: app/templates/new_project_custom.html:97
+#: app/templates/new_project_custom.html:106
+msgid "No"
+msgstr "Hindi"
+
+#: app/templates/new_project_custom.html:102
+msgid "Is it already well mapped in OpenStreetMap?"
+msgstr "Maayos na bang namapa ito sa OpenStreetMap?"
+
+#: app/templates/new_project_custom.html:107
+msgid "Not sure"
+msgstr "Hindi sigurado"
+
+#: app/templates/new_project_custom.html:116
 msgid "Where are you mapping?"
 msgstr "Handa para sa Mapping"
 
-#: app/templates/new_project_custom.html:138
+#: app/templates/new_project_custom.html:118
 msgid "Draw the area mappers will cover. Smaller areas are easier to coordinate."
 msgstr ""
 "Iguhit ang lugar na sasaklawin ng mga mapper. Mas madaling i-coordinate "
 "ang mas maliliit na lugar."
 
-#: app/templates/new_project_custom.html:145
+#: app/templates/new_project_custom.html:126
 msgid "Tags"
 msgstr "Mga Hashtag"
 
-#: app/templates/new_project_custom.html:147
+#: app/templates/new_project_custom.html:126
 msgid "optional"
 msgstr "opsiyonal"
 
-#: app/templates/new_project_custom.html:151
+#: app/templates/new_project_custom.html:128
 msgid ""
 "Add tags so other people can find your project. Tags are like #buildings "
 "or\n"
@@ -1843,36 +1641,40 @@ msgstr ""
 "Magdagdag ng mga tag para makita ng ibang tao ang proyekto mo. Ang mga "
 "tag ay tulad ng #buildings o #campaign-2026."
 
-#: app/templates/new_project_custom.html:157
+#: app/templates/new_project_custom.html:135
 msgid "Type a tag and press Enter"
 msgstr "Mag-type ng mga hashtag at pindutin ang Enter o kuwit"
 
-#: app/templates/new_project_custom.html:162
+#: app/templates/new_project_custom.html:136
 msgid "Press Enter or comma after each tag. Click × on a tag to remove it."
 msgstr ""
 "Mag-type ng mga hashtag at pindutin ang Enter o kuwit para idagdag ang "
 "mga ito. I-click ang × sa isang tag para alisin ito."
 
-#: app/templates/new_project_custom.html:168
-#: app/templates/partials/project_details/setup_steps/step2_form.html:82
+#: app/templates/new_project_custom.html:144
+#: app/templates/partials/project_details/setup_steps/step2_form.html:134
 msgid "Continue"
 msgstr "Magpatuloy"
 
-#: app/templates/new_project_custom.html:170
+#: app/templates/new_project_custom.html:150
 msgid "Creating..."
 msgstr "Lumilikha..."
 
-#: app/templates/new_project_custom.html:180
+#: app/templates/new_project_custom.html:158
 msgid "Something went wrong. Please try again."
 msgstr "May nangyaring mali. Pakisubukan muli."
 
-#: app/templates/new_project_custom.html:311
+#: app/templates/new_project_custom.html:312
 msgid "A project with this name already exists. Please choose a different name."
 msgstr ""
 "May umiiral nang proyekto na may ganitong pangalan. Mangyaring pumili ng "
 "ibang pangalan."
 
-#: app/templates/new_project_custom.html:395
+#: app/templates/new_project_custom.html:386
+msgid "Project name is required."
+msgstr "Kailangan ang pangalan ng proyekto."
+
+#: app/templates/new_project_custom.html:396
 msgid "Description is required."
 msgstr "Kinakailangan ang paglalarawan."
 
@@ -1880,11 +1682,11 @@ msgstr "Kinakailangan ang paglalarawan."
 msgid "Quick Setup - OSM Buildings"
 msgstr "Mabilis na Pag-setup - Mga Gusali ng OSM"
 
-#: app/templates/new_project_simple.html:7
+#: app/templates/new_project_simple.html:6
 msgid "Map buildings"
 msgstr "Mga Gusali ng OSM"
 
-#: app/templates/new_project_simple.html:9
+#: app/templates/new_project_simple.html:8
 msgid ""
 "Just draw the area you want to map. We'll set everything up for you using"
 " building\n"
@@ -1894,11 +1696,11 @@ msgstr ""
 "gamit ang mga outline ng gusali mula sa OpenStreetMap at handa nang "
 "survey para sa mga gusali."
 
-#: app/templates/new_project_simple.html:14
+#: app/templates/new_project_simple.html:13
 msgid "This is only for mapping buildings."
 msgstr "Para lang ito sa pagmamapa ng mga gusali."
 
-#: app/templates/new_project_simple.html:15
+#: app/templates/new_project_simple.html:14
 msgid ""
 "If you want to map something else (like roads or water points), use your "
 "own survey\n"
@@ -1908,15 +1710,15 @@ msgstr ""
 "tubig), gumamit ng sarili mong mga tanong sa survey, o magdala ng sarili "
 "mong datos ng mapa,"
 
-#: app/templates/new_project_simple.html:17
+#: app/templates/new_project_simple.html:16
 msgid "set up a custom project instead"
 msgstr "mag-set up na lang ng custom na proyekto"
 
-#: app/templates/new_project_simple.html:46
+#: app/templates/new_project_simple.html:45
 msgid "Switch to Custom Project"
 msgstr "Ikabit sa Proyektong QField"
 
-#: app/templates/new_project_simple.html:55
+#: app/templates/new_project_simple.html:48
 msgid "Creating project and preparing map..."
 msgstr "Gumagawa ng proyekto at inihahanda ang mapa..."
 
@@ -1924,155 +1726,141 @@ msgstr "Gumagawa ng proyekto at inihahanda ang mapa..."
 msgid "Creating Project"
 msgstr "Ginagawa ang proyekto"
 
-#: app/templates/partials/new_project/creating_fragment.html:11
-#: app/templates/project_details.html:6 app/templates/project_details.html:294
-#: app/templates/project_details.html:305
+#: app/templates/partials/new_project/creating_fragment.html:10
+#: app/templates/project_details.html:4
 msgid "Back to Projects"
 msgstr "Bumalik sa Mga Proyekto"
 
-#: app/templates/project_details.html:41
+#: app/templates/project_details.html:34
 msgid ""
-"Trigger a fresh QFieldCloud package and download the project data as a "
-"single GeoJSON file."
+"Download all submissions as a single GeoJSON file, for QGIS, uMap and "
+"other tools."
 msgstr ""
-"Mag-trigger ng bagong QFieldCloud package at i-download ang data ng "
-"proyekto bilang isang GeoJSON file."
 
-#: app/templates/project_details.html:44
+#: app/templates/project_details.html:38
 msgid "Export Data"
 msgstr "I-export ang Data"
 
-#: app/templates/project_details.html:87 app/templates/project_details.html:95
-msgid ""
-"Packaging project on QFieldCloud - this may take a minute, please be "
-"patient..."
-msgstr "Packaging project sa QFieldCloud - maaaring tumagal ito ng isang minuto, mangyaring maging mapagpasensya..."
+#: app/templates/project_details.html:45
+msgid "This project is still being created. Refresh the page in a minute or two."
+msgstr ""
+"Ginagawa pa ang proyektong ito. I-refresh ang pahina pagkalipas ng isa o "
+"dalawang minuto."
 
-#: app/templates/project_details.html:96
+#: app/templates/partials/new_project/creating_fragment.html:4
+#: app/templates/project_details.html:49
+msgid "Project creation failed."
+msgstr "Nabigo ang paggawa ng proyekto."
+
+#: app/templates/partials/new_project/creating_fragment.html:5
+#: app/templates/project_details.html:50
+msgid "An unexpected error occurred."
+msgstr "May naganap na hindi inaasahang error."
+
+#: app/templates/project_details.html:51
+msgid "Create the project again, or contact an admin if this keeps happening."
+msgstr ""
+"Gawin muli ang proyekto, o makipag-ugnayan sa isang admin kung patuloy "
+"itong nangyayari."
+
+#: app/templates/project_details.html:61
+msgid "Gathering submissions - this may take a minute, please be patient..."
+msgstr ""
+
+#: app/templates/project_details.html:62
 msgid "✓ Download started."
 msgstr "✓ Nagsimula ang pag-download."
 
-#: app/templates/project_details.html:97
+#: app/templates/project_details.html:63
 msgid "Export failed:"
 msgstr "Nabigo ang pag-export:"
 
-#: app/templates/project_details.html:98
+#: app/templates/project_details.html:64
 msgid "Network error while exporting. Please try again."
 msgstr "Error sa network habang nag-e-export. Pakisubukang muli."
 
-#: app/templates/project_details.html:174
-msgid "Project Metadata"
-msgstr "Metadata ng Proyekto"
-
-#: app/templates/project_details.html:176
-msgid "Project metadata and setup information for managers."
-msgstr "Metadata at impormasyon sa setup ng proyekto para sa mga manager."
-
-#: app/templates/project_details.html:194
+#: app/templates/project_details.html:123
 msgid "Project ID"
 msgstr "ID ng Proyekto"
 
-#: app/templates/project_details.html:205
+#: app/templates/project_details.html:128
+msgid "Manager"
+msgstr "Tagapamahala"
+
+#: app/templates/project_details.html:133
 msgid "Created"
 msgstr "Ginawa"
 
-#: app/templates/project_details.html:212
+#: app/templates/project_details.html:138
 msgid "Last Updated"
 msgstr "Huling Na-update"
 
-#: app/templates/project_details.html:223
-msgid "Hashtags"
-msgstr "Mga Hashtag"
-
-#: app/templates/project_details.html:235
+#: app/templates/project_details.html:143
 msgid "External Project"
 msgstr "Panlabas na Proyekto"
 
-#: app/templates/project_details.html:237
-msgid "Instance:"
-msgstr "Instansya:"
-
-#: app/templates/project_details.html:239
-msgid "Project ID:"
-msgstr "ID ng Proyekto:"
-
-#: app/templates/project_details.html:249
-#: app/templates/project_details.html:257
+#: app/templates/project_details.html:150
 msgid "View Project in ODK Central →"
 msgstr "Tingnan ang Proyekto sa ODK Central →"
 
-#: app/templates/project_details.html:264
-msgid "Manage QFieldCloud Project →"
-msgstr "Pamahalaan ang Proyekto sa QFieldCloud →"
+#: app/templates/project_details.html:153
+msgid "View Project in QFieldCloud →"
+msgstr "Tingnan ang Proyekto sa QFieldCloud →"
 
-#: app/templates/project_details.html:272
+#: app/templates/project_details.html:157
 msgid "View Project Externally →"
 msgstr "Tingnan ang Proyekto sa Panlabas na Site →"
 
-#: app/templates/project_details.html:288
-msgid "Delete this project in downstream and Field-TM? This cannot be undone."
+#: app/templates/project_details.html:175
+msgid "This project is not ready for mapping yet."
+msgstr "Hindi pa handa para sa pagmamapa ang proyektong ito."
+
+#: app/templates/project_details.html:185
+msgid ""
+"You can't change this form in Field-TM. To change it, edit the project in"
+" QGIS and sync\n"
+"    the updates."
 msgstr ""
-"Tanggalin ang proyektong ito sa downstream at sa Field-TM? Hindi na ito "
-"maaaring ibalik."
 
-#: app/templates/project_details.html:291
-msgid "Delete Project"
-msgstr "Tanggalin ang Proyekto"
+#: app/templates/project_details.html:189
+#: app/templates/project_details.html:207
+msgid "Delete project"
+msgstr "Burahin ang proyekto"
 
-#: app/templates/project_details.html:302
+#: app/templates/project_details.html:192
+msgid ""
+"Deletes the project here and in the mapping app (ODK Central or "
+"QFieldCloud), including\n"
+"      data collected there. This cannot be undone."
+msgstr ""
+"Binubura ang proyekto rito at sa mapping app (ODK Central o QFieldCloud),"
+" kasama ang data na nakolekta roon. Hindi na ito maibabalik."
+
+#: app/templates/project_details.html:195
+msgid ""
+"Delete this project in Field-TM and in the mapping app, including\n"
+"    collected data? This cannot be undone."
+msgstr ""
+"Burahin ang proyektong ito sa Field-TM at sa mapping app, kasama ang "
+"nakolektang data? Hindi na ito maibabalik."
+
+#: app/templates/project_details.html:197
+msgid "Deletes the project and its tasks. This cannot be undone."
+msgstr "Binubura ang proyekto at ang mga gawain nito. Hindi na ito maibabalik."
+
+#: app/templates/project_details.html:198
+msgid "Delete this project and its tasks? This cannot be undone."
+msgstr ""
+"Burahin ang proyektong ito at ang mga gawain nito? Hindi na ito "
+"maibabalik."
+
+#: app/templates/project_details.html:214
 msgid ""
 "The project you're looking for doesn't exist or you don't have permission"
-" to view\n"
-"        it."
+" to view it."
 msgstr ""
-"Ang proyektong hinahanap mo ay hindi umiiral o wala kang pahintulot para "
+"Hindi umiiral ang proyektong hinahanap mo o wala kang pahintulot na "
 "tingnan ito."
-
-#: app/templates/qfc_admin.html:1 app/templates/qfc_admin.html:15
-msgid "QFieldCloud Admin"
-msgstr "Administrator ng QFieldCloud"
-
-#: app/templates/qfc_admin.html:21
-msgid ""
-"This page is for managing the users in your QField project, after "
-"creation."
-msgstr ""
-"Ang pahinang ito ay para sa pamamahala ng mga user sa iyong QField "
-"project pagkatapos itong malikha."
-
-#: app/templates/qfc_admin.html:25
-msgid "Enter your QFieldCloud credentials to manage collaborators."
-msgstr ""
-"Ilagay ang iyong mga kredensyal sa QFieldCloud upang pamahalaan ang mga "
-"collaborator."
-
-#: app/templates/partials/project_details/setup_steps/step5_finalize.html:128
-#: app/templates/qfc_admin.html:36
-msgid "QField Cloud URL"
-msgstr "URL ng QField Cloud"
-
-#: app/templates/qfc_admin.html:46
-msgid "The base URL of your QFieldCloud instance (without /api/v1)."
-msgstr "Ang base URL ng iyong QFieldCloud instance (walang /api/v1)."
-
-#: app/templates/qfc_admin.html:54
-msgid "admin"
-msgstr "administrator"
-
-#: app/templates/partials/project_details/setup_steps/step5_finalize.html:103
-#: app/templates/partials/project_details/setup_steps/step5_finalize.html:109
-#: app/templates/partials/project_details/setup_steps/step5_finalize.html:152
-#: app/templates/qfc_admin.html:59
-msgid "Password"
-msgstr "Kontrasenyas"
-
-#: app/templates/qfc_admin.html:70
-msgid "Connect"
-msgstr "Kumonekta"
-
-#: app/templates/qfc_admin.html:76
-msgid "Connecting…"
-msgstr "Kumokonekta…"
 
 #: app/templates/partials/metrics.html:5
 msgid "Features Surveyed (Approximate)"
@@ -2094,23 +1882,33 @@ msgstr "Mga Rehistradong User"
 msgid "Supported Mapping Apps"
 msgstr "Mga Suportadong Mapping App"
 
-#: app/templates/partials/new_project/creating_fragment.html:4
-msgid "Project creation failed."
-msgstr "Nabigo ang paggawa ng proyekto."
+#: app/templates/partials/new_project/app_picker.html:20
+msgid "Recommended"
+msgstr "Inirerekomenda"
 
-#: app/templates/partials/new_project/creating_fragment.html:6
-msgid "An unexpected error occurred."
-msgstr "May naganap na hindi inaasahang error."
+#: app/templates/partials/new_project/app_picker.html:24
+msgid "Good for:"
+msgstr "Mainam para sa:"
 
-#: app/templates/partials/new_project/creating_fragment.html:10
+#: app/templates/partials/new_project/app_picker.html:26
+msgid "Tasks sync to the app."
+msgstr "Naka-sync ang mga gawain sa app."
+
+#: app/templates/partials/new_project/app_picker.html:26
+msgid ""
+"Mappers download task\n"
+"          files."
+msgstr "Dina-download ng mga mapper ang mga file ng gawain."
+
+#: app/templates/partials/new_project/creating_fragment.html:8
 msgid "Try Again"
 msgstr "Subukang muli"
 
-#: app/templates/partials/new_project/creating_fragment.html:23
+#: app/templates/partials/new_project/creating_fragment.html:24
 msgid "Setting up your project..."
 msgstr "Inaayos ang iyong proyekto..."
 
-#: app/templates/partials/new_project/creating_fragment.html:25
+#: app/templates/partials/new_project/creating_fragment.html:26
 msgid ""
 "Downloading map data, splitting tasks, and preparing the QField project. "
 "This can take a\n"
@@ -2159,47 +1957,84 @@ msgstr ""
 "Dapat kang gumuhit o mag-upload ng Area of Interest (AOI) sa mapa bago "
 "magsumite."
 
-#: app/templates/partials/new_project/map_section.html:3
-msgid "Project Area"
-msgstr "Lugar ng Proyekto"
+#: app/templates/partials/new_project/map_script.html:12
+msgid "Enter a Tasking Manager project ID first."
+msgstr "Maglagay muna ng ID ng proyekto sa Tasking Manager."
 
-#: app/templates/partials/new_project/map_section.html:6
-msgid "Draw the area you want to map on the map below."
-msgstr "Iguhit ang lugar na gusto mong i-map sa mapa sa ibaba."
+#: app/templates/partials/new_project/map_script.html:13
+msgid "Could not load AOI from Tasking Manager."
+msgstr "Hindi ma-load ang area of interest mula sa Tasking Manager."
 
-#: app/templates/partials/new_project/map_section.html:15
+#: app/templates/partials/new_project/map_script.html:14
+msgid ""
+"This looks like a task plan. After the project is created, upload the "
+"same file in the Tasks section to keep your tasks and assignments."
+msgstr ""
+
+#: app/templates/partials/new_project/map_section.html:5
 msgid "Draw Area"
 msgstr "Iguhit ang Lugar"
 
-#: app/templates/partials/new_project/map_section.html:18
+#: app/templates/partials/new_project/map_section.html:8
 msgid "Clear"
 msgstr "I-clear"
 
-#: app/templates/partials/new_project/map_section.html:32
-#: app/templates/partials/project_details/setup_steps/step2_form.html:89
-#: app/templates/partials/project_details/setup_steps/step3_data.html:72
-#: app/templates/partials/project_details/setup_steps/step4_split.html:36
+#: app/templates/partials/new_project/map_section.html:11
+msgid "Project Area"
+msgstr "Lugar ng Proyekto"
+
+#: app/templates/partials/new_project/map_section.html:11
+msgid ""
+"Draw the area you want to\n"
+"      map on the map below."
+msgstr "Iguhit sa mapa sa ibaba ang lugar na gusto mong imapa."
+
+#: app/templates/partials/new_project/map_section.html:21
+#: app/templates/partials/project_details/setup_steps/step2_form.html:78
+#: app/templates/partials/project_details/setup_steps/step3_data.html:44
 msgid "More options"
 msgstr "Mga opsyon sa form:"
 
-#: app/templates/partials/new_project/map_section.html:39
-msgid "Upload your own map file (GeoJSON)"
-msgstr "Mag-upload ng Custom GeoJSON"
+#: app/templates/partials/new_project/map_section.html:24
+msgid "Upload a GeoJSON file"
+msgstr "Mag-upload ng GeoJSON file"
 
-#: app/templates/partials/new_project/map_section.html:43
+#: app/templates/partials/new_project/map_section.html:26
 msgid ""
 "If you already have a map file with your area boundary, upload it here "
 "instead of\n"
-"        drawing."
+"          drawing."
 msgstr ""
-"Kung mayroon ka nang map file na may hangganan ng iyong lugar, i-upload "
-"ito rito sa halip na iguhit."
+"Kung may map file ka na ng hangganan ng iyong lugar, i-upload ito rito sa"
+" halip na iguhit."
 
-#: app/templates/partials/new_project/map_section.html:50
+#: app/templates/partials/new_project/map_section.html:32
+msgid "Upload your own map file (GeoJSON)"
+msgstr "Mag-upload ng Custom GeoJSON"
+
+#: app/templates/partials/new_project/map_section.html:40
+msgid "Load from a HOT Tasking Manager project"
+msgstr "I-load mula sa proyekto sa HOT Tasking Manager"
+
+#: app/templates/partials/new_project/map_section.html:42
+msgid "Enter a HOT Tasking Manager project ID to load its area of interest."
+msgstr ""
+"Maglagay ng ID ng proyekto sa HOT Tasking Manager para i-load ang area of"
+" interest nito."
+
+#: app/templates/partials/new_project/map_section.html:51
+msgid "Tasking Manager project ID"
+msgstr "ID ng proyekto sa Tasking Manager"
+
+#: app/templates/partials/new_project/map_section.html:54
+msgid "Load AOI"
+msgstr "I-load ang lugar"
+
+#: app/templates/partials/new_project/map_section.html:61
 msgid "Combine multiple shapes into one"
 msgstr "Pagsamahin ang maraming hugis sa isa"
 
-#: app/templates/partials/new_project/map_section.html:55
+#: app/templates/partials/new_project/map_section.html:65
 msgid ""
 "Keep areas under 100 km² for best results. Very large areas (over 200 "
 "km²) may not\n"
@@ -2209,11 +2044,11 @@ msgstr ""
 "resulta. Ang napakalalaking lugar (mahigit 200 km²) ay maaaring hindi "
 "awtomatikong ma-download ang lahat ng datos ng mapa."
 
-#: app/templates/partials/project_details/basemap_section.html:2
+#: app/templates/partials/project_details/basemap_section.html:13
 msgid "Offline Basemap"
 msgstr "Offline na basemap"
 
-#: app/templates/partials/project_details/basemap_section.html:4
+#: app/templates/partials/project_details/basemap_section.html:15
 msgid ""
 "Search HOT OpenAerialMap imagery for this AOI and generate an MBTiles "
 "basemap."
@@ -2221,116 +2056,104 @@ msgstr ""
 "Maghanap ng HOT OpenAerialMap imagery para sa AOI na ito at bumuo ng "
 "MBTiles basemap."
 
-#: app/templates/partials/project_details/basemap_section.html:32
-msgid ""
-"A basemap job is currently in progress. Wait for it to finish before "
-"starting a new search."
-msgstr ""
-"May kasalukuyang basemap job na tumatakbo. Hintaying matapos ito bago "
-"magsimula ng bagong paghahanap."
-
-#: app/templates/partials/project_details/basemap_section.html:37
+#: app/templates/partials/project_details/basemap_section.html:27
 msgid "Search OAM Imagery"
 msgstr "Maghanap ng OAM imagery"
 
-#: app/templates/partials/project_details/basemap_section.html:41
+#: app/templates/partials/project_details/basemap_section.html:30
 msgid "Search is disabled while a basemap job is running."
 msgstr "Naka-disable ang paghahanap habang tumatakbo ang basemap job."
 
-#: app/templates/partials/project_details/basemap_section.html:56
+#: app/templates/partials/project_details/basemap_section.html:44
 msgid "Basemap generation previously failed. Please search again and retry."
 msgstr ""
 "Nabigo ang paggawa ng basemap dati. Mangyaring maghanap muli at subukan "
 "ulit."
 
-#: app/templates/partials/project_details/basemap_section.html:60
+#: app/templates/partials/project_details/basemap_section.html:47
 msgid "No basemap selected yet."
 msgstr "Wala pang napipiling basemap."
 
-#: app/templates/partials/project_details/manager_setup_summary.html:3
+#: app/templates/partials/project_details/manager_setup_summary.html:1
 msgid "Manager Setup Summary"
 msgstr "Buod ng Setup ng Manager"
 
-#: app/templates/partials/project_details/manager_setup_summary.html:6
+#: app/templates/partials/project_details/manager_setup_summary.html:4
 msgid "The project setup flow is complete and shown below for reference."
 msgstr ""
 "Kumpleto na ang flow ng setup ng proyekto at ipinapakita ito sa ibaba "
 "bilang sanggunian."
 
-#: app/templates/partials/project_details/manager_setup_summary.html:14
-msgid "Project Location"
-msgstr "Lokasyon ng Proyekto"
-
-#: app/templates/partials/project_details/manager_setup_summary.html:25
-#: app/templates/partials/project_details/setup_steps.html:65
+#: app/templates/partials/project_details/manager_setup_summary.html:7
+#: app/templates/partials/project_details/setup_steps.html:44
 msgid "Survey Form"
 msgstr "Form ng Survey"
 
-#: app/templates/partials/project_details/manager_setup_summary.html:28
-#: app/templates/partials/project_details/manager_setup_summary.html:39
-#: app/templates/partials/project_details/manager_setup_summary.html:50
-#: app/templates/partials/project_details/manager_setup_summary.html:61
-msgid "Complete"
-msgstr "Kumpleto"
-
-#: app/templates/partials/project_details/manager_setup_summary.html:36
+#: app/templates/partials/project_details/manager_setup_summary.html:7
 msgid "Map Data"
 msgstr "Datos ng Mapa"
 
-#: app/templates/partials/project_details/manager_setup_summary.html:47
+#: app/templates/partials/project_details/manager_setup_summary.html:7
+#: app/templates/partials/project_details/setup_steps.html:45
+#: app/templates/partials/project_details/setup_steps.html:46
+#: app/templates/partials/project_details/tasks_section.html:8
 msgid "Tasks"
-msgstr "ID ng Gawain"
+msgstr "Mga Gawain"
 
-#: app/templates/partials/project_details/manager_setup_summary.html:58
+#: app/templates/partials/project_details/manager_setup_summary.html:7
 msgid "Project Created"
 msgstr "Mga Nalikha nang Proyekto"
 
-#: app/templates/partials/project_details/manager_setup_summary.html:69
+#: app/templates/partials/project_details/manager_setup_summary.html:10
+msgid "Complete"
+msgstr "Kumpleto"
+
+#: app/templates/partials/project_details/manager_setup_summary.html:16
 msgid ""
 "If you need to upload additional media files to this project, such as "
-"images and\n"
-"          videos, log into ODK Central and upload them in the form "
-"settings."
+"images and videos,\n"
+"      log into ODK Central and upload them in the form settings."
 msgstr ""
 "Kung kailangan mong mag-upload ng karagdagang media file sa proyektong "
 "ito, gaya ng mga larawan at video, mag-log in sa ODK Central at i-upload "
-"ang mga ito sa form settings."
+"ang mga ito sa mga setting ng form."
 
 #: app/templates/partials/project_details/setup_steps.html:14
 msgid "Ready for Mapping"
 msgstr "Handa para sa Mapping"
 
-#: app/templates/partials/project_details/setup_steps.html:25
+#: app/templates/partials/project_details/setup_steps.html:23
 msgid "Loading QR code..."
 msgstr "Nilo-load ang QR code..."
 
-#: app/templates/partials/project_details/setup_steps.html:37
-msgid "Loading collaborator form..."
-msgstr "Nilo-load ang form ng collaborator..."
+#: app/templates/partials/project_details/setup_steps.html:33
+msgid "Get the app"
+msgstr "Kunin ang app"
 
-#: app/templates/partials/project_details/setup_steps.html:44
+#: app/templates/partials/project_details/setup_steps.html:42
 msgid "Project Setup"
 msgstr "Setup ng Proyekto"
 
-#: app/templates/partials/project_details/setup_steps.html:56
-msgid "Project setup progress"
-msgstr "Setup ng Proyekto"
-
-#: app/templates/partials/project_details/setup_steps.html:59
+#: app/templates/partials/project_details/setup_steps.html:44
+#: app/templates/partials/project_details/setup_steps.html:46
 msgid "Project Details"
 msgstr "AOI ng Proyekto"
 
-#: app/templates/partials/project_details/setup_steps.html:71
+#: app/templates/partials/project_details/setup_steps.html:45
 msgid "Get Data"
 msgstr "Hakbang 3: Kunin ang Data"
 
-#: app/templates/partials/project_details/setup_steps.html:77
-msgid "Split Tasks"
-msgstr "Hatiin ang AOI"
-
-#: app/templates/partials/project_details/setup_steps.html:81
+#: app/templates/partials/project_details/setup_steps.html:45
 msgid "Finalise"
 msgstr "I-finalize ang Proyekto"
+
+#: app/templates/partials/project_details/setup_steps.html:47
+msgid "Publish"
+msgstr "I-publish"
+
+#: app/templates/partials/project_details/setup_steps.html:48
+msgid "Project setup progress"
+msgstr "Setup ng Proyekto"
 
 #: app/templates/partials/project_details/style_and_scripts.html:8
 msgid "Select a survey type..."
@@ -2417,61 +2240,23 @@ msgstr ""
 "Na-update ang inirerekomendang source (%(geom_label)s). Suriin ang data "
 "sa mapa, pagkatapos ay magpatuloy."
 
-#: app/templates/partials/project_details/style_and_scripts.html:24
-msgid "Downloading..."
-msgstr "Nagda-download..."
-
-#: app/templates/partials/project_details/setup_steps/step3_data.html:27
 #: app/templates/partials/project_details/style_and_scripts.html:25
-msgid "Use OSM data"
-msgstr "I-download ang OSM Data"
-
-#: app/templates/partials/project_details/style_and_scripts.html:27
-msgid "Confirm No Splitting"
-msgstr "Kumpirmahin ang Walang Paghahati"
-
-#: app/templates/partials/project_details/style_and_scripts.html:28
-msgid "Split by grid"
-msgstr "Hatiin ayon sa Parisukat"
-
-#: app/templates/partials/project_details/style_and_scripts.html:29
-msgid "Split by buildings"
-msgstr "Hatiin ayon sa mga Gusali"
-
-#: app/templates/partials/project_details/setup_steps/step4_split.html:164
-#: app/templates/partials/project_details/style_and_scripts.html:30
-msgid "Split area"
-msgstr "Hatiin Muli"
-
-#: app/templates/partials/project_details/style_and_scripts.html:31
-msgid "Select Option"
-msgstr "Pumili ng Opsyon"
-
-#: app/templates/partials/project_details/style_and_scripts.html:32
-msgid "Confirming..."
-msgstr "Kinukumpirma..."
-
-#: app/templates/partials/project_details/style_and_scripts.html:33
-msgid "Splitting..."
-msgstr "Hinahati..."
-
-#: app/templates/partials/project_details/style_and_scripts.html:34
 msgid "ODK Central"
 msgstr "ODK Central"
 
-#: app/templates/partials/project_details/style_and_scripts.html:35
+#: app/templates/partials/project_details/style_and_scripts.html:26
 msgid "QField"
 msgstr "QField"
 
-#: app/templates/partials/project_details/style_and_scripts.html:36
+#: app/templates/partials/project_details/style_and_scripts.html:27
 msgid "the mapping tool"
 msgstr "ang mapping tool"
 
-#: app/templates/partials/project_details/style_and_scripts.html:37
+#: app/templates/partials/project_details/style_and_scripts.html:28
 msgid "Project type not set. Please set the field mapping app first."
 msgstr "Hindi pa nakatakda ang uri ng proyekto. Itakda muna ang field mapping app."
 
-#: app/templates/partials/project_details/style_and_scripts.html:38
+#: app/templates/partials/project_details/style_and_scripts.html:29
 #, python-format
 msgid ""
 "Are you sure you want to finalise this project in %(project_type)s? This "
@@ -2481,117 +2266,184 @@ msgstr ""
 "%(project_type)s? Gagawa ito ng proyekto, mag-a-upload ng mga form, at "
 "bubuo ng lahat ng kinakailangang file."
 
-#: app/templates/partials/project_details/style_and_scripts.html:39
+#: app/templates/partials/project_details/style_and_scripts.html:30
 msgid "Custom ODK Credentials"
 msgstr "Custom na Mga Kredensyal sa ODK"
 
-#: app/templates/partials/project_details/style_and_scripts.html:40
+#: app/templates/partials/project_details/style_and_scripts.html:31
 msgid "Custom QField Credentials"
 msgstr "Custom na Mga Kredensyal sa QField"
 
-#: app/templates/partials/project_details/style_and_scripts.html:41
+#: app/templates/partials/project_details/style_and_scripts.html:32
 msgid "Please fill in all fields."
 msgstr "Mangyaring punan ang lahat ng field."
 
-#: app/templates/partials/project_details/style_and_scripts.html:42
-msgid "Testing..."
-msgstr "Sinusubukan..."
-
-#: app/templates/partials/project_details/style_and_scripts.html:43
+#: app/templates/partials/project_details/style_and_scripts.html:33
 msgid "Testing credentials..."
 msgstr "Sinusubukan ang mga kredensyal..."
 
-#: app/templates/partials/project_details/style_and_scripts.html:44
+#: app/templates/partials/project_details/style_and_scripts.html:34
 msgid "✓ Credentials are valid!"
 msgstr "✓ Wasto ang mga kredensyal!"
 
-#: app/templates/partials/project_details/style_and_scripts.html:45
+#: app/templates/partials/project_details/style_and_scripts.html:35
 msgid "Invalid credentials. Please check and try again."
 msgstr "Hindi wastong mga kredensyal. Mangyaring suriin at subukan muli."
 
-#: app/templates/partials/project_details/style_and_scripts.html:46
+#: app/templates/partials/project_details/style_and_scripts.html:36
 #, python-format
 msgid "Error testing credentials: %(message)s"
 msgstr "Error sa pagsubok ng mga kredensyal: %(message)s"
 
-#: app/templates/partials/project_details/setup_steps/step5_finalize.html:180
-#: app/templates/partials/project_details/style_and_scripts.html:47
-msgid "Test Credentials"
-msgstr "Subukan ang Mga Kredensyal"
-
-#: app/templates/partials/project_details/style_and_scripts.html:48
+#: app/templates/partials/project_details/style_and_scripts.html:37
 msgid "Please test credentials first before continuing."
 msgstr "Mangyaring subukan muna ang mga kredensyal bago magpatuloy."
 
-#: app/templates/partials/project_details/style_and_scripts.html:49
+#: app/templates/partials/project_details/style_and_scripts.html:38
 #, python-format
 msgid "Creating project in %(project_type)s... This may take a moment."
 msgstr ""
 "Ginagawa ang proyekto sa %(project_type)s... Maaaring tumagal ito nang "
 "kaunti."
 
-#: app/templates/partials/project_details/style_and_scripts.html:50
+#: app/templates/partials/project_details/style_and_scripts.html:39
 msgid "Error:"
 msgstr "Kamalian:"
 
-#: app/templates/partials/project_details/fragments/basemap_progress.html:5
+#: app/templates/partials/project_details/tasks_section.html:11
+#, python-format
+msgid "%(count)s tasks"
+msgstr "%(count)s gawain"
+
+#: app/templates/partials/project_details/tasks_section.html:17
+#, python-format
+msgid "%(count)s tasks, %(assigned)s assigned."
+msgstr "%(count)s gawain, %(assigned)s ang naitalaga."
+
+#: app/templates/partials/project_details/tasks_section.html:19
+msgid "The whole area is one task."
+msgstr "Isang gawain ang buong lugar."
+
+#: app/templates/partials/project_details/tasks_section.html:19
+msgid ""
+"Split the area into tasks\n"
+"      and assign them to teams or people in the task planner. Or use the "
+"whole area as one task."
+msgstr ""
+"Hatiin ang lugar sa mga gawain at italaga ang mga ito sa mga team o tao "
+"sa task planner. O gamitin ang buong lugar bilang isang gawain."
+
+#: app/templates/partials/project_details/tasks_section.html:21
+msgid "No tasks yet."
+msgstr "Wala pang mga gawain."
+
+#: app/templates/partials/project_details/tasks_section.html:27
+msgid "Task map"
+msgstr "Mapa ng mga gawain"
+
+#: app/templates/partials/project_details/tasks_section.html:33
+msgid "Open tasks for download and sharing (GPX, GeoJSON, QR codes)"
+msgstr "Buksan ang mga gawain para i-download at ibahagi (GPX, GeoJSON, QR code)"
+
+#: app/templates/partials/project_details/tasks_section.html:50
+msgid "Edit tasks"
+msgstr "I-edit ang mga gawain"
+
+#: app/templates/partials/project_details/tasks_section.html:50
+msgid "Split & assign tasks"
+msgstr "Hatiin at italaga ang mga gawain"
+
+#: app/templates/partials/project_details/tasks_section.html:59
+msgid "Use whole area as one task"
+msgstr "Gamitin ang buong lugar bilang isang gawain"
+
+#: app/templates/partials/project_details/fragments/task_sync_confirm.html:33
+#: app/templates/partials/project_details/tasks_section.html:68
+#, python-format
+msgid "Re-sync tasks to %(app)s"
+msgstr "I-sync muli ang mga gawain sa %(app)s"
+
+#: app/templates/partials/project_details/tasks_section.html:79
+msgid "Or upload a task plan file (GeoJSON):"
+msgstr "O mag-upload ng task plan file (GeoJSON):"
+
+#: app/templates/partials/project_details/tasks_section.html:85
+msgid ""
+"After editing tasks, re-sync to update them in the mapping app. Changing "
+"task areas\n"
+"      resets task progress in the app."
+msgstr ""
+"Pagkatapos i-edit ang mga gawain, i-sync muli para ma-update ang mga ito "
+"sa mapping app. Nire-reset ng pagbabago sa mga lugar ng gawain ang "
+"progreso sa app."
+
+#: app/templates/partials/project_details/update_form_section.html:2
+#: app/templates/partials/project_details/update_form_section.html:17
+msgid "Update survey form"
+msgstr ""
+
+#: app/templates/partials/project_details/update_form_section.html:7
+msgid "Replace the survey form? Mappers will receive the new version."
+msgstr ""
+
+#: app/templates/partials/project_details/update_form_section.html:11
+msgid ""
+"Upload your edited form. Mappers receive it automatically and collected "
+"data is kept.\n"
+"      Only include your survey questions, as Field-TM adds its own fields."
+msgstr ""
+
+#: app/templates/partials/project_details/fragments/basemap_progress.html:4
 msgid ""
 "Basemap attach failed for now. Your project is ready to\n"
-"      use. Please retry attach."
+"    use. Please retry attach."
 msgstr ""
 "Nabigo muna ang pag-attach ng basemap. Handa nang gamitin ang iyong "
 "proyekto. Pakisubukang i-attach muli."
 
-#: app/templates/partials/project_details/fragments/basemap_progress.html:20
+#: app/templates/partials/project_details/fragments/basemap_progress.html:15
 msgid "Retry Attach"
 msgstr "Subukang idikit muli"
 
-#: app/templates/partials/project_details/fragments/basemap_progress.html:26
+#: app/templates/partials/project_details/fragments/basemap_progress.html:20
 msgid ""
 "Basemap is attaching to the QField project. This can take a minute; click"
 " below to check\n"
-"      the latest status."
+"    the latest status."
 msgstr ""
-"Ikinakabit ang basemap sa proyekto ng QField. Maaari itong tumagal ng "
-"isang minuto; i-click sa ibaba para tingnan ang pinakabagong status."
+"Ina-attach ang basemap sa proyekto sa QField. Maaari itong tumagal nang "
+"isang minuto; i-click sa ibaba para makita ang pinakabagong status."
 
-#: app/templates/partials/project_details/fragments/basemap_progress.html:41
-#: app/templates/partials/project_details/fragments/basemap_progress.html:104
-msgid "Checking..."
-msgstr "Sinusuri..."
-
-#: app/templates/partials/project_details/fragments/basemap_progress.html:42
-#: app/templates/partials/project_details/fragments/basemap_progress.html:45
-#: app/templates/partials/project_details/fragments/basemap_progress.html:105
-#: app/templates/partials/project_details/fragments/basemap_progress.html:108
+#: app/templates/partials/project_details/fragments/basemap_progress.html:35
+#: app/templates/partials/project_details/fragments/basemap_progress.html:82
 msgid "Check Status"
 msgstr "Status ng Proyekto"
 
-#: app/templates/partials/project_details/fragments/basemap_progress.html:62
+#: app/templates/partials/project_details/fragments/basemap_progress.html:40
 msgid ""
 "Basemap generation is in progress on the imagery server. Click below to "
-"check whether\n"
-"      it's ready."
+"check whether it's\n"
+"    ready."
 msgstr ""
 "Ginagawa ang basemap sa imagery server. I-click sa ibaba para tingnan "
 "kung handa na ito."
 
-#: app/templates/partials/project_details/fragments/basemap_progress.html:63
+#: app/templates/partials/project_details/fragments/basemap_progress.html:41
 msgid "STAC item"
 msgstr "Item na STAC"
 
-#: app/templates/partials/project_details/fragments/basemap_progress.html:64
-#: app/templates/partials/project_details/fragments/basemap_search_results.html:15
+#: app/templates/partials/project_details/fragments/basemap_progress.html:42
+#: app/templates/partials/project_details/fragments/basemap_search_results.html:12
 msgid "Zoom"
 msgstr "Pag-zoom"
 
-#: app/templates/partials/project_details/fragments/basemap_ready.html:4
+#: app/templates/partials/project_details/fragments/basemap_ready.html:3
 msgid ""
 "Basemap attached to\n"
 "    QField project."
 msgstr "Na-attach ang basemap sa QField project."
 
-#: app/templates/partials/project_details/fragments/basemap_ready.html:5
+#: app/templates/partials/project_details/fragments/basemap_ready.html:4
 msgid ""
 "Basemap is\n"
 "    ready. Attaching to QField project in progress."
@@ -2599,7 +2451,7 @@ msgstr ""
 "Handa na ang basemap. Isinasagawa ang pagkakabit nito sa proyektong "
 "QField."
 
-#: app/templates/partials/project_details/fragments/basemap_ready.html:7
+#: app/templates/partials/project_details/fragments/basemap_ready.html:6
 msgid ""
 "Basemap is ready, but attach to the QField project failed.\n"
 "    Please retry attach."
@@ -2607,7 +2459,7 @@ msgstr ""
 "Handa na ang basemap, ngunit nabigo ang pagkabit sa proyekto ng QField.\n"
 "    Pakisubukang ikabit muli."
 
-#: app/templates/partials/project_details/fragments/basemap_ready.html:8
+#: app/templates/partials/project_details/fragments/basemap_ready.html:7
 msgid ""
 "Basemap is ready. Not yet attached to QField\n"
 "    project."
@@ -2615,11 +2467,11 @@ msgstr ""
 "Handa na ang basemap. Hindi pa ito nakakabit sa proyekto\n"
 "    ng QField."
 
-#: app/templates/partials/project_details/fragments/basemap_ready.html:9
+#: app/templates/partials/project_details/fragments/basemap_ready.html:8
 msgid "Basemap is ready."
 msgstr "Handa na ang basemap."
 
-#: app/templates/partials/project_details/fragments/basemap_ready.html:10
+#: app/templates/partials/project_details/fragments/basemap_ready.html:9
 msgid ""
 "Total\n"
 "    size"
@@ -2627,25 +2479,24 @@ msgstr ""
 "Kabuuang\n"
 "    laki"
 
-#: app/templates/partials/project_details/fragments/basemap_ready.html:12
+#: app/templates/partials/project_details/fragments/basemap_ready.html:11
 msgid "Available Zoom"
 msgstr "Magagamit na Zoom"
 
-#: app/templates/partials/project_details/fragments/basemap_ready.html:24
+#: app/templates/partials/project_details/fragments/basemap_ready.html:25
 msgid "Download MBTiles"
 msgstr "I-download ang MBTiles"
 
-#: app/templates/partials/project_details/fragments/basemap_ready.html:33
-#: app/templates/partials/project_details/fragments/basemap_search_results.html:26
+#: app/templates/partials/project_details/fragments/basemap_ready.html:36
+#: app/templates/partials/project_details/fragments/basemap_search_results.html:31
 msgid "View Metadata"
 msgstr "Tingnan ang metadata"
 
-#: app/templates/partials/project_details/fragments/basemap_ready.html:46
-#: app/templates/partials/project_details/fragments/basemap_ready.html:57
+#: app/templates/partials/project_details/fragments/basemap_ready.html:47
 msgid "Attach to QField Project"
 msgstr "Ikabit sa Proyektong QField"
 
-#: app/templates/partials/project_details/fragments/basemap_ready.html:64
+#: app/templates/partials/project_details/fragments/basemap_ready.html:54
 msgid ""
 "Use the ODK offline maps documentation to configure this MBTiles file in "
 "Collect."
@@ -2653,114 +2504,226 @@ msgstr ""
 "Gamitin ang dokumentasyon ng ODK offline maps upang i-configure ang "
 "MBTiles file na ito sa Collect."
 
-#: app/templates/partials/project_details/fragments/basemap_search_results.html:3
+#: app/templates/partials/project_details/fragments/basemap_search_results.html:2
 msgid "Select one imagery item to start MBTiles generation."
 msgstr "Pumili ng isang imagery item para simulan ang paggawa ng MBTiles."
 
-#: app/templates/partials/project_details/fragments/basemap_search_results.html:13
+#: app/templates/partials/project_details/fragments/basemap_search_results.html:10
 msgid "Cloud"
 msgstr "Isara"
 
-#: app/templates/partials/project_details/fragments/basemap_search_results.html:49
+#: app/templates/partials/project_details/fragments/basemap_search_results.html:45
 msgid "Use this image"
 msgstr "Gamitin ang larawang ito"
 
-#: app/templates/partials/project_details/fragments/basemap_search_results.html:59
+#: app/templates/partials/project_details/fragments/basemap_search_results.html:52
 msgid "No imagery items were found for this AOI."
 msgstr "Walang nahanap na imagery item para sa AOI na ito."
 
-#: app/templates/partials/project_details/fragments/data_extract_preview.html:24
+#: app/templates/partials/project_details/fragments/data_extract_preview.html:16
 msgid "Accept Data Extract"
 msgstr "Tanggapin ang Data Extract"
 
-#: app/templates/partials/project_details/fragments/finalize_error.html:7
+#: app/templates/partials/project_details/fragments/data_extract_preview.html:25
+msgid "Discard the downloaded data extract?"
+msgstr "Itapon ang na-download na data extract?"
+
+#: app/templates/partials/project_details/fragments/data_extract_preview.html:27
+msgid "Discard"
+msgstr "Itapon"
+
+#: app/templates/partials/project_details/fragments/finalize_error.html:4
 msgid "View technical details"
 msgstr "Tingnan ang mga teknikal na detalye"
 
-#: app/templates/partials/project_details/fragments/finalize_success_odk.html:5
+#: app/templates/partials/project_details/fragments/finalize_success_odk.html:2
 msgid "Project created in ODK Central."
 msgstr "Nalikha ang proyekto sa ODK Central."
 
-#: app/templates/partials/project_details/fragments/finalize_success_odk.html:8
+#: app/templates/partials/project_details/fragments/finalize_success_odk.html:4
 msgid "Manager Access (ODK Central UI)"
 msgstr "Access ng Manager (ODK Central UI)"
 
-#: app/templates/partials/project_details/fragments/finalize_success_odk.html:11
+#: app/templates/partials/project_details/fragments/finalize_success_odk.html:6
 msgid "Open project in ODK Central"
 msgstr "Buksan ang proyekto sa ODK Central"
 
-#: app/templates/partials/project_details/fragments/finalize_success_odk.html:21
-#: app/templates/partials/project_details/fragments/finalize_success_qfield.html:22
+#: app/templates/partials/project_details/fragments/finalize_success_odk.html:8
+msgid "Username:"
+msgstr "Pangalan ng User:"
+
+#: app/templates/partials/project_details/fragments/finalize_success_odk.html:9
+msgid "Password:"
+msgstr "Kontrasenyas:"
+
+#: app/templates/partials/project_details/fragments/finalize_success_odk.html:10
 msgid "Save these credentials now. They will only be shown once."
 msgstr ""
 "I-save ang mga kredensyal na ito ngayon. Isang beses lamang itong "
 "ipapakita."
 
-#: app/templates/partials/project_details/fragments/finalize_success_odk.html:26
-#: app/templates/partials/project_details/fragments/finalize_success_qfield.html:33
+#: app/templates/partials/project_details/fragments/finalize_success_odk.html:14
+#: app/templates/partials/project_details/fragments/finalize_success_qfield.html:15
 msgid "View FieldTM Project"
 msgstr "Tingnan ang proyekto ng FieldTM"
 
-#: app/templates/partials/project_details/fragments/finalize_success_qfield.html:5
+#: app/templates/partials/project_details/fragments/finalize_success_qfield.html:2
 msgid "Project created in QFieldCloud."
 msgstr "Nalikha ang proyekto sa QFieldCloud."
 
-#: app/templates/partials/project_details/fragments/finalize_success_qfield.html:8
-msgid "Manager Access (QFieldCloud)"
-msgstr "Access ng Manager (QFieldCloud)"
+#: app/templates/partials/project_details/fragments/finalize_success_qfield.html:4
+msgid "QFieldCloud"
+msgstr "QFieldCloud"
 
-#: app/templates/partials/project_details/fragments/finalize_success_qfield.html:11
+#: app/templates/partials/project_details/fragments/finalize_success_qfield.html:6
 msgid "Open project in QFieldCloud"
 msgstr "Buksan ang proyekto sa QFieldCloud"
 
-#: app/templates/partials/project_details/fragments/finalize_success_qfield.html:26
+#: app/templates/partials/project_details/fragments/finalize_success_qfield.html:9
 msgid ""
-"Manager account could not be created automatically. Log in to QFieldCloud"
-" as admin to\n"
-"      manage the project."
+"The project is public: anyone logged in to QFieldCloud can open it in "
+"QField and sync\n"
+"      their data. No invites needed."
 msgstr ""
-"Hindi awtomatikong nalikha ang manager account. Mag-log in sa QFieldCloud"
-" bilang admin upang pamahalaan ang proyekto."
+"Pampubliko ang proyekto: sinumang naka-log in sa QFieldCloud ay maaaring "
+"magbukas nito sa QField at mag-sync ng kanilang data. Hindi kailangan ng "
+"imbitasyon."
 
-#: app/templates/partials/project_details/fragments/split_preview.html:27
-msgid "Accept Task Choices"
-msgstr "Tanggapin ang mga Piniling Gawain"
+#: app/templates/partials/project_details/fragments/qr_panel.html:3
+msgid "Scan QR Code"
+msgstr "I-scan ang QR Code"
+
+#: app/templates/partials/project_details/fragments/qr_panel.html:5
+#, python-format
+msgid "Use %(app_name)s to scan this QR code and load the project."
+msgstr ""
+"Gamitin ang %(app_name)s para i-scan ang QR code na ito at i-load ang "
+"proyekto."
+
+#: app/templates/partials/project_details/fragments/qr_panel.html:10
+msgid "Project QR Code"
+msgstr "QR Code ng Proyekto"
+
+#: app/templates/partials/project_details/fragments/qr_panel.html:17
+#, python-format
+msgid "Open in %(app_name)s"
+msgstr "Buksan sa %(app_name)s"
+
+#: app/templates/partials/project_details/fragments/qr_panel.html:35
+msgid "Download QR Code"
+msgstr "I-download ang QR Code"
+
+#: app/templates/partials/project_details/fragments/qr_panel.html:40
+#, python-format
+msgid "If %(app_name)s is installed on this device."
+msgstr "Kung naka-install ang %(app_name)s sa device na ito."
+
+#: app/templates/partials/project_details/fragments/qr_panel.html:44
+msgid "Log in to QField with your own QFieldCloud account, then scan the QR code."
+msgstr ""
+"Mag-log in sa QField gamit ang sarili mong QFieldCloud account, "
+"pagkatapos ay i-scan ang QR code."
+
+#: app/templates/partials/project_details/fragments/qr_panel.html:46
+msgid "Create a free account"
+msgstr "Gumawa ng libreng account"
+
+#: app/templates/partials/project_details/fragments/task_sync_confirm.html:10
+msgid "Task areas have changed since the last sync."
+msgstr "Nagbago ang mga lugar ng gawain mula noong huling sync."
+
+#: app/templates/partials/project_details/fragments/task_sync_confirm.html:12
+msgid ""
+"The task entities in ODK Central will be replaced and every task status\n"
+"      reset to ready. Mapping progress in ODK Collect will be lost. "
+"Submissions are kept in ODK\n"
+"      Central."
+msgstr ""
+"Papalitan ang mga task entity sa ODK Central at ire-reset sa handa ang "
+"status ng bawat gawain. Mawawala ang progreso ng pagmamapa sa ODK "
+"Collect. Mananatili sa ODK Central ang mga isinumite."
+
+#: app/templates/partials/project_details/fragments/task_sync_confirm.html:14
+msgid ""
+"The task layer of the QField project will be regenerated and\n"
+"      re-uploaded to QFieldCloud. Mappers must sync or re-download the "
+"project. Task progress and\n"
+"      survey data already synced to QFieldCloud are kept."
+msgstr ""
+"Gagawin muli ang task layer ng proyekto sa QField at ia-upload muli sa "
+"QFieldCloud. Dapat i-sync o i-download muli ng mga mapper ang proyekto. "
+"Mananatili ang progreso ng mga gawain at ang survey data na na-sync na sa"
+" QFieldCloud."
+
+#: app/templates/partials/project_details/fragments/task_sync_confirm.html:18
+msgid "Use with caution, after coordinating with your field mappers."
+msgstr ""
+"Gamitin nang maingat, pagkatapos makipag-ugnayan sa iyong mga field "
+"mapper."
+
+#: app/templates/partials/project_details/fragments/task_sync_confirm.html:21
+msgid "I understand that task progress in the app will be reset."
+msgstr "Nauunawaan ko na mare-reset ang progreso ng mga gawain sa app."
+
+#: app/templates/partials/project_details/fragments/task_sync_confirm.html:26
+msgid ""
+"This will overwrite any assignment updates made by mappers in the app. "
+"Use with caution\n"
+"    after coordinating with your field mappers."
+msgstr ""
+"Papatungan nito ang anumang pagbabago sa pagtatalaga na ginawa ng mga "
+"mapper sa app. Gamitin nang maingat, pagkatapos makipag-ugnayan sa iyong "
+"mga field mapper."
+
+#: app/templates/partials/project_details/fragments/task_sync_confirm.html:27
+msgid ""
+"Mappers must sync the\n"
+"    QField project to get the changes."
+msgstr ""
+"Dapat i-sync ng mga mapper ang proyekto sa QField para makuha ang mga "
+"pagbabago."
 
 #: app/templates/partials/project_details/setup_steps/step2_form.html:4
 msgid "Survey form ready"
 msgstr "Handa na ang form ng survey"
 
-#: app/templates/partials/project_details/setup_steps/step2_form.html:9
+#: app/templates/partials/project_details/setup_steps/step2_form.html:8
 msgid "Choose Your Survey Form"
 msgstr "Pumili ng Uri ng Survey:"
 
-#: app/templates/partials/project_details/setup_steps/step2_form.html:12
+#: app/templates/partials/project_details/setup_steps/step2_form.html:11
 msgid ""
 "Pick a ready-made survey that matches what you're mapping. You can upload"
-" your own survey\n"
-"    file if none of these fit."
+" your own\n"
+"      survey file if none of these fit."
 msgstr ""
-"Pumili ng handa nang survey na tumutugma sa iyong mina-map. Maaari mong "
-"i-upload ang sarili mong survey file kung walang bagay sa mga ito."
+"Pumili ng handang survey na tugma sa iyong imamapa. Maaari kang mag-"
+"upload ng sarili mong survey file kung walang angkop."
 
-#: app/templates/partials/project_details/setup_steps/step2_form.html:25
+#: app/templates/partials/project_details/setup_steps/step2_form.html:18
+msgid ""
+"You can't change the form in Field-TM after publishing. To change it "
+"later, edit the\n"
+"      project in QGIS and sync the updates."
+msgstr ""
+
+#: app/templates/partials/project_details/setup_steps/step2_form.html:32
 msgid "Survey form"
 msgstr "Form ng survey"
 
-#: app/templates/partials/project_details/setup_steps/step2_form.html:28
+#: app/templates/partials/project_details/setup_steps/step2_form.html:34
 msgid "Loading survey types..."
 msgstr "Nilo-load ang mga uri ng survey..."
 
-#: app/templates/partials/project_details/setup_steps/step2_form.html:34
-#: app/templates/partials/project_details/setup_steps/step3_data.html:59
+#: app/templates/partials/project_details/setup_steps/step2_form.html:39
 msgid "or"
 msgstr "o"
 
-#: app/templates/partials/project_details/setup_steps/step2_form.html:36
+#: app/templates/partials/project_details/setup_steps/step2_form.html:42
 msgid "upload your own survey file (.xls / .xlsx)"
 msgstr "i-upload ang sarili mong survey file (.xls / .xlsx)"
 
-#: app/templates/partials/project_details/setup_steps/step2_form.html:49
+#: app/templates/partials/project_details/setup_steps/step2_form.html:48
 msgid ""
 "Heads up: Field-TM auto-adds fields for tasks and feature selection. Your"
 " form should\n"
@@ -2772,58 +2735,70 @@ msgstr ""
 "itanong (huwag isama ang select_one_from_file fields para sa "
 "tasks/features)."
 
-#: app/templates/partials/project_details/setup_steps/step2_form.html:97
+#: app/templates/partials/project_details/setup_steps/step2_form.html:81
 msgid "Form language"
 msgstr "Wika"
 
-#: app/templates/partials/project_details/setup_steps/step2_form.html:100
+#: app/templates/partials/project_details/setup_steps/step2_form.html:83
 msgid "English"
 msgstr "Ingles"
 
-#: app/templates/partials/project_details/setup_steps/step2_form.html:101
+#: app/templates/partials/project_details/setup_steps/step2_form.html:84
 msgid "Spanish"
 msgstr "Espanyol"
 
-#: app/templates/partials/project_details/setup_steps/step2_form.html:102
+#: app/templates/partials/project_details/setup_steps/step2_form.html:85
 msgid "French"
 msgstr "Pranses"
 
-#: app/templates/partials/project_details/setup_steps/step2_form.html:103
+#: app/templates/partials/project_details/setup_steps/step2_form.html:86
 msgid "Portuguese"
 msgstr "Portuges"
 
-#: app/templates/partials/project_details/setup_steps/step2_form.html:104
+#: app/templates/partials/project_details/setup_steps/step2_form.html:87
 msgid "Swahili"
 msgstr "Wikang Swahili"
 
-#: app/templates/partials/project_details/setup_steps/step2_form.html:105
+#: app/templates/partials/project_details/setup_steps/step2_form.html:88
 msgid "Hindi"
 msgstr "Wikang Hindi"
 
-#: app/templates/partials/project_details/setup_steps/step2_form.html:109
+#: app/templates/partials/project_details/setup_steps/step2_form.html:94
+msgid "New points"
+msgstr "Mga bagong punto"
+
+#: app/templates/partials/project_details/setup_steps/step2_form.html:96
+msgid "Mappers tap the location on a map"
+msgstr "Tinatap ng mga tagapagmapa ang lokasyon sa mapa"
+
+#: app/templates/partials/project_details/setup_steps/step2_form.html:97
+msgid "Mappers capture their GPS location"
+msgstr "Itinatala ng mga tagapagmapa ang kanilang lokasyon gamit ang GPS"
+
+#: app/templates/partials/project_details/setup_steps/step2_form.html:102
 msgid "Form questions"
 msgstr "Mga opsyon sa form:"
 
-#: app/templates/partials/project_details/setup_steps/step2_form.html:113
-msgid "Ask for a photo"
-msgstr "Humingi ng larawan"
-
-#: app/templates/partials/project_details/setup_steps/step2_form.html:115
+#: app/templates/partials/project_details/setup_steps/step2_form.html:106
 msgid "Mappers will be asked to take a photo at the location."
 msgstr "Hinihiling sa gumagamit na kumuha ng larawan sa kanilang lokasyon."
 
-#: app/templates/partials/project_details/setup_steps/step2_form.html:128
+#: app/templates/partials/project_details/setup_steps/step2_form.html:107
+msgid "Ask for a photo"
+msgstr "Humingi ng larawan"
+
+#: app/templates/partials/project_details/setup_steps/step2_form.html:114
 msgid "Make photo mandatory"
 msgstr "Gawing sapilitan ang larawan"
 
-#: app/templates/partials/project_details/setup_steps/step2_form.html:135
-msgid "Ask to verify existing features"
+#: app/templates/partials/project_details/setup_steps/step2_form.html:119
+msgid "Mappers confirm whether existing OSM features are correctly digitised."
 msgstr ""
 "Hinihiling sa mapper na tiyakin kung tama ang pagkakadigitise ng mga "
 "umiiral na feature."
 
-#: app/templates/partials/project_details/setup_steps/step2_form.html:137
-msgid "Mappers confirm whether existing OSM features are correctly digitised."
+#: app/templates/partials/project_details/setup_steps/step2_form.html:120
+msgid "Ask to verify existing features"
 msgstr ""
 "Hinihiling sa mapper na tiyakin kung tama ang pagkakadigitise ng mga "
 "umiiral na feature."
@@ -2832,225 +2807,147 @@ msgstr ""
 msgid "Data extract ready"
 msgstr "Handa na ang OSM data extract"
 
-#: app/templates/partials/project_details/setup_steps/step3_data.html:9
+#: app/templates/partials/project_details/setup_steps/step3_data.html:8
 msgid "Add Your Data"
 msgstr "I-download ang OSM Data"
 
-#: app/templates/partials/project_details/setup_steps/step3_data.html:12
+#: app/templates/partials/project_details/setup_steps/step3_data.html:11
 msgid ""
 "Pull existing features from OpenStreetMap for your project area, or start"
 " with an empty\n"
-"    map so mappers can collect everything from scratch."
+"      map so mappers can collect everything from scratch."
 msgstr ""
-"Kunin ang mga kasalukuyang feature mula sa OpenStreetMap para sa lugar ng"
-" proyekto mo, o magsimula sa walang laman na mapa para makolekta ng mga "
-"mapper ang lahat mula sa simula."
+"Kunin ang mga umiiral na feature mula sa OpenStreetMap para sa lugar ng "
+"proyekto, o magsimula sa walang lamang mapa para kolektahin ng mga mapper"
+" ang lahat mula sa simula."
 
-#: app/templates/partials/project_details/setup_steps/step3_data.html:53
+#: app/templates/partials/project_details/setup_steps/step3_data.html:26
+msgid "Use OSM data"
+msgstr "I-download ang OSM Data"
+
+#: app/templates/partials/project_details/setup_steps/step3_data.html:36
 msgid "Start with empty map"
 msgstr "Magsimula sa walang laman na mapa"
 
-#: app/templates/partials/project_details/setup_steps/step3_data.html:61
+#: app/templates/partials/project_details/setup_steps/step3_data.html:40
 msgid "upload your own map file (GeoJSON)"
 msgstr "Mag-upload ng Custom GeoJSON"
 
-#: app/templates/partials/project_details/setup_steps/step3_data.html:79
+#: app/templates/partials/project_details/setup_steps/step3_data.html:46
 msgid "Override the default OSM source for this project."
 msgstr "Aktibo ang mga inirerekomendang default para sa proyektong ito."
 
-#: app/templates/partials/project_details/setup_steps/step3_data.html:85
+#: app/templates/partials/project_details/setup_steps/step3_data.html:49
 msgid "What to download"
 msgstr "Ano ang ida-download"
 
-#: app/templates/partials/project_details/setup_steps/step3_data.html:88
+#: app/templates/partials/project_details/setup_steps/step3_data.html:51
 msgid "OSM Buildings"
 msgstr "Mga Gusali ng OSM"
 
-#: app/templates/partials/project_details/setup_steps/step3_data.html:89
+#: app/templates/partials/project_details/setup_steps/step3_data.html:52
 msgid "OSM Highways"
 msgstr "Mga Kalsada ng OSM"
 
-#: app/templates/partials/project_details/setup_steps/step3_data.html:90
-msgid "OSM Healthcare"
+#: app/templates/partials/project_details/setup_steps/step3_data.html:53
+msgid "OSM Health Centers"
 msgstr "Pangkalusugang OSM"
 
-#: app/templates/partials/project_details/setup_steps/step3_data.html:91
+#: app/templates/partials/project_details/setup_steps/step3_data.html:54
 msgid "OSM Toilets"
 msgstr "Mga Palikuran ng OSM"
 
-#: app/templates/partials/project_details/setup_steps/step3_data.html:92
+#: app/templates/partials/project_details/setup_steps/step3_data.html:55
 msgid "OSM Religious"
 msgstr "Panrelihiyong OSM"
 
-#: app/templates/partials/project_details/setup_steps/step3_data.html:93
+#: app/templates/partials/project_details/setup_steps/step3_data.html:56
 msgid "OSM Landuse"
 msgstr "Paggamit ng Lupa sa OSM"
 
-#: app/templates/partials/project_details/setup_steps/step3_data.html:94
+#: app/templates/partials/project_details/setup_steps/step3_data.html:57
 msgid "OSM Waterways"
 msgstr "Mga Daluyan ng Tubig sa OSM"
 
-#: app/templates/partials/project_details/setup_steps/step3_data.html:95
+#: app/templates/partials/project_details/setup_steps/step3_data.html:58
 msgid "OSM Water Points"
 msgstr "Mga Water Point ng OSM"
 
-#: app/templates/partials/project_details/setup_steps/step3_data.html:96
+#: app/templates/partials/project_details/setup_steps/step3_data.html:59
 msgid "OSM Waste Disposal"
 msgstr "Pagtatapon ng Basura sa OSM"
 
-#: app/templates/partials/project_details/setup_steps/step3_data.html:97
+#: app/templates/partials/project_details/setup_steps/step3_data.html:60
 msgid "OSM Education"
 msgstr "Edukasyon sa OSM"
 
-#: app/templates/partials/project_details/setup_steps/step3_data.html:98
+#: app/templates/partials/project_details/setup_steps/step3_data.html:61
 msgid "OSM Cemeteries"
 msgstr "Mga Sementeryo ng OSM"
 
-#: app/templates/partials/project_details/setup_steps/step3_data.html:99
+#: app/templates/partials/project_details/setup_steps/step3_data.html:62
 msgid "OSM Amenities"
 msgstr "Mga Amenity ng OSM"
 
-#: app/templates/partials/project_details/setup_steps/step3_data.html:104
+#: app/templates/partials/project_details/setup_steps/step3_data.html:66
 msgid "Feature shape"
 msgstr "mga feature"
 
-#: app/templates/partials/project_details/setup_steps/step3_data.html:107
+#: app/templates/partials/project_details/setup_steps/step3_data.html:68
 msgid "Polygon (area)"
 msgstr "Poligono"
 
-#: app/templates/partials/project_details/setup_steps/step3_data.html:108
+#: app/templates/partials/project_details/setup_steps/step3_data.html:69
 msgid "Line"
 msgstr "Poliyolina"
 
-#: app/templates/partials/project_details/setup_steps/step3_data.html:109
+#: app/templates/partials/project_details/setup_steps/step3_data.html:70
 msgid "Point"
 msgstr "Punto"
 
-#: app/templates/partials/project_details/setup_steps/step3_data.html:116
-msgid "Use centroids"
-msgstr "Gumamit ng centroid"
+#: app/templates/partials/project_details/setup_steps/step3_data.html:76
+msgid "Use Centroids (For OSM Data Download)"
+msgstr "Gumamit ng centroid (Para sa pag-download ng datos ng OSM)"
 
-#: app/templates/partials/project_details/setup_steps/step3_data.html:118
+#: app/templates/partials/project_details/setup_steps/step3_data.html:77
 msgid "Convert polygons to single points."
 msgstr "Gawing iisang mga punto ang mga polygon."
 
-#: app/templates/partials/project_details/setup_steps/step3_data.html:140
+#: app/templates/partials/project_details/setup_steps/step3_data.html:85
 msgid "Generating OSM data extract... This may take a moment."
 msgstr "Binubuo ang OSM data extract... Maaaring tumagal ito nang kaunti."
 
-#: app/templates/partials/project_details/setup_steps/step4_split.html:6
-msgid ""
-"Task splitting skipped (no existing\n"
-"    data)"
-msgstr "✓ Hindi mahalaga ang paghahati ng gawain kung walang umiiral na data"
-
-#: app/templates/partials/project_details/setup_steps/step4_split.html:7
-msgid "Task areas ready"
-msgstr "Handa na ang basemap."
-
-#: app/templates/partials/project_details/setup_steps/step4_split.html:13
-msgid "Split into Tasks"
-msgstr "Hakbang 4: Hatiin sa mga Gawain"
-
-#: app/templates/partials/project_details/setup_steps/step4_split.html:14
-msgid "Optional"
-msgstr "Opsiyonal"
-
-#: app/templates/partials/project_details/setup_steps/step4_split.html:17
-msgid ""
-"Divide your area into smaller tasks so multiple mappers can work in "
-"parallel. Pick how to\n"
-"    split below, preview the result, then accept it. Or skip to use the "
-"whole area as one task."
-msgstr ""
-"Hatiin ang iyong lugar sa mas maliliit na gawain para makapagtrabaho nang"
-" sabay-sabay ang maraming mapper. Piliin sa ibaba kung paano hahatiin, "
-"i-preview ang resulta, pagkatapos tanggapin ito. O laktawan para gamitin "
-"ang buong lugar bilang isang gawain."
-
-#: app/templates/partials/project_details/setup_steps/step4_split.html:29
-msgid "Skip splitting"
-msgstr "Hinahati..."
-
-#: app/templates/partials/project_details/setup_steps/step4_split.html:50
-msgid ""
-"When splitting by building count, these linear features are used as "
-"natural task\n"
-"          boundaries."
-msgstr ""
-"Kapag hinahati ayon sa bilang ng gusali, ginagamit ang mga linear feature"
-" na ito bilang natural na hangganan ng gawain."
-
-#: app/templates/partials/project_details/setup_steps/step4_split.html:75
-msgid "Include roads"
-msgstr "Isama ang mga kalsada"
-
-#: app/templates/partials/project_details/setup_steps/step4_split.html:84
-msgid "Include rivers"
-msgstr "Isama ang mga ilog"
-
-#: app/templates/partials/project_details/setup_steps/step4_split.html:93
-msgid "Include railways"
-msgstr "Isama ang mga riles"
-
-#: app/templates/partials/project_details/setup_steps/step4_split.html:102
-msgid "Include aeroways"
-msgstr "Isama ang mga daanang panghimpapawid"
-
-#: app/templates/partials/project_details/setup_steps/step4_split.html:109
-msgid "How to split"
-msgstr "Paano hatiin"
-
-#: app/templates/partials/project_details/setup_steps/step4_split.html:111
-msgid "Choose a method..."
-msgstr "Pumili ng paraan..."
-
-#: app/templates/partials/project_details/setup_steps/step4_split.html:112
-msgid "By number of buildings (faster)"
-msgstr "Ayon sa bilang ng gusali (mas mabilis)"
-
-#: app/templates/partials/project_details/setup_steps/step4_split.html:114
-msgid "By number of buildings (cleaner shapes)"
-msgstr "Ayon sa bilang ng gusali (mas malinis na hugis)"
-
-#: app/templates/partials/project_details/setup_steps/step4_split.html:116
-msgid "By a regular grid"
-msgstr "Ayon sa regular na grid"
-
-#: app/templates/partials/project_details/setup_steps/step4_split.html:117
-msgid "Into a fixed number of tasks"
-msgstr "Hatiin ayon sa Tiyak na Bilang ng Gawain (Malapit na)"
-
-#: app/templates/partials/project_details/setup_steps/step4_split.html:122
-msgid "Buildings per task"
-msgstr "Karaniwang Gusali bawat Gawain:"
-
-#: app/templates/partials/project_details/setup_steps/step4_split.html:133
-msgid "Number of tasks"
-msgstr "Bilang ng mga gawain:"
-
-#: app/templates/partials/project_details/setup_steps/step4_split.html:145
-msgid "Grid square size (metres)"
-msgstr "Laki ng parisukat ng grid (metro)"
-
-#: app/templates/partials/project_details/setup_steps/step4_split.html:164
-msgid "Split Again"
-msgstr "Hatiin Muli"
-
-#: app/templates/partials/project_details/setup_steps/step4_split.html:199
-msgid "Splitting area into tasks... This may take a moment."
-msgstr "Hinahati ang AOI sa mga gawain... Maaaring tumagal ito nang kaunti."
-
 #: app/templates/partials/project_details/setup_steps/step5_finalize.html:4
-#: app/templates/partials/project_details/setup_steps/step5_finalize.html:19
-msgid "Finalise Project"
-msgstr "I-finalize ang Proyekto"
+#: app/templates/partials/project_details/setup_steps/step5_finalize.html:20
+msgid "Publish Project"
+msgstr "I-publish ang Proyekto"
 
 #: app/templates/partials/project_details/setup_steps/step5_finalize.html:5
+#: app/templates/partials/project_details/setup_steps/step5_finalize.html:30
 msgid "Ready"
 msgstr "Handa na"
 
-#: app/templates/partials/project_details/setup_steps/step5_finalize.html:8
+#: app/templates/partials/project_details/setup_steps/step5_finalize.html:9
+#, python-format
+msgid ""
+"Publish the project so your team can open the tasks, download them and "
+"share links.\n"
+"      Nothing is sent to %(app)s; your team coordinates there."
+msgstr ""
+"I-publish ang proyekto para mabuksan ng iyong team ang mga gawain, ma-"
+"download ang mga ito at makapagbahagi ng mga link. Walang ipinapadala sa "
+"%(app)s; doon nagkokoordina ang iyong team."
+
+#: app/templates/partials/project_details/setup_steps/step5_finalize.html:11
+msgid "the app"
+msgstr "ang app"
+
+#: app/templates/partials/project_details/setup_steps/step5_finalize.html:29
+#: app/templates/partials/project_details/setup_steps/step5_finalize.html:45
+msgid "Finalise Project"
+msgstr "I-finalize ang Proyekto"
+
+#: app/templates/partials/project_details/setup_steps/step5_finalize.html:34
 msgid ""
 "Everything's ready. Click below to create the project in your chosen "
 "mapping tool."
@@ -3058,66 +2955,77 @@ msgstr ""
 "Kumpleto na ang lahat ng kinakailangan. Lumikha ng proyekto sa napili "
 "mong mapping tool."
 
-#: app/templates/partials/project_details/setup_steps/step5_finalize.html:27
+#: app/templates/partials/project_details/setup_steps/step5_finalize.html:48
 msgid "Use custom credentials"
 msgstr "Custom na Mga Kredensyal"
 
-#: app/templates/partials/project_details/setup_steps/step5_finalize.html:60
+#: app/templates/partials/project_details/setup_steps/step5_finalize.html:85
 msgid "Confirm Project Finalisation"
 msgstr "Kumpirmahin ang Pag-finalize ng Proyekto"
 
-#: app/templates/partials/project_details/setup_steps/step5_finalize.html:64
+#: app/templates/partials/project_details/setup_steps/step5_finalize.html:86
 msgid "Are you sure you want to finalise this project?"
 msgstr "Sigurado ka bang gusto mong i-finalize ang proyektong ito?"
 
-#: app/templates/partials/project_details/setup_steps/step5_finalize.html:68
+#: app/templates/partials/project_details/setup_steps/step5_finalize.html:91
 msgid "Confirm & Finalise"
 msgstr "Kumpirmahin at I-finalize"
 
-#: app/templates/partials/project_details/setup_steps/step5_finalize.html:74
+#: app/templates/partials/project_details/setup_steps/step5_finalize.html:95
 msgid "Custom Credentials"
 msgstr "Custom na Mga Kredensyal"
 
-#: app/templates/partials/project_details/setup_steps/step5_finalize.html:79
+#: app/templates/partials/project_details/setup_steps/step5_finalize.html:102
 msgid "ODK Central URL"
 msgstr "URL ng ODK Central"
 
-#: app/templates/partials/project_details/setup_steps/step5_finalize.html:85
+#: app/templates/partials/project_details/setup_steps/step5_finalize.html:103
 msgid "https://your-odk-central.com"
 msgstr "https://your-odk-central.com"
 
-#: app/templates/partials/project_details/setup_steps/step5_finalize.html:118
+#: app/templates/partials/project_details/setup_steps/step5_finalize.html:108
+#: app/templates/partials/project_details/setup_steps/step5_finalize.html:138
+msgid "Username"
+msgstr "Pangalan ng User"
+
+#: app/templates/partials/project_details/setup_steps/step5_finalize.html:114
+#: app/templates/partials/project_details/setup_steps/step5_finalize.html:144
+msgid "Password"
+msgstr "Kontrasenyas"
+
+#: app/templates/partials/project_details/setup_steps/step5_finalize.html:121
 msgid "Where should this project live?"
 msgstr "Saan dapat ilagay ang proyektong ito?"
 
-#: app/templates/partials/project_details/setup_steps/step5_finalize.html:122
+#: app/templates/partials/project_details/setup_steps/step5_finalize.html:124
 msgid "Use my account on app.qfield.cloud"
 msgstr "Gamitin ang account ko sa app.qfield.cloud"
 
-#: app/templates/partials/project_details/setup_steps/step5_finalize.html:123
+#: app/templates/partials/project_details/setup_steps/step5_finalize.html:125
 msgid "Use a custom-hosted QFieldCloud instance"
 msgstr "Gumamit ng sariling-host na QFieldCloud instance"
 
-#: app/templates/partials/project_details/setup_steps/step5_finalize.html:134
+#: app/templates/partials/project_details/setup_steps/step5_finalize.html:131
+msgid "QField Cloud URL"
+msgstr "URL ng QField Cloud"
+
+#: app/templates/partials/project_details/setup_steps/step5_finalize.html:132
 msgid "https://qfield.cloud"
 msgstr "https://qfield.cloud"
 
-#: app/templates/partials/project_details/setup_steps/step5_finalize.html:146
-msgid "qfield_username"
-msgstr "qfield_username"
-
-#: app/templates/partials/project_details/setup_steps/step5_finalize.html:158
-msgid "qfield_password"
-msgstr "qfield_password"
-
-#: app/templates/partials/project_details/setup_steps/step5_finalize.html:163
+#: app/templates/partials/project_details/setup_steps/step5_finalize.html:149
 msgid "Organisation name"
 msgstr "Pangalan ng organisasyon"
 
-#: app/templates/partials/project_details/setup_steps/step5_finalize.html:168
+#: app/templates/partials/project_details/setup_steps/step5_finalize.html:150
 msgid "Optional - leave blank to create under your username"
 msgstr "Opsyonal - iwanang blangko para gumawa sa ilalim ng iyong username"
 
-#: app/templates/partials/project_details/setup_steps/step5_finalize.html:183
+#: app/templates/partials/project_details/setup_steps/step5_finalize.html:160
+msgid "Test Credentials"
+msgstr "Subukan ang Mga Kredensyal"
+
+#: app/templates/partials/project_details/setup_steps/step5_finalize.html:163
 msgid "Save & Continue"
 msgstr "I-save at Magpatuloy"
+

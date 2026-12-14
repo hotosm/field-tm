@@ -1,0 +1,97 @@
+{# Tasks: read-only task map (the planner in view mode) plus manager actions. #} {# Planner links
+use its URL parameters, see docs/task-plan.md. #} {% macro planner_url(edit) -%} {%- set api =
+"/api/v1/projects/%d/" % project.id -%} {%- set params = {"aoi": api ~ "aoi", "tasks": api ~
+"task-plan", "name": project.project_name, "edit": edit} -%} {%- if edit != "none" -%} {%- set _ =
+params.update({ "features": api ~ "data-extract", "task_type": "route" if project.field_mapping_app
+== "Panoramax" else "area", "return_to": "/projects/%d#tasks-section" % project.id, "save_to": api ~
+"task-plan", }) -%} {%- endif -%} /planner/?{{ params | urlencode }} {%- endmacro %} {% set
+task_features = (project.task_areas_geojson or {}).get('features') or [] %} {% set assigned =
+task_features | selectattr('properties.assigned_group') | list | length %} {% set published =
+project.status == 'PUBLISHED' %}
+<wa-card id="tasks-section" with-header>
+  <div slot="header" class="wa-split">
+    <h3 class="ftm-section-title">{{ _("Tasks") }}</h3>
+    {% if task_features %}
+    <wa-badge variant="success"
+      >{{ _("%(count)s tasks") % {"count": task_features | length} }}</wa-badge
+    >
+    {% endif %}
+  </div>
+  <div class="wa-stack">
+    <p>
+      {% if task_features %} {{ _("%(count)s tasks, %(assigned)s assigned.") % {"count":
+      task_features | length, "assigned": assigned} }} {% elif project.task_areas_geojson == {} %}
+      {{ _("The whole area is one task.") }} {% elif is_manager %} {{ _("Split the area into tasks
+      and assign them to teams or people in the task planner. Or use the whole area as one task.")
+      }} {% else %} {{ _("No tasks yet.") }} {% endif %}
+    </p>
+
+    <iframe
+      class="ftm-task-map"
+      src="{{ planner_url('none') }}"
+      title="{{ _('Task map') }}"
+      loading="lazy"
+    ></iframe>
+
+    {% if not syncs %}
+    <a href="{{ planner_url('none') }}" target="_blank"
+      >{{ _("Open tasks for download and sharing (GPX, GeoJSON, QR codes)") }} →</a
+    >
+    {% endif %} {% if is_manager %}
+    <div class="wa-cluster wa-gap-s">
+      <wa-button
+        href="{{ planner_url('tasks') }}"
+        variant="brand"
+        {%
+        if
+        not
+        task_features
+        %}class="cta"
+        {%
+        endif
+        %}
+      >
+        <wa-icon slot="start" name="pen-to-square"></wa-icon>
+        {% if task_features %}{{ _("Edit tasks") }}{% else %}{{ _("Split & assign tasks") }}{% endif
+        %}
+      </wa-button>
+      <wa-button
+        variant="neutral"
+        appearance="outlined"
+        hx-post="/projects/{{ project.id }}/task-plan/whole-area"
+        hx-target="#tasks-status"
+      >
+        {{ _("Use whole area as one task") }}
+      </wa-button>
+      {% if published and project.field_mapping_app in ('ODK', 'QField') %}
+      <wa-button
+        variant="neutral"
+        appearance="outlined"
+        hx-get="/projects/{{ project.id }}/task-plan/sync"
+        hx-target="#tasks-status"
+      >
+        {{ _("Re-sync tasks to %(app)s") % {"app": project.field_mapping_app} }}
+      </wa-button>
+      {% endif %}
+    </div>
+    <form
+      hx-post="/projects/{{ project.id }}/task-plan/upload"
+      hx-encoding="multipart/form-data"
+      hx-trigger="change"
+      hx-target="#tasks-status"
+    >
+      <label class="ftm-hint wa-stack wa-gap-2xs">
+        {{ _("Or upload a task plan file (GeoJSON):") }}
+        <input type="file" name="data" accept=".geojson,.json,application/geo+json" />
+      </label>
+    </form>
+    {% if published and project.field_mapping_app in ('ODK', 'QField') %}
+    <p class="ftm-hint">
+      {{ _("After editing tasks, re-sync to update them in the mapping app. Changing task areas
+      resets task progress in the app.") }}
+    </p>
+    {% endif %}
+    <div id="tasks-status"></div>
+    {% endif %}
+  </div>
+</wa-card>

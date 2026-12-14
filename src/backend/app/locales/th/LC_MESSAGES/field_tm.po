@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Field-TM VERSION\n"
 "Report-Msgid-Bugs-To: tech@hotosm.org\n"
-"POT-Creation-Date: 2026-06-01 17:10+0100\n"
+"POT-Creation-Date: 2026-11-05 16:09+0000\n"
 "PO-Revision-Date: 2026-03-18 15:17+0000\n"
 "Last-Translator: Sam Woodcock sam.woodcock@hotosm.org\n"
 "Language: th\n"
@@ -18,65 +18,56 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Generated-By: Babel 2.18.0\n"
 
-#: app/main.py:144
+#: app/main.py:159
 msgid "Validation failed"
 msgstr "ล้มเหลว"
 
-#: app/main.py:168
+#: app/main.py:183
 msgid "An unexpected error occurred. Please contact an admin."
 msgstr "เกิดข้อผิดพลาดที่ไม่คาดคิด โปรดติดต่อผู้ดูแลระบบ"
 
-#: app/main.py:313
+#: app/main.py:329
 msgid "Could not connect to database"
 msgstr "ไม่สามารถเชื่อมต่อกับฐานข้อมูลได้"
 
-#: app/auth/auth_deps.py:73
+#: app/auth/auth_deps.py:81
 msgid "Authenticated user is missing a valid identifier."
 msgstr "ไม่มีตัวระบุที่ถูกต้อง"
 
-#: app/auth/roles.py:142
-msgid "User must be an administrator"
-msgstr "ต้องเป็นผู้ดูแลระบบ"
-
-#: app/auth/roles.py:163
+#: app/auth/roles.py:120
 msgid "User does not have permission to access the project."
 msgstr "ไม่มีสิทธิ์เข้าถึงโครงการ"
 
-#: app/auth/roles.py:234
-#, python-format
-msgid "Project is locked since it is in %(state)s state."
-msgstr "ถูกล็อคเนื่องจากอยู่ในสถานะ %(state)s"
+#: app/auth/roles.py:178
+msgid "You must be logged in to view this project."
+msgstr "คุณต้องเข้าสู่ระบบเพื่อดูโครงการนี้"
 
-#: app/auth/user_crud.py:88
+#: app/auth/user_crud.py:84
 #, python-format
 msgid "User (%(user_sub)s) could not be inserted in db"
 msgstr "(%(user_sub)s) ใน db ได้"
 
-#: app/central/central_crud.py:153
-#, python-format
-msgid "Error listing projects on ODK Central: %(error)s"
-msgstr "เกิดข้อผิดพลาดขณะเรียกรายการโครงการใน ODK Central: %(error)s"
-
-#: app/central/central_crud.py:184
+#: app/central/central_crud.py:166
 #, python-format
 msgid "Error creating project on ODK Central: %(error)s"
 msgstr "เกิดข้อผิดพลาดขณะสร้างโครงการใน ODK Central: %(error)s"
 
-#: app/central/central_crud.py:246
+#: app/central/central_crud.py:218
 #, python-format
 msgid "Failed to upload form to ODK Central: %(error)s"
 msgstr "ไม่สามารถอัปโหลดแบบฟอร์มไปยัง ODK Central: %(error)s"
 
-#: app/central/central_crud.py:261
-msgid "form_id is required to list submissions with pyodk."
-msgstr "form_id เพื่อแสดงรายการการส่งด้วย pyodk"
+#: app/central/central_crud.py:239
+#, python-format
+msgid "Failed to update form in ODK Central: %(error)s"
+msgstr ""
 
-#: app/central/central_crud.py:309
+#: app/central/central_crud.py:287
 #, python-format
 msgid "Could not read XLSForm file: %(error)s"
 msgstr "ไม่สามารถอ่านไฟล์ XLSForm: %(error)s"
 
-#: app/central/central_crud.py:349
+#: app/central/central_crud.py:312
 #, python-format
 msgid ""
 "XLSForm has select questions referencing lists that aren't defined in the"
@@ -85,57 +76,57 @@ msgstr ""
 "XLSForm ได้เลือกคำถามที่อ้างอิงถึงรายการที่ไม่ได้กำหนดไว้ในแผ่นตัวเลือก: "
 "%(rows)s ตรวจสอบแบบสำรวจและเอกสารตัวเลือกของคุณ"
 
-#: app/central/central_crud.py:375
+#: app/central/central_crud.py:331
 #, python-format
 msgid "XLSForm is invalid: %(error)s"
 msgstr "XLSForm ไม่ถูกต้อง: %(error)s"
 
-#: app/central/central_crud.py:507
-msgid "Conversion GeoJSON --> CSV failed"
-msgstr "การแปลง GeoJSON --> CSV ล้มเหลว"
-
-#: app/central/central_crud.py:578
-msgid "Project contains no submissions yet"
-msgstr "ยังไม่มีการส่ง"
-
-#: app/central/central_crud.py:640
+#: app/central/central_crud.py:420
 msgid "'geometry' data field is mandatory"
 msgstr "จําเป็นต้องมีฟิลด์ข้อมูล 'geometry'"
 
-#: app/central/central_crud.py:908
+#: app/central/central_crud.py:734
 msgid "ODK project_id is missing; cannot create/merge entity lists."
 msgstr "ODK project_id หายไป ไม่สามารถสร้าง/รวมรายการเอนทิตีได้"
 
-#: app/central/central_crud.py:1041
+#: app/central/central_crud.py:788
 msgid "Could not generate token for app user."
 msgstr "ไม่สามารถสร้างโทเค็นสำหรับผู้ใช้แอปได้"
 
-#: app/central/central_crud.py:1073 app/central/central_crud.py:1079
+#: app/central/central_crud.py:816 app/central/central_crud.py:821
 msgid "An error occurred while creating the app user token."
 msgstr "เกิดข้อผิดพลาดที่ไม่คาดคิดขณะสร้างรหัส QR"
 
-#: app/central/central_crud.py:1093
+#: app/central/central_crud.py:834
 #, python-format
 msgid "Could not assign %(scope)s role to app user."
 msgstr "ไม่สามารถกำหนดบทบาท %(scope)s ให้กับผู้ใช้แอปได้"
 
-#: app/central/central_crud.py:1132
+#: app/central/central_crud.py:871
 msgid "Could not find 'Project Manager' role in ODK Central."
 msgstr "เปิดโครงการใน ODK Central"
 
-#: app/central/central_crud.py:1157
+#: app/central/central_crud.py:893
 msgid "ODK Central returned no user ID after creation."
 msgstr "ODK Central ไม่ส่งคืน ID ผู้ใช้หลังจากการสร้าง"
 
-#: app/central/central_crud.py:1290
+#: app/central/central_crud.py:1009
 msgid "Failed to create ODK Central manager user."
 msgstr "ไม่สามารถสร้างผู้ใช้ผู้จัดการ ODK Central"
 
-#: app/central/central_crud.py:1310
+#: app/central/central_crud.py:1024
+msgid "ODK credentials are invalid, or may have changed."
+msgstr "ข้อมูลรับรอง ODK ไม่ถูกต้อง หรืออาจมีการเปลี่ยนแปลง"
+
+#: app/central/central_crud.py:1029
+msgid "Failed to connect to Central. Is the URL valid?"
+msgstr "เชื่อมต่อกับ Central ไม่ได้ URL ถูกต้องหรือไม่"
+
+#: app/central/central_crud.py:1034
 msgid "Unexpected error while testing ODK Central credentials."
 msgstr "เกิดข้อผิดพลาดที่ไม่คาดคิดขณะสร้างรหัส QR"
 
-#: app/central/central_deps.py:199
+#: app/central/central_deps.py:144
 #: app/htmx/project_create/project_create_templates.py:104
 msgid "Provide a valid .xls or .xlsx file"
 msgstr "โปรดระบุไฟล์ .xls หรือ .xlsx ที่ถูกต้อง"
@@ -144,224 +135,7 @@ msgstr "โปรดระบุไฟล์ .xls หรือ .xlsx ที่�
 msgid "No data provided."
 msgstr "ไม่ได้ระบุข้อมูลที่ดึงออก"
 
-#: app/helpers/basemap_services.py:26
-#, python-format
-msgid "%(action)s failed with HTTP %(status_code)s."
-msgstr "%(action)s ล้มเหลวด้วย HTTP %(status_code)s"
-
-#: app/helpers/basemap_services.py:40
-#, python-format
-msgid "%(action)s failed due to upstream connection error."
-msgstr "%(action)s ล้มเหลวเนื่องจากข้อผิดพลาดการเชื่อมต่ออัปสตรีม"
-
-#: app/helpers/basemap_services.py:181
-#, python-format
-msgid "Tilepack API returned HTTP %(status_code)s."
-msgstr "Tilepack API ส่งคืน HTTP %(status_code)s"
-
-#: app/helpers/helper_routes.py:78
-msgid "Failed to convert YAML form to XLSForm."
-msgstr "ไม่สามารถแปลงแบบฟอร์ม YAML เป็น XLSForm"
-
-#: app/helpers/helper_routes.py:101
-msgid "Provide a valid .json or .geojson file"
-msgstr "โปรดระบุไฟล์ .xls หรือ .xlsx ที่ถูกต้อง"
-
-#: app/helpers/helper_routes.py:139
-msgid "Provide a valid .csv"
-msgstr "โปรดระบุไฟล์ .xls หรือ .xlsx ที่ถูกต้อง"
-
-#: app/helpers/helper_routes.py:193
-msgid "Provide a valid .json file"
-msgstr "โปรดระบุไฟล์ .xls หรือ .xlsx ที่ถูกต้อง"
-
-#: app/helpers/helper_routes.py:228
-msgid "Could not login to raw-data-api"
-msgstr "ไม่สามารถเข้าสู่ระบบ raw-data-api"
-
-#: app/helpers/helper_routes.py:252
-msgid "No geometries present"
-msgstr "ไม่มีรูปทรงเรขาคณิต"
-
-#: app/helpers/helper_routes.py:269
-msgid "Your geojson file is invalid."
-msgstr "ไฟล์ geojson ของคุณไม่ถูกต้อง"
-
-#: app/htmx/project_detail_routes.py:118
-msgid "Mapper Login (QFieldCloud)"
-msgstr "เข้าสู่ระบบผู้ทำแผนที่ (QFieldCloud)"
-
-#: app/htmx/project_detail_routes.py:121
-#: app/templates/partials/project_details/fragments/finalize_success_odk.html:15
-#: app/templates/partials/project_details/fragments/finalize_success_qfield.html:16
-msgid "Username:"
-msgstr "ชื่อผู้ใช้:"
-
-#: app/htmx/project_detail_routes.py:124
-#: app/templates/partials/project_details/fragments/finalize_success_odk.html:18
-#: app/templates/partials/project_details/fragments/finalize_success_qfield.html:19
-msgid "Password:"
-msgstr "รหัสผ่าน:"
-
-#: app/htmx/project_detail_routes.py:127
-msgid "Scan the QR code, then enter these credentials in QField."
-msgstr "สแกนรหัส QR แล้วกรอกข้อมูลเข้าสู่ระบบนี้ใน QField"
-
-#: app/htmx/project_detail_routes.py:140
-msgid "Scan QR Code"
-msgstr "สแกนรหัส QR"
-
-#: app/htmx/project_detail_routes.py:142
-#, python-format
-msgid "Use %(app_name)s to scan this QR code and load the project."
-msgstr "ใช้ %(app_name)s สแกนรหัส QR นี้เพื่อโหลดโครงการ"
-
-#: app/htmx/project_detail_routes.py:144
-msgid "Project QR Code"
-msgstr "รหัส QR ของโครงการ"
-
-#: app/htmx/project_detail_routes.py:145
-msgid "Download QR Code"
-msgstr "ดาวน์โหลดรหัส QR"
-
-#: app/htmx/project_detail_routes.py:148
-#, python-format
-msgid "Open in %(app_name)s"
-msgstr "เปิดใน %(app_name)s"
-
-#: app/htmx/project_detail_routes.py:149
-#, python-format
-msgid "If %(app_name)s is installed on this device."
-msgstr "หากติดตั้ง %(app_name)s บนอุปกรณ์นี้"
-
-#: app/htmx/project_detail_routes.py:215
-msgid ""
-"Cannot reach the mapping server. Check that ODK Central or QFieldCloud is"
-" running."
-msgstr ""
-"ไม่สามารถเชื่อมต่อเซิร์ฟเวอร์แผนที่ได้ โปรดตรวจสอบว่า ODK Central หรือ "
-"QFieldCloud กำลังทำงานอยู่"
-
-#: app/htmx/project_detail_routes.py:219
-msgid "The mapping server returned an error. Check its logs for details."
-msgstr "เซิร์ฟเวอร์แผนที่ส่งข้อผิดพลาดกลับมา โปรดตรวจสอบบันทึกเพื่อดูรายละเอียด"
-
-#: app/htmx/project_detail_routes.py:222
-msgid ""
-"Authentication failed connecting to the mapping server. Check the "
-"configured credentials."
-msgstr ""
-"ยืนยันตัวตนเพื่อเชื่อมต่อเซิร์ฟเวอร์แผนที่ไม่สำเร็จ "
-"โปรดตรวจสอบข้อมูลรับรองที่ตั้งค่าไว้"
-
-#: app/htmx/project_detail_routes.py:225
-msgid "An unexpected error occurred while generating the QR code."
-msgstr "เกิดข้อผิดพลาดที่ไม่คาดคิดขณะสร้างรหัส QR"
-
-#: app/htmx/project_detail_routes.py:298
-#, python-format
-msgid "Project (%(project_id)s) not found."
-msgstr "ไม่พบโครงการ (%(project_id)s)"
-
-#: app/htmx/project_detail_routes.py:305
-msgid "Only the project manager can delete this project."
-msgstr "มีเพียงผู้จัดการโครงการเท่านั้นที่ลบโครงการนี้ได้"
-
-#: app/htmx/project_detail_routes.py:343 app/templates/project_details.html:300
-msgid "Project not found."
-msgstr "ไม่พบโครงการ"
-
-#: app/htmx/project_detail_routes.py:379
-#: app/htmx/setup_steps/setup_step_responses.py:70
-#, python-format
-msgid "Error: %(error_msg)s"
-msgstr "ข้อผิดพลาด: %(error_msg)s"
-
-#: app/htmx/project_detail_routes.py:413
-#, python-format
-msgid "Added the following user(s) as project editors: %(names)s."
-msgstr "เพิ่มผู้ใช้ต่อไปนี้เป็นผู้แก้ไขโครงการ: %(names)s"
-
-#: app/htmx/project_detail_routes.py:417
-#, python-format
-msgid "Could not add '%(username)s': %(reason)s"
-msgstr "ไม่สามารถเพิ่ม '%(username)s': %(reason)s"
-
-#: app/htmx/project_detail_routes.py:423
-msgid "Add more collaborators"
-msgstr "เพิ่มผู้ทำงานร่วมกันเพิ่มเติม"
-
-#: app/htmx/project_detail_routes.py:436
-msgid "Invite QFieldCloud collaborators"
-msgstr "เชิญผู้ทำงานร่วมกันของ QFieldCloud"
-
-#: app/htmx/project_detail_routes.py:439
-msgid ""
-"Mappers must have an account on QFieldCloud before you can give them "
-"access to this project."
-msgstr ""
-"ผู้ทำแผนที่ต้องมีบัญชีบน QFieldCloud "
-"ก่อนจึงจะสามารถให้สิทธิ์พวกเขาในการเข้าถึงโปรเจ็กต์นี้ได้"
-
-#: app/htmx/project_detail_routes.py:445
-msgid ""
-"Have each mapper create a free account at <a "
-"href=\"https://app.qfield.cloud\" target=\"_blank\" rel=\"noopener\" "
-"class=\"ftm-link--brand\">app.qfield.cloud</a>."
-msgstr ""
-"ให้ผู้ทำแผนที่แต่ละคนสร้างบัญชีฟรีที่ <a "
-"href=\"https://app.qfield.cloud\" target=\"_blank\" rel=\"noopener\" "
-"class=\"ftm-link--brand\">app.qfield.cloud</a>"
-
-#: app/htmx/project_detail_routes.py:451
-msgid ""
-"Enter their QFieldCloud usernames below (comma-separated for multiple "
-"users) and click submit. They will be added as editors and can log in to "
-"QField to start mapping."
-msgstr ""
-"ป้อนชื่อผู้ใช้ QFieldCloud ด้านล่าง "
-"(คั่นด้วยเครื่องหมายจุลภาคสำหรับผู้ใช้หลายราย) แล้วคลิกส่ง "
-"พวกเขาจะถูกเพิ่มเป็นผู้แก้ไขและสามารถเข้าสู่ระบบ QField "
-"เพื่อเริ่มการทำแผนที่ได้"
-
-#: app/htmx/project_detail_routes.py:457
-msgid "e.g. alice, bob, charlie"
-msgstr "เช่น อลิซ, บ๊อบ, ชาร์ลี"
-
-#: app/htmx/project_detail_routes.py:458
-msgid "Add collaborators"
-msgstr "เพิ่มผู้ทำงานร่วมกัน"
-
-#: app/htmx/project_detail_routes.py:550
-msgid "Enter at least one QFieldCloud username."
-msgstr "ป้อนชื่อผู้ใช้ QFieldCloud อย่างน้อยหนึ่งรายการ"
-
-#: app/htmx/project_detail_routes.py:560
-msgid "QFieldCloud project ID not found for this project."
-msgstr "ไม่พบรหัสโปรเจ็กต์ QFieldCloud สำหรับโปรเจ็กต์นี้"
-
-#: app/htmx/project_detail_routes.py:566
-msgid ""
-"This project was created on a custom QFieldCloud instance. Use the "
-"QFieldCloud Admin tab to manage collaborators."
-msgstr ""
-"โปรเจ็กต์นี้สร้างขึ้นบนอินสแตนซ์ QFieldCloud ที่กำหนดเอง "
-"ใช้แท็บผู้ดูแลระบบ QFieldCloud เพื่อจัดการผู้ทำงานร่วมกัน"
-
-#: app/htmx/project_detail_routes.py:632
-msgid "GeoJSON export is only available for QField projects."
-msgstr "การส่งออก GeoJSON ใช้ได้กับโปรเจ็กต์ QField เท่านั้น"
-
-#: app/htmx/project_detail_routes.py:637
-msgid "This project is not yet linked to a QFieldCloud project."
-msgstr "โปรเจ็กต์นี้ยังไม่ได้เชื่อมโยงกับโปรเจ็กต์ QFieldCloud"
-
-#: app/htmx/project_detail_routes.py:648
-#, python-format
-msgid "Failed to export GeoJSON: %(error)s"
-msgstr "ไม่สามารถส่งออก GeoJSON: %(error)s"
-
-#: app/htmx/basemap/basemap_attach_flow.py:69
+#: app/helpers/basemap_attach.py:91
 msgid ""
 "Basemap attach failed for now. Your project is ready to use. Please retry"
 " attach."
@@ -369,7 +143,7 @@ msgstr ""
 "การแนบแผนที่ฐานล้มเหลวในขณะนี้ โปรเจกต์ของคุณพร้อมใช้งานแล้ว "
 "โปรดลองแนบอีกครั้ง"
 
-#: app/htmx/basemap/basemap_attach_flow.py:74
+#: app/helpers/basemap_attach.py:96
 msgid ""
 "Basemap attach could not complete due to a temporary network issue. Your "
 "project is ready to use. Please retry attach."
@@ -377,19 +151,120 @@ msgstr ""
 "ไม่สามารถแนบแผนที่ฐานให้เสร็จสมบูรณ์ได้เนื่องจากปัญหาเครือข่ายชั่วคราว "
 "โปรเจกต์ของคุณพร้อมใช้งานแล้ว โปรดลองแนบอีกครั้ง"
 
-#: app/htmx/basemap/basemap_attach_flow.py:123
+#: app/helpers/basemap_services.py:26
+#, python-format
+msgid "%(action)s failed with HTTP %(status_code)s."
+msgstr "%(action)s ล้มเหลวด้วย HTTP %(status_code)s"
+
+#: app/helpers/basemap_services.py:36
+#, python-format
+msgid "%(action)s failed due to upstream connection error."
+msgstr "%(action)s ล้มเหลวเนื่องจากข้อผิดพลาดการเชื่อมต่ออัปสตรีม"
+
+#: app/helpers/basemap_services.py:175
+#, python-format
+msgid "Tilepack API returned HTTP %(status_code)s."
+msgstr "Tilepack API ส่งคืน HTTP %(status_code)s"
+
+#: app/helpers/geometry_utils.py:82
+msgid "Project outline is missing or has no geometry."
+msgstr "ขาดหายไปหรือไม่มีรูปทรงเรขาคณิต"
+
+#: app/helpers/geometry_utils.py:85
+msgid "Project outline geometry has no coordinates."
+msgstr "เรขาคณิตโครงร่างของโครงการไม่มีพิกัด"
+
+#: app/helpers/helper_routes.py:55
+msgid "Failed to convert YAML form to XLSForm."
+msgstr "ไม่สามารถแปลงแบบฟอร์ม YAML เป็น XLSForm"
+
+#: app/htmx/project_detail_routes.py:167 app/htmx/project_detail_routes.py:215
+#, python-format
+msgid "Project (%(project_id)s) not found."
+msgstr "ไม่พบโครงการ (%(project_id)s)"
+
+#: app/htmx/project_detail_routes.py:174
+msgid "Only the project manager can delete this project."
+msgstr "มีเพียงผู้จัดการโครงการเท่านั้นที่ลบโครงการนี้ได้"
+
+#: app/htmx/project_detail_routes.py:222
+msgid "Only the project creator can update the form."
+msgstr ""
+
+#: app/htmx/project_detail_routes.py:230
+msgid "Only published ODK projects can update their form."
+msgstr ""
+
+#: app/htmx/project_detail_routes.py:245
+msgid "Could not update the form. Please check the file and try again."
+msgstr ""
+
+#: app/htmx/project_detail_routes.py:250
+msgid "Survey form updated in ODK Central."
+msgstr ""
+
+#: app/htmx/project_detail_routes.py:279 app/templates/project_details.html:213
+msgid "Project not found."
+msgstr "ไม่พบโครงการ"
+
+#: app/htmx/project_detail_routes.py:314
+#: app/htmx/setup_steps/setup_step_responses.py:68
+#, python-format
+msgid "Error: %(error_msg)s"
+msgstr "ข้อผิดพลาด: %(error_msg)s"
+
+#: app/htmx/project_detail_routes.py:355
+msgid "This project is not yet linked to ODK Central or QFieldCloud."
+msgstr ""
+
+#: app/htmx/project_detail_routes.py:366
+#, python-format
+msgid "Failed to export GeoJSON: %(error)s"
+msgstr "ไม่สามารถส่งออก GeoJSON: %(error)s"
+
+#: app/htmx/static_routes.py:140
+msgid "Not found."
+msgstr "ไม่พบ"
+
+#: app/htmx/static_routes.py:143
+msgid ""
+"The task planner has not been built. Run `just build planner`, or set "
+"PLANNER_DIR to the planner build directory."
+msgstr ""
+"ยังไม่ได้ build ตัววางแผนงาน ให้รัน `just build planner` หรือตั้งค่า "
+"PLANNER_DIR เป็นไดเรกทอรี build ของตัววางแผน"
+
+#: app/htmx/task_plan_routes.py:62
+msgid "The file is not valid GeoJSON."
+msgstr "ไฟล์นี้ไม่ใช่ GeoJSON ที่ถูกต้อง"
+
+#: app/htmx/task_plan_routes.py:89
+msgid "Only published ODK and QField projects can be re-synced."
+msgstr "ซิงค์ใหม่ได้เฉพาะโครงการ ODK และ QField ที่เผยแพร่แล้วเท่านั้น"
+
+#: app/htmx/task_plan_routes.py:134
+#, python-format
+msgid "Could not update the tasks in %(app)s. Please try again."
+msgstr "อัปเดตงานใน %(app)s ไม่สำเร็จ โปรดลองอีกครั้ง"
+
+#: app/htmx/task_plan_routes.py:139
+#, python-format
+msgid "Tasks updated in %(app)s."
+msgstr "อัปเดตงานใน %(app)s แล้ว"
+
+#: app/htmx/basemap/basemap_attach_flow.py:33
 msgid "Basemap attach is available after publication."
 msgstr "การแนบแผนที่ฐานจะใช้งานได้หลังจากเผยแพร่แล้ว"
 
-#: app/htmx/basemap/basemap_attach_flow.py:132
+#: app/htmx/basemap/basemap_attach_flow.py:42
 msgid "Basemap attach is only available for QField projects."
 msgstr "การแนบแผนที่ฐานใช้ได้เฉพาะกับโครงการ QField เท่านั้น"
 
-#: app/htmx/basemap/basemap_attach_flow.py:142
+#: app/htmx/basemap/basemap_attach_flow.py:52
 msgid "Basemap is not ready yet. Please wait for generation to complete."
 msgstr "แผนที่ฐานยังไม่พร้อม โปรดรอให้การสร้างเสร็จสิ้น"
 
-#: app/htmx/basemap/basemap_attach_flow.py:157
+#: app/htmx/basemap/basemap_attach_flow.py:67
 msgid ""
 "Basemap download URL is not available yet. Please refresh status and try "
 "again shortly."
@@ -397,7 +272,7 @@ msgstr ""
 "URL ดาวน์โหลดแผนที่ฐานยังไม่พร้อมใช้งาน "
 "โปรดรีเฟรชสถานะแล้วลองอีกครั้งในอีกสักครู่"
 
-#: app/htmx/basemap/basemap_attach_flow.py:173
+#: app/htmx/basemap/basemap_attach_flow.py:83
 #, python-format
 msgid ""
 "QField basemap attach is not configured on this deployment. Missing "
@@ -405,7 +280,7 @@ msgid ""
 msgstr "ยังไม่ได้ตั้งค่าการแนบแผนที่ฐานของ QField ในการติดตั้งนี้ ขาด %(config)s"
 
 #: app/htmx/basemap/basemap_fragments.py:17
-#: app/htmx/setup_steps/setup_step_responses.py:90
+#: app/htmx/setup_steps/setup_step_responses.py:88
 msgid "Project not found or access denied."
 msgstr "ไม่พบโครงการหรือถูกปฏิเสธการเข้าถึง"
 
@@ -445,21 +320,21 @@ msgstr ""
 "พื้นที่โครงการต้องเป็น JSON ที่ถูกต้อง (GeoJSON Polygon, MultiPolygon, "
 "Feature หรือ FeatureCollection)"
 
-#: app/htmx/project_create/project_create_simple_flow.py:60
+#: app/htmx/project_create/project_create_simple_flow.py:90
 msgid ""
 "No existing OSM buildings were found in this area. Continue mapping from "
 "scratch."
 msgstr "ไม่พบอาคาร OSM ที่มีอยู่ในพื้นที่นี้ ดำเนินการทำแผนที่ตั้งแต่ต้นต่อไป"
 
-#: app/htmx/project_create/project_create_simple_flow.py:157
+#: app/htmx/project_create/project_create_simple_flow.py:188
 msgid "Could not load default OSM Buildings form for simple project creation."
 msgstr ""
 "ไม่สามารถโหลดแบบฟอร์ม OSM Buildings "
 "เริ่มต้นสำหรับการสร้างโครงการแบบง่ายได้"
 
-#: app/htmx/project_create/project_create_simple_flow.py:270
-#: app/htmx/project_create/project_create_submit_routes.py:140
-#: app/htmx/project_create/project_create_submit_routes.py:210
+#: app/htmx/project_create/project_create_simple_flow.py:316
+#: app/htmx/project_create/project_create_submit_routes.py:138
+#: app/htmx/project_create/project_create_submit_routes.py:212
 msgid "An unexpected error occurred. Please try again."
 msgstr "เกิดข้อผิดพลาดที่ไม่คาดคิด โปรดลองอีกครั้ง"
 
@@ -471,291 +346,76 @@ msgstr "โหลดแบบฟอร์มแม่แบบไม่สำเ
 msgid "Please select a form or upload a file."
 msgstr "โปรดเลือกแบบฟอร์มหรืออัปโหลดไฟล์"
 
-#: app/htmx/project_create/project_create_xlsform_routes.py:132
+#: app/htmx/project_create/project_create_xlsform_routes.py:128
 msgid "Form validated and uploaded successfully! Reloading page..."
 msgstr "ตรวจสอบและอัปโหลดแบบฟอร์มสำเร็จแล้ว กำลังโหลดหน้าใหม่..."
 
-#: app/htmx/qfc_admin/qfc_admin_routes.py:73
-msgid "This user does not exist. Please create it first."
-msgstr "ผู้ใช้นี้ไม่มีอยู่ โปรดสร้างก่อน"
+#: app/htmx/setup_steps/setup_step_extract_handlers.py:43
+msgid ""
+"Tasks were planned with the old data. They are kept, but reopen the task "
+"planner to update feature counts."
+msgstr ""
+"งานถูกวางแผนด้วยข้อมูลเดิม งานยังคงอยู่ "
+"แต่ให้เปิดตัววางแผนงานอีกครั้งเพื่ออัปเดตจำนวนฟีเจอร์"
 
-#: app/htmx/qfc_admin/qfc_admin_routes.py:75
-msgid "This user is already a collaborator on this project."
-msgstr "ผู้ใช้นี้เป็นผู้ร่วมงานในโครงการนี้อยู่แล้ว"
-
-#: app/htmx/qfc_admin/qfc_admin_routes.py:76 app/qfield/qfield_crud.py:1393
-#, python-format
-msgid "Failed to add collaborator: %(exc)s"
-msgstr "เพิ่มผู้ร่วมงานไม่สำเร็จ: %(exc)s"
-
-#: app/htmx/qfc_admin/qfc_admin_routes.py:106
-msgid "All fields are required."
-msgstr "ต้องกรอกทุกช่อง"
-
-#: app/htmx/qfc_admin/qfc_admin_routes.py:121
-msgid "Login succeeded but no token received."
-msgstr "เข้าสู่ระบบสำเร็จแต่ไม่ได้รับโทเค็น"
-
-#: app/htmx/qfc_admin/qfc_admin_routes.py:129
-msgid "Login failed. Check your URL and credentials."
-msgstr "เข้าสู่ระบบไม่สำเร็จ โปรดตรวจสอบ URL และข้อมูลรับรองของคุณ"
-
-#: app/htmx/qfc_admin/qfc_admin_routes.py:168
-msgid "Session expired. Please log in again."
-msgstr "เซสชันหมดอายุ โปรดเข้าสู่ระบบอีกครั้ง"
-
-#: app/htmx/qfc_admin/qfc_admin_routes.py:183
-#, python-format
-msgid "Could not load collaborators: %(exc)s"
-msgstr "ไม่สามารถโหลดผู้ร่วมงานได้: %(exc)s"
-
-#: app/htmx/qfc_admin/qfc_admin_routes.py:214
-msgid "Username is required."
-msgstr "ต้องระบุชื่อผู้ใช้"
-
-#: app/htmx/qfc_admin/qfc_admin_routes.py:268
-#, python-format
-msgid "Failed to remove collaborator: %(exc)s"
-msgstr "ลบผู้ร่วมงานไม่สำเร็จ: %(exc)s"
-
-#: app/htmx/qfc_admin/qfc_admin_routes.py:311
-#, python-format
-msgid "Failed to update collaborator: %(exc)s"
-msgstr "อัปเดตผู้ร่วมงานไม่สำเร็จ: %(exc)s"
-
-#: app/htmx/qfc_admin/qfc_admin_routes.py:338
-#, python-format
-msgid "Collaborator refresh failed: %(exc)s"
-msgstr "รีเฟรชผู้ร่วมงานไม่สำเร็จ: %(exc)s"
-
-#: app/htmx/qfc_admin/qfc_admin_templates.py:9
-msgid "Admin"
-msgstr "ผู้ดูแลระบบ"
-
-#: app/htmx/qfc_admin/qfc_admin_templates.py:10
-#: app/templates/project_details.html:200
-msgid "Manager"
-msgstr "ผู้จัดการ"
-
-#: app/htmx/qfc_admin/qfc_admin_templates.py:11
-msgid "Editor"
-msgstr "ผู้แก้ไข"
-
-#: app/htmx/qfc_admin/qfc_admin_templates.py:12
-msgid "Reporter"
-msgstr "ผู้รายงาน"
-
-#: app/htmx/qfc_admin/qfc_admin_templates.py:13
-msgid "Reader"
-msgstr "ผู้อ่าน"
-
-#: app/htmx/qfc_admin/qfc_admin_templates.py:51
-msgid "QFieldCloud Projects"
-msgstr "โครงการ QFieldCloud"
-
-#: app/htmx/qfc_admin/qfc_admin_templates.py:56
-msgid "Connected as"
-msgstr "เชื่อมต่อในชื่อ"
-
-#: app/htmx/qfc_admin/qfc_admin_templates.py:57
-msgid "to"
-msgstr "ไปยัง"
-
-#: app/htmx/qfc_admin/qfc_admin_templates.py:63
-msgid "Log Out"
-msgstr "ออกจากระบบ"
-
-#: app/htmx/qfc_admin/qfc_admin_templates.py:68
-msgid "No projects found."
-msgstr "ไม่พบโครงการ"
-
-#: app/htmx/qfc_admin/qfc_admin_templates.py:77
-msgid "Public"
-msgstr "สาธารณะ"
-
-#: app/htmx/qfc_admin/qfc_admin_templates.py:79
-msgid "Private"
-msgstr "ส่วนตัว"
-
-#: app/htmx/qfc_admin/qfc_admin_templates.py:93
-msgid "Manage"
-msgstr "จัดการ"
-
-#: app/htmx/qfc_admin/qfc_admin_templates.py:103
-msgid "Project"
-msgstr "โครงการ"
-
-#: app/htmx/qfc_admin/qfc_admin_templates.py:103
-msgid "Owner"
-msgstr "เจ้าของ"
-
-#: app/htmx/qfc_admin/qfc_admin_templates.py:103
-msgid "Visibility"
-msgstr "การมองเห็น"
-
-#: app/htmx/qfc_admin/qfc_admin_templates.py:103
-#: app/templates/project_details.html:186
-msgid "Description"
-msgstr "คำอธิบาย"
-
-#: app/htmx/qfc_admin/qfc_admin_templates.py:175
-msgid "Update"
-msgstr "อัปเดต"
-
-#: app/htmx/qfc_admin/qfc_admin_templates.py:178
-#: app/htmx/qfc_admin/qfc_admin_templates.py:185
-#: app/htmx/qfc_admin/qfc_admin_templates.py:193
-msgid "Remove"
-msgstr "ลบ"
-
-#: app/htmx/qfc_admin/qfc_admin_templates.py:183
-msgid "Remove Collaborator"
-msgstr "ลบผู้ร่วมงาน"
-
-#: app/htmx/qfc_admin/qfc_admin_templates.py:185
-msgid "from this project?"
-msgstr "ออกจากโครงการนี้หรือไม่"
-
-#: app/htmx/qfc_admin/qfc_admin_templates.py:189
-#: app/templates/new_project_custom.html:172
-#: app/templates/partials/project_details/setup_steps/step5_finalize.html:67
-#: app/templates/partials/project_details/setup_steps/step5_finalize.html:177
-msgid "Cancel"
-msgstr "ยกเลิก"
-
-#: app/htmx/qfc_admin/qfc_admin_templates.py:199
-msgid "User"
-msgstr "ผู้ใช้"
-
-#: app/htmx/qfc_admin/qfc_admin_templates.py:199
-msgid "Role"
-msgstr "บทบาท"
-
-#: app/htmx/qfc_admin/qfc_admin_templates.py:199
-msgid "Actions"
-msgstr "การดำเนินการ"
-
-#: app/htmx/qfc_admin/qfc_admin_templates.py:205
-msgid "No collaborators yet."
-msgstr "ยังไม่มีผู้ร่วมงาน"
-
-#: app/htmx/qfc_admin/qfc_admin_templates.py:218
-#: app/templates/partials/project_details/setup_steps/step5_finalize.html:91
-#: app/templates/partials/project_details/setup_steps/step5_finalize.html:97
-#: app/templates/partials/project_details/setup_steps/step5_finalize.html:140
-#: app/templates/qfc_admin.html:52
-msgid "Username"
-msgstr "ชื่อผู้ใช้"
-
-#: app/htmx/qfc_admin/qfc_admin_templates.py:228
-msgid "Add Collaborator"
-msgstr "เพิ่มผู้ร่วมงาน"
-
-#: app/htmx/qfc_admin/qfc_admin_templates.py:236
-msgid "Close"
-msgstr "ปิด"
-
-#: app/htmx/qfc_admin/qfc_admin_templates.py:243
-msgid "Collaborators"
-msgstr "ผู้ร่วมงาน"
-
-#: app/htmx/setup_steps/setup_step_extract_handlers.py:66
-#: app/htmx/setup_steps/setup_step_extract_handlers.py:150
-msgid "Data Extract"
-msgstr "ข้อมูลที่ดึงออก"
-
-#: app/htmx/setup_steps/setup_step_extract_handlers.py:78
+#: app/htmx/setup_steps/setup_step_extract_handlers.py:76
 #, python-format
 msgid "OSM data downloaded successfully! Found %(feature_count)s features."
 msgstr "ดาวน์โหลดข้อมูล OSM สำเร็จ พบ %(feature_count)s ฟีเจอร์"
 
-#: app/htmx/setup_steps/setup_step_extract_handlers.py:81
-#, python-format
+#: app/htmx/setup_steps/setup_step_extract_handlers.py:79
 msgid ""
-"Previewing %(feature_count)s features on map. Review the data below. If "
-"satisfied, click \"Accept Data Extract\" to save. Otherwise, try "
+"If this looks right, click \"Accept Data Extract\". Otherwise, try "
 "downloading again with different parameters."
 msgstr ""
-"กำลังแสดงตัวอย่าง %(feature_count)s ฟีเจอร์บนแผนที่ ตรวจสอบข้อมูลด้านล่าง"
-" หากพอใจให้คลิก \"Accept Data Extract\" เพื่อบันทึก "
-"มิฉะนั้นลองดาวน์โหลดอีกครั้งด้วยพารามิเตอร์อื่น"
+"หากถูกต้องแล้ว ให้คลิก \"ยอมรับข้อมูลที่ดึงออก\" "
+"มิฉะนั้นให้ลองดาวน์โหลดอีกครั้งด้วยพารามิเตอร์อื่น"
 
-#: app/htmx/setup_steps/setup_step_extract_handlers.py:111
-#: app/templates/partials/project_details/style_and_scripts.html:26
+#: app/htmx/setup_steps/setup_step_extract_handlers.py:112
+#: app/templates/partials/project_details/style_and_scripts.html:24
 msgid "Invalid file type. Please upload a .geojson or .json file."
 msgstr "ชนิดไฟล์ไม่ถูกต้อง โปรดอัปโหลดไฟล์ .geojson หรือ .json"
 
-#: app/htmx/setup_steps/setup_step_extract_handlers.py:134
-msgid "No valid geometries found in GeoJSON."
-msgstr "ไม่พบรูปทรงเรขาคณิตที่ใช้ได้ใน GeoJSON"
+#: app/htmx/setup_steps/setup_step_extract_handlers.py:126
+msgid "The file could not be read as GeoJSON."
+msgstr ""
 
-#: app/htmx/setup_steps/setup_step_extract_handlers.py:162
+#: app/htmx/setup_steps/setup_step_extract_handlers.py:145
 #, python-format
 msgid "✓ GeoJSON uploaded successfully! Found %(feature_count)s features."
 msgstr "✓ อัปโหลด GeoJSON สำเร็จ พบ %(feature_count)s ฟีเจอร์"
 
-#: app/htmx/setup_steps/setup_step_extract_handlers.py:165
-#, python-format
+#: app/htmx/setup_steps/setup_step_extract_handlers.py:148
 msgid ""
-"Previewing %(feature_count)s features on map. Review the data below. If "
-"satisfied, click \"Accept Data Extract\" to save. Otherwise, try "
+"If this looks right, click \"Accept Data Extract\". Otherwise, try "
 "uploading a different file."
 msgstr ""
-"กำลังแสดงตัวอย่าง %(feature_count)s ฟีเจอร์บนแผนที่ ตรวจสอบข้อมูลด้านล่าง"
-" หากพอใจให้คลิก \"Accept Data Extract\" เพื่อบันทึก "
-"มิฉะนั้นลองอัปโหลดไฟล์อื่น"
+"หากถูกต้องแล้ว ให้คลิก \"ยอมรับข้อมูลที่ดึงออก\" "
+"มิฉะนั้นให้ลองอัปโหลดไฟล์อื่น"
 
-#: app/htmx/setup_steps/setup_step_extract_handlers.py:195
-#: app/htmx/setup_steps/setup_step_extract_handlers.py:317
+#: app/htmx/setup_steps/setup_step_extract_handlers.py:181
+msgid "✓ Collect-new-data mode selected. You can continue."
+msgstr "✓ เลือกโหมดเก็บข้อมูลใหม่แล้ว คุณดำเนินการต่อได้"
+
+#: app/htmx/setup_steps/setup_step_extract_handlers.py:215
 msgid ""
 "No GeoJSON data found. Please download OSM data or upload a GeoJSON file "
 "first."
 msgstr "ไม่พบข้อมูล GeoJSON โปรดดาวน์โหลดข้อมูล OSM หรืออัปโหลดไฟล์ GeoJSON ก่อน"
 
-#: app/htmx/setup_steps/setup_step_extract_handlers.py:216
-#: app/htmx/setup_steps/setup_step_map_layers.py:27
-msgid "Project AOI"
-msgstr "AOI ของโครงการ"
-
-#: app/htmx/setup_steps/setup_step_extract_handlers.py:227
-#, python-format
-msgid "Data Extract (%(feature_count)s features)"
-msgstr "ข้อมูลที่ดึงออก (%(feature_count)s ฟีเจอร์)"
-
-#: app/htmx/setup_steps/setup_step_extract_handlers.py:244
-#, python-format
-msgid ""
-"Previewing %(feature_count)s data features on map. Review the data, then "
-"continue to the next step."
-msgstr ""
-"กำลังแสดงตัวอย่างฟีเจอร์ข้อมูล %(feature_count)s รายการบนแผนที่ "
-"ตรวจสอบข้อมูลแล้วไปยังขั้นตอนถัดไป"
+#: app/htmx/setup_steps/setup_step_extract_handlers.py:234
+msgid "✓ Data extract successfully saved! You can now continue to the Tasks step."
+msgstr "✓ บันทึกข้อมูลที่ดึงออกเรียบร้อยแล้ว! ตอนนี้คุณไปต่อที่ขั้นตอนงานได้"
 
 #: app/htmx/setup_steps/setup_step_extract_handlers.py:281
 msgid ""
-"✓ Collect-new-data mode selected. Task splitting is skipped and you can "
-"continue."
+"No data extract is staged. Please download OSM data or upload a GeoJSON "
+"file first."
 msgstr ""
-"✓ เลือกโหมดเก็บข้อมูลใหม่แล้ว "
-"ระบบจะข้ามการแบ่งงานและคุณสามารถดำเนินการต่อได้"
+"ยังไม่มีข้อมูลที่ดึงออกที่เตรียมไว้ โปรดดาวน์โหลดข้อมูล OSM "
+"หรืออัปโหลดไฟล์ GeoJSON ก่อน"
 
-#: app/htmx/setup_steps/setup_step_extract_handlers.py:336
-msgid ""
-"✓ Data extract successfully saved! You can now proceed to Step 4 (split "
-"tasks)."
-msgstr ""
-"✓ บันทึกการดึงข้อมูลสำเร็จแล้ว! ตอนนี้คุณสามารถไปยังขั้นตอนที่ 4 "
-"(แบ่งงาน) ได้"
-
-#: app/htmx/setup_steps/setup_step_extract_handlers.py:374
-msgid "No data extract provided."
-msgstr "ไม่ได้ระบุข้อมูลที่ดึงออก"
-
-#: app/htmx/setup_steps/setup_step_extract_handlers.py:381
-msgid "Invalid data extract format."
-msgstr "รูปแบบข้อมูลที่ดึงออกไม่ถูกต้อง"
-
-#: app/htmx/setup_steps/setup_step_extract_handlers.py:398
+#: app/htmx/setup_steps/setup_step_extract_handlers.py:296
 #, python-format
 msgid ""
 "✓ Data extract accepted! Saved %(feature_count)s features. Step 3 is now "
@@ -763,6 +423,10 @@ msgid ""
 msgstr ""
 "✓ ยอมรับข้อมูลที่ดึงแล้ว! บันทึกฟีเจอร์ %(feature_count)s รายการแล้ว "
 "ขั้นตอนที่ 3 เสร็จสมบูรณ์แล้ว"
+
+#: app/htmx/setup_steps/setup_step_extract_handlers.py:336
+msgid "Data extract discarded. Choose a data source above to try again."
+msgstr "ยกเลิกข้อมูลที่ดึงออกแล้ว เลือกแหล่งข้อมูลด้านบนเพื่อลองอีกครั้ง"
 
 #: app/htmx/setup_steps/setup_step_extract_helpers.py:42
 msgid "Invalid GeoJSON data in request. Please try uploading again."
@@ -772,11 +436,11 @@ msgstr "ข้อมูล GeoJSON ในคำขอไม่ถูกต้อ
 msgid "Error reading GeoJSON data from request."
 msgstr "เกิดข้อผิดพลาดในการอ่านข้อมูล GeoJSON จากคำขอ"
 
-#: app/htmx/setup_steps/setup_step_finalize_routes.py:95
+#: app/htmx/setup_steps/setup_step_finalize_routes.py:92
 msgid "Project mapping app is not configured for finalisation."
 msgstr "ยังไม่ได้กำหนดค่าแอปทำแผนที่ของโปรเจกต์สำหรับการสรุปขั้นสุดท้าย"
 
-#: app/htmx/setup_steps/setup_step_finalize_routes.py:133
+#: app/htmx/setup_steps/setup_step_finalize_routes.py:130
 msgid ""
 "Provide ODK URL, username, and password (all 3), or leave them all blank "
 "to use server defaults."
@@ -784,56 +448,11 @@ msgstr ""
 "ระบุ ODK URL ชื่อผู้ใช้ และรหัสผ่าน (ทั้ง 3 รายการ) "
 "หรือเว้นว่างทั้งหมดเพื่อใช้ค่าเริ่มต้นของเซิร์ฟเวอร์"
 
-#: app/htmx/setup_steps/setup_step_map_layers.py:39
-#, python-format
-msgid "Data Extract (%(data_feature_count)s features)"
-msgstr "ข้อมูลที่ดึงออก (%(data_feature_count)s ฟีเจอร์)"
-
-#: app/htmx/setup_steps/setup_step_map_layers.py:52
-#, python-format
-msgid "Task Boundaries (%(task_count)s tasks)"
-msgstr "ขอบเขตงาน (%(task_count)s งาน)"
-
-#: app/htmx/setup_steps/setup_step_map_layers.py:61
-msgid "Task ID"
-msgstr "รหัสงาน"
-
-#: app/htmx/setup_steps/setup_step_map_layers.py:62
-msgid "Building Count"
-msgstr "จำนวนอาคาร"
-
-#: app/htmx/setup_steps/setup_step_map_layers.py:81
-msgid ""
-"No task boundaries found. Please split the project into tasks first using"
-" the \"Split AOI\" button above."
-msgstr "ไม่พบขอบเขตงาน โปรดแบ่งโครงการเป็นงานก่อนโดยใช้ปุ่ม \"Split AOI\" ด้านบน"
-
-#: app/htmx/setup_steps/setup_step_map_layers.py:132
-#, python-format
-msgid ""
-"✓ AOI split successfully! Generated %(task_count)s task areas using "
-"%(algorithm)s."
-msgstr ""
-"✓ แบ่ง AOI สำเร็จแล้ว สร้างพื้นที่งาน %(task_count)s พื้นที่โดยใช้ "
-"%(algorithm)s"
-
-#: app/htmx/setup_steps/setup_step_map_layers.py:139
-#, python-format
-msgid ""
-"Previewing %(task_count)s task boundaries%(data_extract_info)s. Review "
-"the results below. If satisfied, click \"Accept Task Choices\" to save. "
-"Otherwise, adjust parameters above and click \"Split Again\" to "
-"regenerate."
-msgstr ""
-"กำลังแสดงตัวอย่างขอบเขตงาน %(task_count)s รายการ%(data_extract_info)s "
-"ตรวจสอบผลลัพธ์ด้านล่าง หากพอใจให้คลิก \"Accept Task Choices\" เพื่อบันทึก"
-" มิฉะนั้นให้ปรับพารามิเตอร์ด้านบนแล้วคลิก \"Split Again\" เพื่อสร้างใหม่"
-
-#: app/htmx/setup_steps/setup_step_responses.py:85
+#: app/htmx/setup_steps/setup_step_responses.py:83
 msgid "An unexpected error occurred"
 msgstr "เกิดข้อผิดพลาดที่ไม่คาดคิด"
 
-#: app/htmx/setup_steps/setup_step_responses.py:160
+#: app/htmx/setup_steps/setup_step_responses.py:158
 msgid ""
 "Project finalisation failed. Please check your settings and try again. If"
 " it continues, send the technical details below to your instance "
@@ -843,63 +462,29 @@ msgstr ""
 "หากยังเกิดปัญหา "
 "โปรดส่งรายละเอียดทางเทคนิคด้านล่างให้ผู้ดูแลระบบหรือทีมสนับสนุนของคุณ"
 
-#: app/htmx/setup_steps/setup_step_split_routes.py:99
-msgid ""
-"No data extract found. Please download OSM data or upload a GeoJSON file "
-"first."
-msgstr "ไม่พบข้อมูลที่ดึงออก โปรดดาวน์โหลดข้อมูล OSM หรืออัปโหลดไฟล์ GeoJSON ก่อน"
+#: app/htmx/setup_steps/setup_step_validate_routes.py:58
+msgid "Could not reach Tasking Manager. Please try again later."
+msgstr "ติดต่อ Tasking Manager ไม่ได้ โปรดลองอีกครั้งในภายหลัง"
 
-#: app/htmx/setup_steps/setup_step_split_routes.py:130
+#: app/htmx/setup_steps/setup_step_validate_routes.py:63
 #, python-format
-msgid ""
-"Previewing whole AOI (no splitting) with %(data_feature_count)s data "
-"features. The entire AOI will be used as a single task."
-msgstr ""
-"กำลังแสดงตัวอย่าง AOI ทั้งหมด (ไม่แบ่ง) พร้อมฟีเจอร์ข้อมูล "
-"%(data_feature_count)s รายการ โดยจะใช้ AOI ทั้งหมดเป็นงานเดียว"
+msgid "Tasking Manager project %(id)s was not found."
+msgstr "ไม่พบโครงการ %(id)s ใน Tasking Manager"
 
-#: app/htmx/setup_steps/setup_step_split_routes.py:137
+#: app/htmx/setup_steps/setup_step_validate_routes.py:68
 #, python-format
-msgid ""
-"Previewing %(task_count)s task boundaries and %(data_feature_count)s data"
-" features together."
+msgid "Tasking Manager returned an error (HTTP %(status)s)."
+msgstr "Tasking Manager ส่งข้อผิดพลาดกลับมา (HTTP %(status)s)"
+
+#: app/htmx/setup_steps/setup_step_validate_routes.py:81
+msgid "Tasking Manager returned an invalid response."
+msgstr "Tasking Manager ส่งการตอบกลับที่ไม่ถูกต้อง"
+
+#: app/htmx/setup_steps/setup_step_validate_routes.py:101
+msgid "The project area contains invalid geometry. Please fix it and retry."
 msgstr ""
-"กำลังแสดงตัวอย่างขอบเขตงาน %(task_count)s รายการและฟีเจอร์ข้อมูล "
-"%(data_feature_count)s รายการร่วมกัน"
 
-#: app/htmx/setup_steps/setup_step_split_routes.py:190
-msgid "Project outline not found. Cannot skip task splitting."
-msgstr "ไม่พบขอบเขตโครงการ จึงไม่สามารถข้ามการแบ่งงานได้"
-
-#: app/htmx/setup_steps/setup_step_split_routes.py:215
-msgid ""
-"✓ Task splitting skipped. The whole AOI will be used as a single task. "
-"You can proceed to Step 5."
-msgstr ""
-"✓ ข้ามการแบ่งงานแล้ว โดยจะใช้ AOI ทั้งหมดเป็นงานเดียว "
-"คุณสามารถไปยังขั้นตอนที่ 5 ได้"
-
-#: app/htmx/setup_steps/setup_step_split_routes.py:270
-msgid "Please select a splitting option."
-msgstr "โปรดเลือกตัวเลือกการแบ่งงาน"
-
-#: app/htmx/setup_steps/setup_step_split_routes.py:294
-msgid "✓ Task splitting is not required for this project setup."
-msgstr "✓ การตั้งค่าโครงการนี้ไม่จำเป็นต้องแบ่งงาน"
-
-#: app/htmx/setup_steps/setup_step_split_routes.py:344
-msgid "No task areas data provided."
-msgstr "ไม่ได้ระบุข้อมูลพื้นที่งาน"
-
-#: app/htmx/setup_steps/setup_step_split_routes.py:348
-msgid "Invalid task areas data format."
-msgstr "รูปแบบข้อมูลพื้นที่งานไม่ถูกต้อง"
-
-#: app/htmx/setup_steps/setup_step_split_routes.py:371
-msgid "✓ Split tasks saved successfully"
-msgstr "✓ บันทึกการแบ่งงานสำเร็จ"
-
-#: app/htmx/setup_steps/setup_step_validate_routes.py:47
+#: app/htmx/setup_steps/setup_step_validate_routes.py:118
 #, python-format
 msgid ""
 "Area is %(area_km2)s km², which exceeds the %(area_limit)s km² limit. "
@@ -908,7 +493,16 @@ msgstr ""
 "พื้นที่คือ %(area_km2)s km² ซึ่งเกินขีดจำกัด %(area_limit)s km² "
 "โปรดลดพื้นที่โปรเจกต์ของคุณ"
 
-#: app/htmx/setup_steps/setup_step_validate_routes.py:52
+#: app/htmx/setup_steps/setup_step_validate_routes.py:123
+#, python-format
+msgid ""
+"Area is %(area_km2)s km², over %(area_large)s km². Projects this large "
+"will likely fail to download OSM data, generate basemaps or split into "
+"tasks. Use them only for very sparse data collection, with your own "
+"uploaded data extract."
+msgstr ""
+
+#: app/htmx/setup_steps/setup_step_validate_routes.py:130
 #, python-format
 msgid ""
 "Area is %(area_km2)s km². Large areas (>%(area_warn)s km²) may take "
@@ -917,43 +511,165 @@ msgstr ""
 "พื้นที่คือ %(area_km2)s km² พื้นที่ขนาดใหญ่ (>%(area_warn)s km²) "
 "อาจใช้เวลาประมวลผลนานขึ้น"
 
-#: app/htmx/setup_steps/setup_step_validate_routes.py:77
+#: app/htmx/setup_steps/setup_step_validate_routes.py:155
 msgid "GeoJSON is required"
 msgstr "จำเป็นต้องมี GeoJSON"
 
-#: app/htmx/setup_steps/setup_step_validate_routes.py:87
-msgid "No polygon geometries found. Project area must be a polygon."
-msgstr "ไม่พบรูปทรงแบบหลายเหลี่ยม พื้นที่โครงการต้องเป็นรูปหลายเหลี่ยม"
+#: app/htmx/setup_steps/setup_step_validate_routes.py:205
+msgid "Tasking Manager project ID must be a positive integer."
+msgstr "รหัสโครงการ Tasking Manager ต้องเป็นจำนวนเต็มบวก"
 
-#: app/projects/project_crud.py:136
+#: app/projects/data_extract_services.py:204
 msgid "Selected area is too large. Please select an area smaller than 200 km²."
 msgstr "พื้นที่ที่เลือกใหญ่เกินไป โปรดเลือกพื้นที่ที่เล็กกว่า 200 km²"
 
-#: app/projects/project_crud.py:147
+#: app/projects/data_extract_services.py:211
 msgid "Failed to generate data extract from the raw data API."
 msgstr "ไม่สามารถสร้างการแยกข้อมูลจาก API ข้อมูลดิบ"
 
-#: app/projects/project_crud.py:901
+#: app/projects/mapping_apps.py:53
+msgid "GIS mapping app for Android and iOS, with our simple task plugin."
+msgstr "แอปทำแผนที่ GIS สำหรับ Android และ iOS พร้อมปลั๊กอินงานแบบง่ายของเรา"
+
+#: app/projects/mapping_apps.py:54
+msgid "Drawing and editing geometry, detailed surveys"
+msgstr "การวาดและแก้ไขรูปเรขาคณิต การสำรวจอย่างละเอียด"
+
+#: app/projects/mapping_apps.py:62
+msgid "Form-based survey app for Android."
+msgstr "แอปสำรวจแบบฟอร์มสำหรับ Android"
+
+#: app/projects/mapping_apps.py:63
+msgid "Form-heavy surveys, simple phones"
+msgstr "การสำรวจที่ใช้แบบฟอร์มมาก โทรศัพท์แบบพื้นฐาน"
+
+#: app/projects/mapping_apps.py:71
+msgid "Fast OpenStreetMap editor for shops, amenities and entrances."
+msgstr ""
+"ตัวแก้ไข OpenStreetMap ที่รวดเร็วสำหรับร้านค้า สิ่งอำนวยความสะดวก "
+"และทางเข้า"
+
+#: app/projects/mapping_apps.py:72
+msgid "Updating existing OSM buildings and points of interest"
+msgstr "การอัปเดตอาคารและจุดสนใจที่มีอยู่ใน OSM"
+
+#: app/projects/mapping_apps.py:80
+msgid "Answer simple quests to complete OpenStreetMap data."
+msgstr "ตอบภารกิจง่าย ๆ เพื่อเติมข้อมูล OpenStreetMap ให้สมบูรณ์"
+
+#: app/projects/mapping_apps.py:81
+msgid "Quick OSM attribute quests on roads and points of interest"
+msgstr "ภารกิจคุณลักษณะ OSM แบบรวดเร็วบนถนนและจุดสนใจ"
+
+#: app/projects/mapping_apps.py:89
+msgid "Offline-first mapping for communities and territories."
+msgstr "การทำแผนที่แบบออฟไลน์เป็นหลักสำหรับชุมชนและอาณาเขต"
+
+#: app/projects/mapping_apps.py:90
+msgid "Offline, community-led mapping"
+msgstr "การทำแผนที่แบบออฟไลน์ที่นำโดยชุมชน"
+
+#: app/projects/mapping_apps.py:98
+msgid "Offline maps and navigation, with OSM editing."
+msgstr "แผนที่ออฟไลน์และการนำทาง พร้อมการแก้ไข OSM"
+
+#: app/projects/mapping_apps.py:99
+msgid "Navigating to tasks, editing OSM points"
+msgstr "การนำทางไปยังงาน การแก้ไขจุด OSM"
+
+#: app/projects/mapping_apps.py:107
+msgid "Open street-level imagery, captured with any camera."
+msgstr "ภาพระดับถนนแบบเปิด ถ่ายด้วยกล้องใดก็ได้"
+
+#: app/projects/mapping_apps.py:108
+msgid "Street-level imagery along roads"
+msgstr "ภาพระดับถนนตามแนวถนน"
+
+#: app/projects/mapping_apps.py:116
+msgid "Print paper maps, sketch on them, scan them back."
+msgstr "พิมพ์แผนที่กระดาษ วาดลงบนแผนที่ แล้วสแกนกลับเข้ามา"
+
+#: app/projects/mapping_apps.py:117
+msgid "Paper maps and sketch mapping"
+msgstr "แผนที่กระดาษและการทำแผนที่แบบร่าง"
+
+#: app/projects/mapping_apps.py:125
+msgid "Turn locations shared in chat apps into a map."
+msgstr "เปลี่ยนตำแหน่งที่แชร์ในแอปแชทให้เป็นแผนที่"
+
+#: app/projects/mapping_apps.py:126
+msgid "Location sharing from chat apps"
+msgstr "การแชร์ตำแหน่งจากแอปแชท"
+
+#: app/projects/mapping_apps.py:130
+msgid "Other app"
+msgstr "แอปอื่น"
+
+#: app/projects/mapping_apps.py:134
+msgid "Any other app. Share the tasks as files and links."
+msgstr "แอปอื่นใดก็ได้ แชร์งานเป็นไฟล์และลิงก์"
+
+#: app/projects/mapping_apps.py:135
+msgid "Any app"
+msgstr "แอปใดก็ได้"
+
+#: app/projects/mapping_apps.py:162
+msgid ""
+"Not for OpenStreetMap: QField for map-based capture and editing, or ODK "
+"for form-heavy surveys."
+msgstr ""
+"ไม่ใช่สำหรับ OpenStreetMap: QField สำหรับการเก็บและแก้ไขข้อมูลบนแผนที่ "
+"หรือ ODK สำหรับการสำรวจที่ใช้แบบฟอร์มมาก"
+
+#: app/projects/mapping_apps.py:167
+msgid "Poorly mapped: QField lets mappers draw the missing geometry."
+msgstr "ยังทำแผนที่ไม่ครบ: QField ช่วยให้ผู้ทำแผนที่วาดรูปเรขาคณิตที่ขาดหายไปได้"
+
+#: app/projects/mapping_apps.py:171
+msgid ""
+"Already mapped: Every Door is the quickest way to update buildings and "
+"points of interest."
+msgstr ""
+"ทำแผนที่ไว้แล้ว: Every Door "
+"เป็นวิธีที่เร็วที่สุดในการอัปเดตอาคารและจุดสนใจ"
+
+#: app/projects/mapping_apps.py:176
+msgid ""
+"Already mapped: StreetComplete for road details, or Panoramax for street-"
+"level imagery."
+msgstr ""
+"ทำแผนที่ไว้แล้ว: StreetComplete สำหรับรายละเอียดถนน หรือ Panoramax "
+"สำหรับภาพระดับถนน"
+
+#: app/projects/mapping_apps.py:179
+msgid "QField handles any kind of feature."
+msgstr "QField รองรับฟีเจอร์ทุกประเภท"
+
+#: app/projects/project_crud.py:130
+msgid "This job was interrupted. Please try again."
+msgstr "งานนี้ถูกขัดจังหวะ โปรดลองอีกครั้ง"
+
+#: app/projects/project_crud.py:611
 msgid "QField project ID not found."
 msgstr "ไม่พบโครงการ"
 
-#: app/projects/project_crud.py:934
+#: app/projects/project_crud.py:628
 msgid "Project name not found."
 msgstr "ไม่พบโครงการ"
 
-#: app/projects/project_crud.py:941
+#: app/projects/project_crud.py:632
 msgid "ODK project ID not found."
 msgstr "ไม่พบโครงการ"
 
-#: app/projects/project_crud.py:950
+#: app/projects/project_crud.py:638
 msgid "Appuser token not found."
 msgstr "ไม่พบโครงการ"
 
-#: app/projects/project_crud.py:967
+#: app/projects/project_crud.py:652
 msgid "Failed to generate QR code."
 msgstr "โหลดแบบฟอร์มแม่แบบไม่สำเร็จ"
 
-#: app/projects/project_services.py:75
+#: app/projects/project_services.py:74
 msgid ""
 "This project was created with a simplified workflow in FieldTM and is "
 "made to collect building data to enhance OpenStreetMap."
@@ -961,57 +677,97 @@ msgstr ""
 "โครงการนี้ถูกสร้างด้วยเวิร์กโฟลว์แบบง่ายใน FieldTM "
 "และออกแบบมาเพื่อเก็บข้อมูลอาคารเพื่อปรับปรุง OpenStreetMap"
 
-#: app/projects/project_services.py:82
+#: app/projects/project_services.py:81
 msgid "Unnamed Area"
 msgstr "พื้นที่ไม่มีชื่อ"
 
-#: app/projects/project_services.py:95
+#: app/projects/project_services.py:94
 #, python-brace-format
 msgid "Area {latitude:.4f}_{longitude:.4f}"
 msgstr "พื้นที่ {latitude:.4f}_{longitude:.4f}"
 
-#: app/projects/project_services.py:408
+#: app/projects/project_services.py:299
 #, python-brace-format
 msgid "{location} OSM Buildings"
 msgstr "{location} OSM Buildings"
 
-#: app/qfield/qfield_crud.py:166
-msgid "Project outline is missing or has no geometry."
-msgstr "ขาดหายไปหรือไม่มีรูปทรงเรขาคณิต"
+#: app/projects/project_services.py:662
+msgid "No submissions found yet."
+msgstr ""
 
-#: app/qfield/qfield_crud.py:172
-msgid "Project outline geometry has no coordinates."
-msgstr "เรขาคณิตโครงร่างของโครงการไม่มีพิกัด"
+#: app/projects/project_services.py:666
+msgid "Export is only available for ODK and QField projects."
+msgstr ""
 
-#: app/qfield/qfield_crud.py:476
-msgid "Project outline is required for QField project creation."
-msgstr "✓ การตั้งค่าโครงการนี้ไม่จำเป็นต้องแบ่งงาน"
+#: app/projects/task_plan.py:32
+#, python-format
+msgid "Values must be %(max_length)s characters or fewer."
+msgstr "ค่าต้องมีความยาวไม่เกิน %(max_length)s อักขระ"
 
-#: app/qfield/qfield_crud.py:481
-msgid "XLSForm is required for QField project creation."
-msgstr "XLSForm จำเป็นสำหรับการสร้างโปรเจ็กต์ QField"
+#: app/projects/task_plan.py:45
+msgid "Group labels may only contain letters, numbers, hyphens and underscores."
+msgstr "ป้ายกลุ่มต้องมีเฉพาะตัวอักษร ตัวเลข ขีดกลาง และขีดล่าง"
 
-#: app/qfield/qfield_crud.py:498
-msgid "Failed to modify XLSForm for QField."
-msgstr "ไม่สามารถแก้ไข XLSForm สำหรับ QField"
+#: app/projects/task_plan.py:62
+msgid "Colours must be hex values such as #d63f3f."
+msgstr "สีต้องเป็นค่าเลขฐานสิบหก เช่น #d63f3f"
 
-#: app/qfield/qfield_crud.py:547
+#: app/projects/task_plan.py:113
+#, python-format
+msgid "Task %(number)s must be a Polygon with WGS84 coordinates."
+msgstr "งาน %(number)s ต้องเป็นรูปหลายเหลี่ยมที่ใช้พิกัด WGS84"
+
+#: app/projects/task_plan.py:123
+#, python-format
+msgid "Task %(number)s: %(error)s"
+msgstr "งาน %(number)s: %(error)s"
+
+#: app/projects/task_plan.py:144
+msgid "A task plan must be a GeoJSON FeatureCollection."
+msgstr "แผนงานต้องเป็น GeoJSON FeatureCollection"
+
+#: app/projects/task_plan.py:146
+msgid "The task plan has no tasks."
+msgstr "แผนงานไม่มีงาน"
+
+#: app/projects/task_plan.py:149
+#, python-format
+msgid "A task plan can have at most %(max_tasks)s tasks."
+msgstr "แผนงานหนึ่งมีงานได้สูงสุด %(max_tasks)s งาน"
+
+#: app/projects/task_sync.py:185
+msgid "Task areas changed. Confirm the reset to re-sync the tasks."
+msgstr "พื้นที่งานเปลี่ยนไป ยืนยันการรีเซ็ตเพื่อซิงค์งานใหม่"
+
+#: app/qfield/qfield_crud.py:386
 msgid "QGIS wrapper completed but wrote no output files."
 msgstr "QGIS เสร็จสมบูรณ์ แต่ไม่มีการเขียนไฟล์เอาต์พุต"
 
-#: app/qfield/qfield_crud.py:559
+#: app/qfield/qfield_crud.py:395
 msgid "QGIS wrapper completed but no .qgz file in output."
 msgstr "QGIS wrapper เสร็จสมบูรณ์ แต่ไม่มีไฟล์ .qgz ในเอาต์พุต"
 
-#: app/qfield/qfield_crud.py:590
+#: app/qfield/qfield_crud.py:416
+msgid "Project outline is required for QField project creation."
+msgstr "✓ การตั้งค่าโครงการนี้ไม่จำเป็นต้องแบ่งงาน"
+
+#: app/qfield/qfield_crud.py:419
+msgid "XLSForm is required for QField project creation."
+msgstr "XLSForm จำเป็นสำหรับการสร้างโปรเจ็กต์ QField"
+
+#: app/qfield/qfield_crud.py:428
+msgid "Failed to modify XLSForm for QField."
+msgstr "ไม่สามารถแก้ไข XLSForm สำหรับ QField"
+
+#: app/qfield/qfield_crud.py:496
 msgid "QField project ID is missing; cannot attach basemap."
 msgstr "QField หายไป ไม่สามารถแนบแผนที่ฐานได้"
 
-#: app/qfield/qfield_crud.py:627
+#: app/qfield/qfield_crud.py:532
 msgid "Basemap attach completed but produced no project files."
 msgstr "แผนที่ฐานถูกแนบเข้ากับโปรเจ็กต์ QField แล้ว"
 
-#: app/qfield/qfield_crud.py:813
+#: app/qfield/qfield_crud.py:716
 #, python-format
 msgid ""
 "QFieldCloud did not finish processing the project file after %(attempts)d"
@@ -1020,231 +776,218 @@ msgstr ""
 "QFieldCloud ยังประมวลผลไฟล์โปรเจกต์ไม่เสร็จหลังจากลอง %(attempts)d ครั้ง "
 "(สถานะล่าสุด: %(status)s)"
 
-#: app/qfield/qfield_crud.py:871 app/qfield/qfield_crud.py:885
+#: app/qfield/qfield_crud.py:769 app/qfield/qfield_crud.py:779
 #, python-format
 msgid "QGIS project generation failed: %(error)s"
 msgstr "QGIS ล้มเหลว: %(error)s"
 
-#: app/qfield/qfield_crud.py:878
+#: app/qfield/qfield_crud.py:774
 msgid "QGIS wrapper returned invalid JSON."
 msgstr "QGIS ส่งคืน JSON ที่ไม่ถูกต้อง"
 
-#: app/qfield/qfield_crud.py:902
+#: app/qfield/qfield_crud.py:793
 #, python-format
 msgid "Failed to download basemap MBTiles for upload (HTTP %(status)s)."
 msgstr "ไม่สามารถดาวน์โหลดแผนที่ฐาน MBTiles สำหรับการอัปโหลด (HTTP %(status)s)"
 
-#: app/qfield/qfield_crud.py:917
+#: app/qfield/qfield_crud.py:803
 msgid "Downloaded basemap MBTiles is empty."
 msgstr "ดาวน์โหลดรหัส QR"
 
-#: app/qfield/qfield_crud.py:1044
+#: app/qfield/qfield_crud.py:876
 #, python-format
 msgid "Failed to upload files to QFieldCloud: %(error)s"
 msgstr "ไม่สามารถอัปโหลดไฟล์ไปยัง QFieldCloud: %(error)s"
 
-#: app/qfield/qfield_crud.py:1218 app/qfield/qfield_crud.py:1380
-#, python-format
-msgid "User '%(username)s' does not exist on QFieldCloud."
-msgstr "'%(username)s' ไม่มีอยู่ใน QFieldCloud"
-
-#: app/qfield/qfield_crud.py:1338
-#, python-format
-msgid "QFieldCloud project '%(project_id)s' not found."
-msgstr "ไม่พบโครงการ (%(project_id)s)"
-
-#: app/qfield/qfield_crud.py:1362
-#, python-format
-msgid ""
-"Project belongs to organization '%(owner)s'. Could not add '%(username)s'"
-" to the organization: %(error)s"
-msgstr ""
-"เป็นขององค์กร '%(owner)s' ไม่สามารถเพิ่ม '%(username)s' ให้กับองค์กร: "
-"%(error)s"
-
-#: app/qfield/qfield_crud.py:1387
-#, python-format
-msgid "User '%(username)s' is already a collaborator on this project."
-msgstr "ผู้ใช้ '%(username)s' เป็นผู้ร่วมงานในโครงการนี้อยู่แล้ว"
-
-#: app/qfield/qfield_crud.py:1428
+#: app/qfield/qfield_crud.py:988
 msgid "QFieldCloud credentials are invalid."
 msgstr "✓ ข้อมูลรับรองถูกต้อง"
 
-#: app/qfield/qfield_crud.py:1497
+#: app/qfield/qfield_crud.py:1017
 msgid "This project is not linked to a QFieldCloud project."
 msgstr "โปรเจ็กต์นี้ไม่ได้ลิงก์กับโปรเจ็กต์ QFieldCloud"
 
-#: app/qfield/qfield_crud.py:1504
+#: app/qfield/qfield_crud.py:1022
 msgid "QFIELDCLOUD_QGIS_URL is not configured."
 msgstr "QFIELDCLOUD_QGIS_URL ไม่ได้ถูกกำหนดค่า"
 
-#: app/qfield/qfield_crud.py:1534
+#: app/qfield/qfield_crud.py:1049
 msgid "No GeoPackage files were found in the QFieldCloud package."
 msgstr "ไม่พบไฟล์ GeoPackage ในแพ็คเกจ QFieldCloud"
 
-#: app/qfield/qfield_crud.py:1556
+#: app/qfield/qfield_crud.py:1066
 msgid ""
 "No survey data found in the QFieldCloud package. Mappers may not have "
 "submitted any responses yet."
-msgstr "ไม่พบข้อมูลการสำรวจในแพ็คเกจ QFieldCloud ผู้ทำแผนที่อาจยังไม่ได้ส่งคำตอบใดๆ"
+msgstr ""
+"ไม่พบข้อมูลการสำรวจในแพ็คเกจ QFieldCloud "
+"ผู้ทำแผนที่อาจยังไม่ได้ส่งคำตอบใดๆ"
 
-#: app/qfield/qfield_crud.py:1579
+#: app/qfield/qfield_crud.py:1087
 msgid "QFieldCloud did not return a package job id."
 msgstr "QFieldCloud ไม่ได้ส่งคืนรหัสงานแพ็คเกจ"
 
-#: app/qfield/qfield_crud.py:1596
+#: app/qfield/qfield_crud.py:1101
 msgid "QFieldCloud failed to package the project."
 msgstr "QFieldCloud ล้มเหลวในการทำแพ็กเกจโปรเจ็กต์"
 
-#: app/qfield/qfield_crud.py:1602
+#: app/qfield/qfield_crud.py:1105
 #, python-format
 msgid ""
 "Timed out waiting for QFieldCloud to package the project (last status: "
 "%(status)s)."
 msgstr "หมดเวลารอให้ QFieldCloud ทำแพ็กเกจโปรเจ็กต์ (สถานะสุดท้าย: %(status)s)"
 
-#: app/qfield/qfield_crud.py:1626
+#: app/qfield/qfield_crud.py:1124
 #, python-format
 msgid "GeoPackage conversion failed: %(error)s"
 msgstr "การแปลง GeoPackage ล้มเหลว: %(error)s"
 
-#: app/qfield/qfield_crud.py:1633
+#: app/qfield/qfield_crud.py:1130
 msgid "QGIS wrapper returned invalid JSON for /export."
 msgstr "wrapper ของ QGIS ส่งคืน JSON ที่ไม่ถูกต้องสำหรับ /export"
 
-#: app/templates/home.html:13
-msgid "Filters"
-msgstr "ตัวกรอง"
+#: app/templates/home.html:4 app/templates/layout.html:286
+msgid "Projects"
+msgstr "โครงการ"
 
-#: app/templates/home.html:17
-msgid "All projects"
-msgstr "ทุกโครงการ"
-
-#: app/templates/home.html:17
-msgid "Draft"
-msgstr "ฉบับร่าง"
-
-#: app/templates/home.html:18
-msgid "Published"
-msgstr "เผยแพร่แล้ว"
-
-#: app/templates/home.html:18
-msgid "Completed"
-msgstr "เสร็จสิ้น"
-
-#: app/templates/home.html:18
-msgid "Archived"
-msgstr "เก็บถาวร"
-
-#: app/templates/home.html:21
-msgid "Project Status"
-msgstr "สถานะโครงการ"
-
-#: app/templates/home.html:35
-msgid "Newest first"
-msgstr "ใหม่สุดก่อน"
-
-#: app/templates/home.html:35
-msgid "Oldest first"
-msgstr "เก่าสุดก่อน"
-
-#: app/templates/home.html:36
-msgid "Name (A-Z)"
-msgstr "ชื่อ (A-Z)"
-
-#: app/templates/home.html:36
-msgid "Name (Z-A)"
-msgstr "ชื่อ (Z-A)"
-
-#: app/templates/home.html:38
-msgid "Sort By"
-msgstr "เรียงตาม"
-
-#: app/templates/home.html:52
-msgid "Search"
-msgstr "ค้นหา"
-
-#: app/templates/home.html:58
-msgid "Search projects…"
-msgstr "ค้นหาโครงการ…"
-
-#: app/templates/home.html:68 app/templates/landing.html:503
-#: app/templates/layout.html:282 app/templates/new_project_chooser.html:1
-#: app/templates/new_project_simple.html:43
+#: app/templates/home.html:7 app/templates/landing.html:472
+#: app/templates/new_project_chooser.html:1
+#: app/templates/new_project_simple.html:42
 msgid "Create Project"
 msgstr "สร้างโครงการ"
 
-#: app/templates/home.html:69
-msgid "+ New"
-msgstr "+ ใหม่"
+#: app/templates/home.html:11
+msgid "All projects"
+msgstr "ทุกโครงการ"
 
-#: app/templates/home.html:74
+#: app/templates/home.html:11
+msgid "Draft"
+msgstr "ฉบับร่าง"
+
+#: app/templates/home.html:12
+msgid "Published"
+msgstr "เผยแพร่แล้ว"
+
+#: app/templates/home.html:12
+msgid "Completed"
+msgstr "เสร็จสิ้น"
+
+#: app/templates/home.html:12
+msgid "Archived"
+msgstr "เก็บถาวร"
+
+#: app/templates/home.html:13
+msgid "Newest first"
+msgstr "ใหม่สุดก่อน"
+
+#: app/templates/home.html:13
+msgid "Oldest first"
+msgstr "เก่าสุดก่อน"
+
+#: app/templates/home.html:14
+msgid "Name (A-Z)"
+msgstr "ชื่อ (A-Z)"
+
+#: app/templates/home.html:14
+msgid "Name (Z-A)"
+msgstr "ชื่อ (Z-A)"
+
+#: app/templates/home.html:20
+msgid "Project Status"
+msgstr "สถานะโครงการ"
+
+#: app/templates/home.html:31
+msgid "Sort By"
+msgstr "เรียงตาม"
+
+#: app/templates/home.html:43
+msgid "Search"
+msgstr "ค้นหา"
+
+#: app/templates/home.html:44
+msgid "Search projects…"
+msgstr "ค้นหาโครงการ…"
+
+#: app/templates/home.html:53
 #, python-format
 msgid "Showing %(count)s project"
 msgid_plural "Showing %(count)s projects"
 msgstr[0] "แสดง %(count)s โปรเจกต์"
 msgstr[1] "แสดง %(count)s โปรเจกต์"
 
-#: app/templates/home.html:75
+#: app/templates/home.html:54
 #, python-format
 msgid "in %(status)s"
 msgstr "ในสถานะ %(status)s"
 
-#: app/templates/home.html:76
+#: app/templates/home.html:55
 #, python-format
 msgid ""
 "matching\n"
-"      \"%(query)s\""
+"    \"%(query)s\""
 msgstr "ที่ตรงกับ \"%(query)s\""
 
-#: app/templates/home.html:93
+#: app/templates/home.html:70
 msgid "Private Project"
 msgstr "โครงการส่วนตัว"
 
-#: app/templates/home.html:117 app/templates/project_details.html:33
+#: app/templates/home.html:85 app/templates/project_details.html:22
 msgid "Unnamed Project"
 msgstr "โครงการไม่มีชื่อ"
 
-#: app/templates/home.html:126
+#: app/templates/home.html:90
 msgid "Location:"
 msgstr "ตำแหน่ง:"
 
-#: app/templates/home.html:145
+#: app/templates/home.html:106
 msgid "Created:"
 msgstr "สร้างเมื่อ:"
 
-#: app/templates/home.html:146
-msgid "N/A"
-msgstr "ไม่มีข้อมูล"
+#: app/templates/home.html:117
+msgid "Project pages"
+msgstr "หน้าโครงการ"
 
-#: app/templates/home.html:156
+#: app/templates/home.html:121
+msgid "Previous"
+msgstr "ก่อนหน้า"
+
+#: app/templates/home.html:124
+#, python-format
+msgid "Page %(page)s"
+msgstr "หน้า %(page)s"
+
+#: app/templates/home.html:127
+msgid "Next"
+msgstr "ถัดไป"
+
+#: app/templates/home.html:133
 msgid "No projects found. Create your first project to get started!"
 msgstr "ไม่พบโครงการ สร้างโครงการแรกของคุณเพื่อเริ่มต้น"
 
-#: app/templates/landing.html:493
+#: app/templates/landing.html:458
 msgid "Coordinate field campaigns"
 msgstr "ประสานงานภาคสนาม"
 
-#: app/templates/landing.html:496
+#: app/templates/landing.html:461
 msgid ""
 "Enhancing field mapping efficiency and accuracy through seamless "
 "coordination."
 msgstr "เพิ่มประสิทธิภาพและความแม่นยำของการทำแผนที่ภาคสนามผ่านการประสานงานที่ราบรื่น"
 
-#: app/templates/landing.html:500
+#: app/templates/landing.html:465
 msgid "Explore Projects"
 msgstr "สำรวจโครงการ"
 
-#: app/templates/landing.html:513
+#: app/templates/landing.html:482
 msgid "Loading metrics..."
 msgstr "กำลังโหลดตัวชี้วัด..."
 
-#: app/templates/landing.html:521
+#: app/templates/landing.html:490
 msgid "What is it?"
 msgstr "นี่คืออะไร"
 
-#: app/templates/landing.html:523
+#: app/templates/landing.html:492
 msgid ""
 "The Field Tasking Manager (Field-TM) helps teams add local knowledge to "
 "map features\n"
@@ -1253,7 +996,7 @@ msgstr ""
 "Field Tasking Manager (Field-TM) "
 "ช่วยให้ทีมงานเพิ่มองค์ความรู้ท้องถิ่นให้กับฟีเจอร์บนแผนที่ผ่านการประสานงานการทำแผนที่ภาคสนาม"
 
-#: app/templates/landing.html:527
+#: app/templates/landing.html:496
 msgid ""
 "Field-TM facilitates collaborative mapping by supporting and extending "
 "mature tools\n"
@@ -1268,19 +1011,19 @@ msgstr ""
 "เป็นเวิร์กโฟลว์บนมือถือและเว็บแบบอิสระที่ช่วยให้ทีมเก็บข้อมูลภูมิสารสนเทศได้อย่างมีประสิทธิภาพด้วยอุปกรณ์"
 " Android ทั่วไป"
 
-#: app/templates/landing.html:534
+#: app/templates/landing.html:503
 msgid "A project manager demonstrates FieldTM mapping workflow on a laptop"
 msgstr "ผู้จัดการโครงการสาธิตเวิร์กโฟลว์การทำแผนที่ของ FieldTM บนแล็ปท็อป"
 
-#: app/templates/landing.html:540
+#: app/templates/landing.html:509
 msgid "Main Features"
 msgstr "คุณสมบัติหลัก"
 
-#: app/templates/landing.html:543
+#: app/templates/landing.html:512
 msgid "Flexible Data Collection"
 msgstr "การเก็บข้อมูลที่ยืดหยุ่น"
 
-#: app/templates/landing.html:545
+#: app/templates/landing.html:514
 msgid ""
 "Support diverse survey forms, multiple data formats, and adaptable "
 "workflows that\n"
@@ -1289,11 +1032,11 @@ msgstr ""
 "รองรับแบบสำรวจที่หลากหลาย รูปแบบข้อมูลหลายชนิด "
 "และเวิร์กโฟลว์ที่ปรับให้เหมาะกับความต้องการในการดำเนินงานที่แตกต่างกัน"
 
-#: app/templates/landing.html:550
+#: app/templates/landing.html:519
 msgid "Open Source and Customizable"
 msgstr "โอเพนซอร์สและปรับแต่งได้"
 
-#: app/templates/landing.html:552
+#: app/templates/landing.html:521
 msgid ""
 "Adapt Field-TM to your own survey logic, data structures, and integration"
 "\n"
@@ -1302,30 +1045,30 @@ msgstr ""
 "ปรับ Field-TM ให้เหมาะกับตรรกะแบบสำรวจ โครงสร้างข้อมูล "
 "และความต้องการด้านการเชื่อมต่อของคุณ"
 
-#: app/templates/landing.html:557
+#: app/templates/landing.html:526
 msgid "Entity-Level Tracking"
 msgstr "การติดตามระดับเอนทิตี"
 
-#: app/templates/landing.html:559
+#: app/templates/landing.html:528
 msgid ""
 "Monitor survey progress at task and feature level so managers can make "
 "informed\n"
 "          decisions quickly."
 msgstr "ติดตามความคืบหน้าของการสำรวจในระดับงานและระดับฟีเจอร์เพื่อให้ผู้จัดการตัดสินใจได้อย่างรวดเร็วและมีข้อมูลรองรับ"
 
-#: app/templates/landing.html:567
+#: app/templates/landing.html:536
 msgid "Who is it for?"
 msgstr "เหมาะสำหรับใคร"
 
-#: app/templates/landing.html:570
+#: app/templates/landing.html:539
 msgid "Project Manager"
 msgstr "ผู้จัดการโครงการ"
 
-#: app/templates/landing.html:571
+#: app/templates/landing.html:540
 msgid "Create and coordinate field campaigns"
 msgstr "สร้างและประสานงานภาคสนาม"
 
-#: app/templates/landing.html:573
+#: app/templates/landing.html:542
 msgid ""
 "Project managers use Field-TM to set up mapping projects, define areas of"
 " interest,\n"
@@ -1334,31 +1077,31 @@ msgstr ""
 "ผู้จัดการโครงการใช้ Field-TM เพื่อตั้งค่าโครงการทำแผนที่ กำหนดพื้นที่สนใจ"
 " ออกแบบแบบสำรวจ และแบ่งงานออกเป็นส่วนที่จัดการได้"
 
-#: app/templates/landing.html:577
+#: app/templates/landing.html:546
 msgid "Define a project area and upload or choose a survey form"
 msgstr "กำหนดพื้นที่โครงการและอัปโหลดหรือเลือกแบบสำรวจ"
 
-#: app/templates/landing.html:578
+#: app/templates/landing.html:547
 msgid "Split the area into tasks and generate a data extract"
 msgstr "แบ่งพื้นที่เป็นงานและสร้างข้อมูลที่ดึงออก"
 
-#: app/templates/landing.html:579
+#: app/templates/landing.html:548
 msgid "Publish the project to ODK Central or QFieldCloud"
 msgstr "เผยแพร่โครงการไปยัง ODK Central หรือ QFieldCloud"
 
-#: app/templates/landing.html:580
+#: app/templates/landing.html:549
 msgid "Share a QR code so mappers can start collecting data"
 msgstr "แชร์รหัส QR เพื่อให้ผู้ทำแผนที่เริ่มเก็บข้อมูลได้"
 
-#: app/templates/landing.html:584
+#: app/templates/landing.html:553
 msgid "Field Mapper"
 msgstr "ผู้ทำแผนที่ภาคสนาม"
 
-#: app/templates/landing.html:585
+#: app/templates/landing.html:554
 msgid "Collect data in the field with your phone"
 msgstr "เก็บข้อมูลภาคสนามด้วยโทรศัพท์ของคุณ"
 
-#: app/templates/landing.html:587
+#: app/templates/landing.html:556
 msgid ""
 "Mappers do not need to log in to Field-TM. Once a project manager "
 "publishes a\n"
@@ -1369,35 +1112,35 @@ msgstr ""
 "เมื่อผู้จัดการโครงการเผยแพร่โครงการแล้ว "
 "ผู้ทำแผนที่จะเข้าถึงได้โดยตรงในแอปมือถือที่เลือกใช้"
 
-#: app/templates/landing.html:591
+#: app/templates/landing.html:560
 msgid "Scan the QR code shared by your project manager"
 msgstr "สแกนรหัส QR ที่ผู้จัดการโครงการแชร์ให้"
 
-#: app/templates/landing.html:592
+#: app/templates/landing.html:561
 msgid "The project loads automatically in ODK Collect or QField"
 msgstr "โครงการจะโหลดอัตโนมัติใน ODK Collect หรือ QField"
 
-#: app/templates/landing.html:593
+#: app/templates/landing.html:562
 msgid "Navigate to your assigned task area and collect data"
 msgstr "ไปยังพื้นที่งานที่ได้รับมอบหมายและเก็บข้อมูล"
 
-#: app/templates/landing.html:594
+#: app/templates/landing.html:563
 msgid "Submit your survey, which goes straight to the server"
 msgstr "ส่งแบบสำรวจของคุณ ซึ่งจะถูกส่งตรงไปยังเซิร์ฟเวอร์"
 
-#: app/templates/landing.html:601
+#: app/templates/landing.html:570
 msgid "Field-TM Use Cases"
 msgstr "กรณีใช้งานของ Field-TM"
 
-#: app/templates/landing.html:606
+#: app/templates/landing.html:575
 msgid "Field mapping in progress"
 msgstr "การทำแผนที่ภาคสนามที่กำลังดำเนินอยู่"
 
-#: app/templates/landing.html:611
+#: app/templates/landing.html:580
 msgid "1. Community Mapping"
 msgstr "1. การทำแผนที่ชุมชน"
 
-#: app/templates/landing.html:613
+#: app/templates/landing.html:582
 msgid ""
 "Field Tasking Manager empowers communities to map informal settlements, "
 "public\n"
@@ -1406,11 +1149,11 @@ msgstr ""
 "Field Tasking Manager ช่วยให้ชุมชนสามารถทำแผนที่ชุมชนแออัด "
 "สิ่งอำนวยความสะดวกสาธารณะ และบริการท้องถิ่นเพื่อการวางแผนที่ครอบคลุม"
 
-#: app/templates/landing.html:618
+#: app/templates/landing.html:587
 msgid "2. Urban Planning and Management"
 msgstr "2. การวางผังและการจัดการเมือง"
 
-#: app/templates/landing.html:620
+#: app/templates/landing.html:589
 msgid ""
 "Build smarter cities with coordinated surveys of houses, roads, and "
 "utilities\n"
@@ -1419,11 +1162,11 @@ msgstr ""
 "สร้างเมืองที่ชาญฉลาดยิ่งขึ้นด้วยการสำรวจบ้าน ถนน "
 "และสาธารณูปโภคแบบประสานงานผ่านงานทำแผนที่ที่ชัดเจนและจัดการได้"
 
-#: app/templates/landing.html:625
+#: app/templates/landing.html:594
 msgid "3. Disaster Response and Recovery"
 msgstr "3. การตอบสนองและฟื้นฟูหลังภัยพิบัติ"
 
-#: app/templates/landing.html:627
+#: app/templates/landing.html:596
 msgid ""
 "Rapidly map damaged infrastructure after disasters, coordinate "
 "volunteers, and\n"
@@ -1433,93 +1176,135 @@ msgstr ""
 "ประสานงานอาสาสมัคร "
 "และส่งมอบข้อมูลที่เชื่อถือได้สำหรับปฏิบัติการบรรเทาทุกข์"
 
-#: app/templates/landing.html:636
+#: app/templates/landing.html:605
 msgid "Resources"
 msgstr "ทรัพยากร"
 
-#: app/templates/landing.html:644
+#: app/templates/landing.html:613
 msgid "Data Prep"
 msgstr "การเตรียมข้อมูล"
 
-#: app/templates/landing.html:645
+#: app/templates/landing.html:614
 msgid "HOT Export Tool"
 msgstr "เครื่องมือส่งออก HOT"
 
-#: app/templates/landing.html:647
+#: app/templates/landing.html:616
 msgid "Download task-ready geospatial data extracts for your project area."
 msgstr "ดาวน์โหลดข้อมูลภูมิสารสนเทศที่พร้อมใช้งานสำหรับพื้นที่โครงการของคุณ"
 
-#: app/templates/landing.html:656 app/templates/landing.html:668
+#: app/templates/landing.html:625 app/templates/landing.html:637
 msgid "Documentation"
 msgstr "เอกสาร"
 
-#: app/templates/landing.html:657
+#: app/templates/landing.html:626
 msgid "ODK Central Guide"
 msgstr "คู่มือ ODK Central"
 
-#: app/templates/landing.html:659
+#: app/templates/landing.html:628
 msgid "Learn how to manage forms, app users, and field submissions in ODK."
 msgstr "เรียนรู้วิธีจัดการแบบฟอร์ม ผู้ใช้แอป และการส่งข้อมูลภาคสนามใน ODK"
 
-#: app/templates/landing.html:669
+#: app/templates/landing.html:638
 msgid "QField Guide"
 msgstr "คู่มือ QField"
 
-#: app/templates/landing.html:671
+#: app/templates/landing.html:640
 msgid "Set up QFieldCloud projects and mobile workflows for offline mapping."
 msgstr ""
 "ตั้งค่าโครงการ QFieldCloud "
 "และเวิร์กโฟลว์บนมือถือสำหรับการทำแผนที่แบบออฟไลน์"
 
-#: app/templates/landing.html:681
-msgid "Need assistance?"
-msgstr "ต้องการความช่วยเหลือหรือไม่"
+#: app/templates/landing.html:648 app/templates/landing.html:661
+msgid "Join the Community"
+msgstr ""
 
-#: app/templates/landing.html:682
-msgid "Email:"
-msgstr "อีเมล:"
+#: app/templates/landing.html:650
+msgid ""
+"Field-TM is built in the open with mappers, developers and partners "
+"around the world.\n"
+"        Come and say hello on the HOTOSM Slack."
+msgstr ""
 
-#: app/templates/layout.html:13
+#: app/templates/layout.html:14
 msgid "Coordinated field mapping for Open Mapping campaigns."
 msgstr "การทำแผนที่ภาคสนามแบบประสานงานสำหรับแคมเปญ Open Mapping"
 
-#: app/templates/layout.html:197 app/templates/login.html:1
+#: app/templates/layout.html:125
+msgid "Login off (dev)"
+msgstr "ปิดการเข้าสู่ระบบ (dev)"
+
+#: app/templates/layout.html:151
+msgid "Please confirm"
+msgstr "โปรดยืนยัน"
+
+#: app/templates/layout.html:154 app/templates/new_project_custom.html:147
+#: app/templates/partials/project_details/fragments/task_sync_confirm.html:36
+#: app/templates/partials/project_details/setup_steps/step5_finalize.html:88
+#: app/templates/partials/project_details/setup_steps/step5_finalize.html:157
+msgid "Cancel"
+msgstr "ยกเลิก"
+
+#: app/templates/layout.html:156
+msgid "Confirm"
+msgstr "ยืนยัน"
+
+#: app/templates/layout.html:161
+msgid "Need help or have a request?"
+msgstr "ต้องการความช่วยเหลือหรือมีคำขอใช่ไหม"
+
+#: app/templates/layout.html:163
+msgid "Submit a tech request"
+msgstr "ส่งคำขอทางเทคนิค"
+
+#: app/templates/layout.html:167 app/templates/layout.html:289
+msgid "Docs"
+msgstr "เอกสาร"
+
+#: app/templates/layout.html:287
+msgid "Create project"
+msgstr "สร้างโครงการ"
+
+#: app/templates/layout.html:288
+msgid "Task planner"
+msgstr "ตัววางแผนงาน"
+
+#: app/templates/layout.html:291
+msgid "Report a bug"
+msgstr "รายงานข้อบกพร่อง"
+
+#: app/templates/login.html:1
 msgid "Login"
 msgstr "เข้าสู่ระบบ"
 
-#: app/templates/layout.html:275
-msgid "Projects"
-msgstr "โครงการ"
-
-#: app/templates/layout.html:289
-msgid "QField Admin"
-msgstr "ผู้ดูแล QField"
-
-#: app/templates/login.html:5
+#: app/templates/login.html:7
 msgid "Sign in to Field-TM"
 msgstr "ลงชื่อเข้าใช้ Field-TM"
 
-#: app/templates/login.html:8
+#: app/templates/login.html:18
 msgid "Redirecting to the centralized login service."
 msgstr "กำลังเปลี่ยนเส้นทางไปยังบริการเข้าสู่ระบบส่วนกลาง"
 
-#: app/templates/login.html:9
+#: app/templates/login.html:20
 msgid "Continue to login"
 msgstr "ไปยังการเข้าสู่ระบบต่อ"
 
-#: app/templates/login.html:17
+#: app/templates/login.html:30
 msgid "Authentication is disabled on this deployment."
 msgstr "การยืนยันตัวตนถูกปิดใช้งานในการติดตั้งนี้"
 
-#: app/templates/login.html:20
+#: app/templates/login.html:34
 msgid "Back to home"
 msgstr "กลับหน้าหลัก"
 
-#: app/templates/new_project_chooser.html:4
+#: app/templates/new_project_chooser.html:7
+msgid "More details about this option"
+msgstr "รายละเอียดเพิ่มเติมเกี่ยวกับตัวเลือกนี้"
+
+#: app/templates/new_project_chooser.html:12
 msgid "What do you want to map?"
 msgstr "คุณต้องการทำแผนที่อะไร?"
 
-#: app/templates/new_project_chooser.html:6
+#: app/templates/new_project_chooser.html:14
 msgid ""
 "Pick the option that fits your project. You can change your mind later by"
 " starting over."
@@ -1527,65 +1312,32 @@ msgstr ""
 "เลือกตัวเลือกที่เหมาะกับโครงการของคุณ "
 "คุณสามารถเปลี่ยนใจภายหลังได้โดยเริ่มใหม่"
 
-#: app/templates/new_project_chooser.html:20
-#: app/templates/new_project_chooser.html:32
+#: app/templates/new_project_chooser.html:27
+#: app/templates/new_project_chooser.html:44
 msgid "Add tags to OSM buildings"
 msgstr "เพิ่มแท็กให้กับอาคาร OSM"
 
-#: app/templates/new_project_chooser.html:23
+#: app/templates/new_project_chooser.html:33
 msgid "Quickest way to start. Just draw your area on the map and you're done."
 msgstr "วิธีเริ่มต้นที่เร็วที่สุด เพียงวาดพื้นที่ของคุณบนแผนที่ก็เสร็จแล้ว"
 
-#: app/templates/new_project_chooser.html:27
+#: app/templates/new_project_chooser.html:37
 msgid "Use building outlines already in OpenStreetMap"
 msgstr "ใช้โครงร่างสิ่งปลูกสร้างที่มีอยู่แล้วใน OpenStreetMap"
 
-#: app/templates/new_project_chooser.html:28
+#: app/templates/new_project_chooser.html:38
 msgid "Includes a ready-made survey to add OSM tags to existing buildings"
 msgstr "รวมแบบสำรวจสำเร็จรูปเพื่อเพิ่มแท็ก OSM ให้กับอาคารที่มีอยู่"
 
-#: app/templates/new_project_chooser.html:29
+#: app/templates/new_project_chooser.html:39
 msgid "Fill in gaps for unmapped buildings during digitisation"
 msgstr "เติมช่องว่างสำหรับอาคารที่ไม่ได้แมประหว่างการแปลงเป็นดิจิทัล"
 
-#: app/templates/new_project_chooser.html:38
-#: app/templates/new_project_chooser.html:97
-msgid "More details about this option"
-msgstr "รายละเอียดเพิ่มเติมเกี่ยวกับตัวเลือกนี้"
-
-#: app/templates/new_project_chooser.html:44
-msgid "How this option is set up"
-msgstr "วิธีการตั้งค่าตัวเลือกนี้"
-
-#: app/templates/new_project_chooser.html:46
-msgid "Mapping happens in QField on Android."
-msgstr "การทำแผนที่เกิดขึ้นใน QField บน Android"
-
-#: app/templates/new_project_chooser.html:48
-msgid ""
-"The area is split into tasks of ~10 buildings each, using roads, rivers,\n"
-"              railways and airstrips as boundaries."
-msgstr ""
-"พื้นที่แบ่งออกเป็นงานต่างๆ ประมาณ 10 อาคาร โดยใช้ถนน แม่น้ำ\n"
-"              ทางรถไฟและลานบินเป็นขอบเขต"
-
 #: app/templates/new_project_chooser.html:51
-msgid "Photo upload is enabled but optional."
-msgstr "เปิดใช้งานการอัปโหลดรูปภาพแต่เป็นทางเลือก"
-
-#: app/templates/new_project_chooser.html:52
-msgid "A basemap is generated automatically for offline use (if available)."
-msgstr "แผนที่ฐานจะถูกสร้างขึ้นโดยอัตโนมัติสำหรับการใช้งานแบบออฟไลน์ (ถ้ามี)"
-
-#: app/templates/new_project_chooser.html:55
-msgid "Preview the building survey in XLSForm Editor →"
-msgstr "ดูตัวอย่างการสำรวจอาคารใน XLSForm Editor →"
-
-#: app/templates/new_project_chooser.html:71
 msgid "Something else"
 msgstr "อย่างอื่น"
 
-#: app/templates/new_project_chooser.html:74
+#: app/templates/new_project_chooser.html:57
 msgid ""
 "For anything that isn't tagging OSM buildings - bring your own survey, or"
 " use one\n"
@@ -1595,7 +1347,7 @@ msgstr ""
 "ให้นำแบบสำรวจของคุณเองหรือใช้แบบสำรวจ\n"
 "          สนับสนุนโดยชุมชน"
 
-#: app/templates/new_project_chooser.html:80
+#: app/templates/new_project_chooser.html:63
 msgid ""
 "Other OpenStreetMap features - roads, water points, schools, healthcare, "
 "and\n"
@@ -1605,7 +1357,7 @@ msgstr ""
 "และ\n"
 "            มากขึ้น"
 
-#: app/templates/new_project_chooser.html:84
+#: app/templates/new_project_chooser.html:67
 msgid ""
 "Non-OSM surveys - vaccination campaigns, census mapping, healthcare "
 "facility\n"
@@ -1615,35 +1367,71 @@ msgstr ""
 "สถานพยาบาล\n"
 "            การตรวจสอบ การตรวจสอบโครงสร้างพื้นฐาน"
 
-#: app/templates/new_project_chooser.html:87
+#: app/templates/new_project_chooser.html:70
 msgid "Bring your own map data, or start with an empty map"
 msgstr "นำข้อมูลแผนที่ของคุณเองมาใช้ หรือเริ่มด้วยแผนที่ว่าง"
 
-#: app/templates/new_project_chooser.html:88
+#: app/templates/new_project_chooser.html:71
 msgid "Control how the area is divided up for mappers"
 msgstr "ควบคุมวิธีแบ่งพื้นที่สำหรับผู้ทำแผนที่"
 
-#: app/templates/new_project_chooser.html:91
+#: app/templates/new_project_chooser.html:72
+msgid "Use QField, ODK or another app such as Every Door or StreetComplete"
+msgstr "ใช้ QField, ODK หรือแอปอื่น เช่น Every Door หรือ StreetComplete"
+
+#: app/templates/new_project_chooser.html:82
 msgid "Set up a custom project"
 msgstr "ค้นหาโครงการ…"
 
-#: app/templates/new_project_chooser.html:103
+#: app/templates/new_project_chooser.html:89
+msgid "How this option is set up"
+msgstr "วิธีการตั้งค่าตัวเลือกนี้"
+
+#: app/templates/new_project_chooser.html:91
+msgid "Mapping happens in QField on Android."
+msgstr "การทำแผนที่เกิดขึ้นใน QField บน Android"
+
+#: app/templates/new_project_chooser.html:93
+msgid ""
+"The area is split into tasks of ~10 buildings each, using roads, rivers, "
+"railways\n"
+"          and airstrips as boundaries."
+msgstr ""
+"พื้นที่จะถูกแบ่งเป็นงานละประมาณ 10 อาคาร โดยใช้ถนน แม่น้ำ ทางรถไฟ "
+"และทางวิ่งเครื่องบินเป็นขอบเขต"
+
+#: app/templates/new_project_chooser.html:96
+msgid "Photo upload is enabled but optional."
+msgstr "เปิดใช้งานการอัปโหลดรูปภาพแต่เป็นทางเลือก"
+
+#: app/templates/new_project_chooser.html:97
+msgid "A basemap is generated automatically for offline use (if available)."
+msgstr "แผนที่ฐานจะถูกสร้างขึ้นโดยอัตโนมัติสำหรับการใช้งานแบบออฟไลน์ (ถ้ามี)"
+
+#: app/templates/new_project_chooser.html:100
+msgid "Preview the building survey in XLSForm Editor →"
+msgstr "ดูตัวอย่างการสำรวจอาคารใน XLSForm Editor →"
+
+#: app/templates/new_project_chooser.html:108
 msgid "Where to find a survey"
 msgstr "จะหาแบบสำรวจได้ที่ไหน"
 
-#: app/templates/new_project_chooser.html:105
+#: app/templates/new_project_chooser.html:110
 msgid "Upload your own XLSForm, or"
 msgstr "อัปโหลด XLSForm ของคุณเองหรือ"
 
-#: app/templates/new_project_chooser.html:108
+#: app/templates/new_project_chooser.html:113
 msgid "Browse the community XLSForm gallery →"
 msgstr "เรียกดูแกลเลอรี XLSForm ของชุมชน →"
 
-#: app/templates/new_project_chooser.html:112
-msgid "Mapping can use QField (iOS + Android) or ODK Collect (Android only)."
+#: app/templates/new_project_chooser.html:117
+msgid ""
+"Pick from QField, ODK Collect and other apps. We recommend one based on "
+"what you\n"
+"          map."
 msgstr ""
-"การทำแผนที่สามารถใช้ QField (iOS + Android) หรือ ODK Collect (Android "
-"เท่านั้น)"
+"เลือกจาก QField, ODK Collect และแอปอื่น ๆ "
+"เราจะแนะนำแอปตามสิ่งที่คุณทำแผนที่"
 
 #: app/templates/new_project_custom.html:1
 msgid "Create Custom Project"
@@ -1654,19 +1442,19 @@ msgstr "สร้างโครงการ"
 msgid "Back"
 msgstr "ย้อนกลับ"
 
-#: app/templates/new_project_custom.html:7
+#: app/templates/new_project_custom.html:6
 msgid "Set up your project"
 msgstr "สำรวจโครงการ"
 
-#: app/templates/new_project_custom.html:9
+#: app/templates/new_project_custom.html:8
 msgid ""
 "Just the basics on this page: what you're mapping, where, and which app "
 "mappers will use.\n"
-"    You'll pick your survey questions and map data on the next page."
+"    You'll set up the survey, map data and tasks on the next page."
 msgstr ""
-"หน้านี้มีเฉพาะข้อมูลพื้นฐาน: คุณกำลังทำแผนที่อะไร ที่ไหน "
-"และผู้ทำแผนที่จะใช้แอปใด "
-"คุณจะเลือกคำถามแบบสำรวจและข้อมูลแผนที่ในหน้าถัดไป"
+"หน้านี้มีเฉพาะข้อมูลพื้นฐาน: คุณจะทำแผนที่อะไร ที่ไหน "
+"และผู้ทำแผนที่จะใช้แอปใด คุณจะตั้งค่าแบบสำรวจ ข้อมูลแผนที่ "
+"และงานในหน้าถัดไป"
 
 #: app/templates/new_project_custom.html:32
 msgid "About your project"
@@ -1681,74 +1469,92 @@ msgstr ""
 "ตั้งชื่อโครงการให้ชัดเจนและเขียนสรุปสั้น ๆ "
 "เพื่อให้ผู้ทำแผนที่รู้ว่าโครงการเกี่ยวกับอะไร"
 
-#: app/templates/new_project_custom.html:40
+#: app/templates/new_project_custom.html:43
 msgid "Project name"
 msgstr "ชื่อโครงการ"
 
-#: app/templates/new_project_custom.html:45
+#: app/templates/new_project_custom.html:44
 msgid "e.g. Buildings in West Nairobi"
 msgstr "เช่น อาคารในไนโรบีตะวันตก"
 
 #: app/templates/new_project_custom.html:53
+#: app/templates/new_project_custom.html:82
 msgid "What are you mapping?"
 msgstr "พร้อมสำหรับการทำแผนที่"
 
-#: app/templates/new_project_custom.html:58
+#: app/templates/new_project_custom.html:54
 msgid ""
 "A short description. e.g. Mapping water points and toilets in informal "
 "settlements."
 msgstr "คำอธิบายสั้น ๆ เช่น การทำแผนที่จุดน้ำและห้องน้ำในชุมชนไม่เป็นทางการ"
 
-#: app/templates/new_project_custom.html:67
+#: app/templates/new_project_custom.html:65
 msgid "Which app will mappers use?"
 msgstr "ผู้ทำแผนที่จะใช้แอปใด?"
 
-#: app/templates/new_project_custom.html:69
-msgid "Pick the app you want mappers to install on their phone to do the survey."
-msgstr "เลือกแอปที่คุณต้องการให้ผู้ทำแผนที่ติดตั้งบนโทรศัพท์เพื่อทำแบบสำรวจ"
+#: app/templates/new_project_custom.html:67
+msgid "Answer three quick questions for a recommendation, or pick any app below."
+msgstr "ตอบคำถามสั้น ๆ สามข้อเพื่อรับคำแนะนำ หรือเลือกแอปใดก็ได้ด้านล่าง"
 
-#: app/templates/new_project_custom.html:88
-#: app/templates/new_project_custom.html:120
-msgid "Available platforms"
-msgstr "แพลตฟอร์มที่มีอยู่"
+#: app/templates/new_project_custom.html:85
+msgid "Buildings"
+msgstr "อาคาร"
 
-#: app/templates/new_project_custom.html:99
-msgid ""
-"Powerful GIS-style mapping app, including geometry editing, but with a "
-"simple\n"
-"                mapping pathway enabled via our HOT plugin."
-msgstr ""
-"แอปทำแผนที่แบบ GIS ที่ทรงพลัง รวมถึงการแก้ไขเรขาคณิต "
-"แต่มีเส้นทางการทำแผนที่แบบง่ายที่เปิดใช้ผ่านปลั๊กอิน HOT ของเรา"
+#: app/templates/new_project_custom.html:85
+msgid "Roads"
+msgstr "ถนน"
 
-#: app/templates/new_project_custom.html:123
-msgid "Android only"
-msgstr "ระบบปฏิบัติการ Android เท่านั้น"
+#: app/templates/new_project_custom.html:86
+msgid "Rivers"
+msgstr "แม่น้ำ"
 
-#: app/templates/new_project_custom.html:127
-msgid ""
-"Simple form-based survey app. Best for straightforward question-and-"
-"answer\n"
-"                surveys."
-msgstr "แอปแบบสำรวจแบบฟอร์มที่เรียบง่าย เหมาะที่สุดสำหรับแบบสำรวจถามตอบตรงไปตรงมา"
+#: app/templates/new_project_custom.html:86
+msgid "Points of interest"
+msgstr "จุดสนใจ"
 
-#: app/templates/new_project_custom.html:136
+#: app/templates/new_project_custom.html:86
+msgid "Other"
+msgstr "อื่น ๆ"
+
+#: app/templates/new_project_custom.html:93
+msgid "Will the data go into OpenStreetMap?"
+msgstr "ข้อมูลจะเข้าไปใน OpenStreetMap หรือไม่"
+
+#: app/templates/new_project_custom.html:96
+#: app/templates/new_project_custom.html:105
+msgid "Yes"
+msgstr "ใช่"
+
+#: app/templates/new_project_custom.html:97
+#: app/templates/new_project_custom.html:106
+msgid "No"
+msgstr "ไม่"
+
+#: app/templates/new_project_custom.html:102
+msgid "Is it already well mapped in OpenStreetMap?"
+msgstr "พื้นที่นี้มีการทำแผนที่ใน OpenStreetMap ไว้ดีแล้วหรือยัง"
+
+#: app/templates/new_project_custom.html:107
+msgid "Not sure"
+msgstr "ไม่แน่ใจ"
+
+#: app/templates/new_project_custom.html:116
 msgid "Where are you mapping?"
 msgstr "พร้อมสำหรับการทำแผนที่"
 
-#: app/templates/new_project_custom.html:138
+#: app/templates/new_project_custom.html:118
 msgid "Draw the area mappers will cover. Smaller areas are easier to coordinate."
 msgstr "วาดพื้นที่ที่ผู้ทำแผนที่จะครอบคลุม พื้นที่ขนาดเล็กประสานงานได้ง่ายกว่า"
 
-#: app/templates/new_project_custom.html:145
+#: app/templates/new_project_custom.html:126
 msgid "Tags"
 msgstr "แฮชแท็ก"
 
-#: app/templates/new_project_custom.html:147
+#: app/templates/new_project_custom.html:126
 msgid "optional"
 msgstr "ไม่บังคับ"
 
-#: app/templates/new_project_custom.html:151
+#: app/templates/new_project_custom.html:128
 msgid ""
 "Add tags so other people can find your project. Tags are like #buildings "
 "or\n"
@@ -1757,34 +1563,38 @@ msgstr ""
 "เพิ่มแท็กเพื่อให้ผู้อื่นค้นหาโครงการของคุณได้ แท็กเช่น #buildings หรือ "
 "#campaign-2026"
 
-#: app/templates/new_project_custom.html:157
+#: app/templates/new_project_custom.html:135
 msgid "Type a tag and press Enter"
 msgstr "พิมพ์แฮชแท็กแล้วกด Enter หรือเครื่องหมายจุลภาค"
 
-#: app/templates/new_project_custom.html:162
+#: app/templates/new_project_custom.html:136
 msgid "Press Enter or comma after each tag. Click × on a tag to remove it."
 msgstr ""
 "พิมพ์แฮชแท็กแล้วกด Enter หรือเครื่องหมายจุลภาคเพื่อเพิ่ม คลิก × "
 "บนแท็กเพื่อลบ"
 
-#: app/templates/new_project_custom.html:168
-#: app/templates/partials/project_details/setup_steps/step2_form.html:82
+#: app/templates/new_project_custom.html:144
+#: app/templates/partials/project_details/setup_steps/step2_form.html:134
 msgid "Continue"
 msgstr "ดำเนินการต่อ"
 
-#: app/templates/new_project_custom.html:170
+#: app/templates/new_project_custom.html:150
 msgid "Creating..."
 msgstr "กำลังสร้าง..."
 
-#: app/templates/new_project_custom.html:180
+#: app/templates/new_project_custom.html:158
 msgid "Something went wrong. Please try again."
 msgstr "มีบางอย่างผิดพลาด โปรดลองอีกครั้ง"
 
-#: app/templates/new_project_custom.html:311
+#: app/templates/new_project_custom.html:312
 msgid "A project with this name already exists. Please choose a different name."
 msgstr "มีโครงการที่ใช้ชื่อนี้อยู่แล้ว โปรดเลือกชื่ออื่น"
 
-#: app/templates/new_project_custom.html:395
+#: app/templates/new_project_custom.html:386
+msgid "Project name is required."
+msgstr "ต้องระบุชื่อโครงการ"
+
+#: app/templates/new_project_custom.html:396
 msgid "Description is required."
 msgstr "ต้องระบุคำอธิบาย"
 
@@ -1792,11 +1602,11 @@ msgstr "ต้องระบุคำอธิบาย"
 msgid "Quick Setup - OSM Buildings"
 msgstr "การตั้งค่าด่วน - อาคาร OSM"
 
-#: app/templates/new_project_simple.html:7
+#: app/templates/new_project_simple.html:6
 msgid "Map buildings"
 msgstr "อาคาร OSM"
 
-#: app/templates/new_project_simple.html:9
+#: app/templates/new_project_simple.html:8
 msgid ""
 "Just draw the area you want to map. We'll set everything up for you using"
 " building\n"
@@ -1806,11 +1616,11 @@ msgstr ""
 "เราจะตั้งค่าทุกอย่างโดยใช้ขอบเขตอาคารจาก OpenStreetMap "
 "และแบบสำรวจสำเร็จรูปสำหรับอาคาร"
 
-#: app/templates/new_project_simple.html:14
+#: app/templates/new_project_simple.html:13
 msgid "This is only for mapping buildings."
 msgstr "ตัวเลือกนี้ใช้สำหรับทำแผนที่อาคารเท่านั้น"
 
-#: app/templates/new_project_simple.html:15
+#: app/templates/new_project_simple.html:14
 msgid ""
 "If you want to map something else (like roads or water points), use your "
 "own survey\n"
@@ -1819,15 +1629,15 @@ msgstr ""
 "หากคุณต้องการทำแผนที่สิ่งอื่น (เช่น ถนนหรือจุดน้ำ) "
 "ใช้คำถามแบบสำรวจของคุณเอง หรือนำข้อมูลแผนที่ของคุณเองมาใช้,"
 
-#: app/templates/new_project_simple.html:17
+#: app/templates/new_project_simple.html:16
 msgid "set up a custom project instead"
 msgstr "ให้ตั้งค่าโครงการแบบกำหนดเองแทน"
 
-#: app/templates/new_project_simple.html:46
+#: app/templates/new_project_simple.html:45
 msgid "Switch to Custom Project"
 msgstr "เชื่อมกับโครงการ QField"
 
-#: app/templates/new_project_simple.html:55
+#: app/templates/new_project_simple.html:48
 msgid "Creating project and preparing map..."
 msgstr "กำลังสร้างโครงการและเตรียมแผนที่..."
 
@@ -1835,149 +1645,133 @@ msgstr "กำลังสร้างโครงการและเตรี
 msgid "Creating Project"
 msgstr "กำลังสร้างโปรเจกต์"
 
-#: app/templates/partials/new_project/creating_fragment.html:11
-#: app/templates/project_details.html:6 app/templates/project_details.html:294
-#: app/templates/project_details.html:305
+#: app/templates/partials/new_project/creating_fragment.html:10
+#: app/templates/project_details.html:4
 msgid "Back to Projects"
 msgstr "กลับไปยังโครงการ"
 
-#: app/templates/project_details.html:41
+#: app/templates/project_details.html:34
 msgid ""
-"Trigger a fresh QFieldCloud package and download the project data as a "
-"single GeoJSON file."
+"Download all submissions as a single GeoJSON file, for QGIS, uMap and "
+"other tools."
 msgstr ""
-"ทริกเกอร์แพ็คเกจ QFieldCloud ใหม่และดาวน์โหลดข้อมูลโปรเจ็กต์เป็นไฟล์ "
-"GeoJSON ไฟล์เดียว"
 
-#: app/templates/project_details.html:44
+#: app/templates/project_details.html:38
 msgid "Export Data"
 msgstr "ส่งออกข้อมูล"
 
-#: app/templates/project_details.html:87 app/templates/project_details.html:95
-msgid ""
-"Packaging project on QFieldCloud - this may take a minute, please be "
-"patient..."
-msgstr "โครงการบรรจุภัณฑ์บน QFieldCloud - อาจใช้เวลาสักครู่ โปรดอดทนรอ..."
+#: app/templates/project_details.html:45
+msgid "This project is still being created. Refresh the page in a minute or two."
+msgstr "โครงการนี้ยังอยู่ระหว่างการสร้าง โปรดรีเฟรชหน้าในอีกหนึ่งหรือสองนาที"
 
-#: app/templates/project_details.html:96
+#: app/templates/partials/new_project/creating_fragment.html:4
+#: app/templates/project_details.html:49
+msgid "Project creation failed."
+msgstr "สร้างโปรเจกต์ไม่สำเร็จ"
+
+#: app/templates/partials/new_project/creating_fragment.html:5
+#: app/templates/project_details.html:50
+msgid "An unexpected error occurred."
+msgstr "เกิดข้อผิดพลาดที่ไม่คาดคิด"
+
+#: app/templates/project_details.html:51
+msgid "Create the project again, or contact an admin if this keeps happening."
+msgstr "สร้างโครงการใหม่อีกครั้ง หรือติดต่อผู้ดูแลระบบหากยังเกิดขึ้นอยู่"
+
+#: app/templates/project_details.html:61
+msgid "Gathering submissions - this may take a minute, please be patient..."
+msgstr ""
+
+#: app/templates/project_details.html:62
 msgid "✓ Download started."
 msgstr "✓ เริ่มดาวน์โหลดแล้ว"
 
-#: app/templates/project_details.html:97
+#: app/templates/project_details.html:63
 msgid "Export failed:"
 msgstr "การส่งออกล้มเหลว:"
 
-#: app/templates/project_details.html:98
+#: app/templates/project_details.html:64
 msgid "Network error while exporting. Please try again."
 msgstr "เครือข่ายเกิดข้อผิดพลาดขณะส่งออก โปรดลองอีกครั้ง"
 
-#: app/templates/project_details.html:174
-msgid "Project Metadata"
-msgstr "ข้อมูลเมตาของโครงการ"
-
-#: app/templates/project_details.html:176
-msgid "Project metadata and setup information for managers."
-msgstr "ข้อมูลเมตาและข้อมูลการตั้งค่าโครงการสำหรับผู้จัดการ"
-
-#: app/templates/project_details.html:194
+#: app/templates/project_details.html:123
 msgid "Project ID"
 msgstr "รหัสโครงการ"
 
-#: app/templates/project_details.html:205
+#: app/templates/project_details.html:128
+msgid "Manager"
+msgstr "ผู้จัดการ"
+
+#: app/templates/project_details.html:133
 msgid "Created"
 msgstr "สร้างแล้ว"
 
-#: app/templates/project_details.html:212
+#: app/templates/project_details.html:138
 msgid "Last Updated"
 msgstr "อัปเดตล่าสุด"
 
-#: app/templates/project_details.html:223
-msgid "Hashtags"
-msgstr "แฮชแท็ก"
-
-#: app/templates/project_details.html:235
+#: app/templates/project_details.html:143
 msgid "External Project"
 msgstr "โครงการภายนอก"
 
-#: app/templates/project_details.html:237
-msgid "Instance:"
-msgstr "อินสแตนซ์:"
-
-#: app/templates/project_details.html:239
-msgid "Project ID:"
-msgstr "รหัสโครงการ:"
-
-#: app/templates/project_details.html:249
-#: app/templates/project_details.html:257
+#: app/templates/project_details.html:150
 msgid "View Project in ODK Central →"
 msgstr "ดูโครงการใน ODK Central →"
 
-#: app/templates/project_details.html:264
-msgid "Manage QFieldCloud Project →"
-msgstr "จัดการโครงการ QFieldCloud →"
+#: app/templates/project_details.html:153
+msgid "View Project in QFieldCloud →"
+msgstr "ดูโครงการใน QFieldCloud →"
 
-#: app/templates/project_details.html:272
+#: app/templates/project_details.html:157
 msgid "View Project Externally →"
 msgstr "ดูโครงการภายนอก →"
 
-#: app/templates/project_details.html:288
-msgid "Delete this project in downstream and Field-TM? This cannot be undone."
-msgstr ""
-"ลบโครงการนี้ในระบบปลายทางและใน Field-TM หรือไม่ "
-"การดำเนินการนี้ไม่สามารถย้อนกลับได้"
+#: app/templates/project_details.html:175
+msgid "This project is not ready for mapping yet."
+msgstr "โครงการนี้ยังไม่พร้อมสำหรับการทำแผนที่"
 
-#: app/templates/project_details.html:291
-msgid "Delete Project"
+#: app/templates/project_details.html:185
+msgid ""
+"You can't change this form in Field-TM. To change it, edit the project in"
+" QGIS and sync\n"
+"    the updates."
+msgstr ""
+
+#: app/templates/project_details.html:189
+#: app/templates/project_details.html:207
+msgid "Delete project"
 msgstr "ลบโครงการ"
 
-#: app/templates/project_details.html:302
+#: app/templates/project_details.html:192
+msgid ""
+"Deletes the project here and in the mapping app (ODK Central or "
+"QFieldCloud), including\n"
+"      data collected there. This cannot be undone."
+msgstr ""
+"ลบโครงการที่นี่และในแอปทำแผนที่ (ODK Central หรือ QFieldCloud) "
+"รวมถึงข้อมูลที่เก็บไว้ที่นั่น การดำเนินการนี้ย้อนกลับไม่ได้"
+
+#: app/templates/project_details.html:195
+msgid ""
+"Delete this project in Field-TM and in the mapping app, including\n"
+"    collected data? This cannot be undone."
+msgstr ""
+"ลบโครงการนี้ใน Field-TM และในแอปทำแผนที่ รวมถึงข้อมูลที่เก็บไว้หรือไม่ "
+"การดำเนินการนี้ย้อนกลับไม่ได้"
+
+#: app/templates/project_details.html:197
+msgid "Deletes the project and its tasks. This cannot be undone."
+msgstr "ลบโครงการและงานของโครงการ การดำเนินการนี้ย้อนกลับไม่ได้"
+
+#: app/templates/project_details.html:198
+msgid "Delete this project and its tasks? This cannot be undone."
+msgstr "ลบโครงการนี้และงานของโครงการหรือไม่ การดำเนินการนี้ย้อนกลับไม่ได้"
+
+#: app/templates/project_details.html:214
 msgid ""
 "The project you're looking for doesn't exist or you don't have permission"
-" to view\n"
-"        it."
-msgstr "โครงการที่คุณกำลังมองหาไม่มีอยู่หรือคุณไม่มีสิทธิ์ดูโครงการนี้"
-
-#: app/templates/qfc_admin.html:1 app/templates/qfc_admin.html:15
-msgid "QFieldCloud Admin"
-msgstr "ผู้ดูแล QFieldCloud"
-
-#: app/templates/qfc_admin.html:21
-msgid ""
-"This page is for managing the users in your QField project, after "
-"creation."
-msgstr "หน้านี้ใช้สำหรับจัดการผู้ใช้ในโครงการ QField ของคุณหลังจากสร้างแล้ว"
-
-#: app/templates/qfc_admin.html:25
-msgid "Enter your QFieldCloud credentials to manage collaborators."
-msgstr "ป้อนข้อมูลรับรอง QFieldCloud ของคุณเพื่อจัดการผู้ร่วมงาน"
-
-#: app/templates/partials/project_details/setup_steps/step5_finalize.html:128
-#: app/templates/qfc_admin.html:36
-msgid "QField Cloud URL"
-msgstr "URL ของ QField Cloud"
-
-#: app/templates/qfc_admin.html:46
-msgid "The base URL of your QFieldCloud instance (without /api/v1)."
-msgstr "URL พื้นฐานของอินสแตนซ์ QFieldCloud ของคุณ (ไม่รวม /api/v1)"
-
-#: app/templates/qfc_admin.html:54
-msgid "admin"
-msgstr "ผู้ดูแลระบบ"
-
-#: app/templates/partials/project_details/setup_steps/step5_finalize.html:103
-#: app/templates/partials/project_details/setup_steps/step5_finalize.html:109
-#: app/templates/partials/project_details/setup_steps/step5_finalize.html:152
-#: app/templates/qfc_admin.html:59
-msgid "Password"
-msgstr "รหัสผ่าน"
-
-#: app/templates/qfc_admin.html:70
-msgid "Connect"
-msgstr "เชื่อมต่อ"
-
-#: app/templates/qfc_admin.html:76
-msgid "Connecting…"
-msgstr "กำลังเชื่อมต่อ…"
+" to view it."
+msgstr "ไม่มีโครงการที่คุณค้นหา หรือคุณไม่มีสิทธิ์ดูโครงการนี้"
 
 #: app/templates/partials/metrics.html:5
 msgid "Features Surveyed (Approximate)"
@@ -1999,23 +1793,33 @@ msgstr "ผู้ใช้ที่ลงทะเบียน"
 msgid "Supported Mapping Apps"
 msgstr "แอปทำแผนที่ที่รองรับ"
 
-#: app/templates/partials/new_project/creating_fragment.html:4
-msgid "Project creation failed."
-msgstr "สร้างโปรเจกต์ไม่สำเร็จ"
+#: app/templates/partials/new_project/app_picker.html:20
+msgid "Recommended"
+msgstr "แนะนำ"
 
-#: app/templates/partials/new_project/creating_fragment.html:6
-msgid "An unexpected error occurred."
-msgstr "เกิดข้อผิดพลาดที่ไม่คาดคิด"
+#: app/templates/partials/new_project/app_picker.html:24
+msgid "Good for:"
+msgstr "เหมาะสำหรับ:"
 
-#: app/templates/partials/new_project/creating_fragment.html:10
+#: app/templates/partials/new_project/app_picker.html:26
+msgid "Tasks sync to the app."
+msgstr "งานจะซิงค์กับแอป"
+
+#: app/templates/partials/new_project/app_picker.html:26
+msgid ""
+"Mappers download task\n"
+"          files."
+msgstr "ผู้ทำแผนที่ดาวน์โหลดไฟล์งาน"
+
+#: app/templates/partials/new_project/creating_fragment.html:8
 msgid "Try Again"
 msgstr "ลองอีกครั้ง"
 
-#: app/templates/partials/new_project/creating_fragment.html:23
+#: app/templates/partials/new_project/creating_fragment.html:24
 msgid "Setting up your project..."
 msgstr "กำลังตั้งค่าโปรเจกต์ของคุณ..."
 
-#: app/templates/partials/new_project/creating_fragment.html:25
+#: app/templates/partials/new_project/creating_fragment.html:26
 msgid ""
 "Downloading map data, splitting tasks, and preparing the QField project. "
 "This can take a\n"
@@ -2060,45 +1864,80 @@ msgstr "ไม่มี GeoJSON ถูกส่งกลับจากการ
 msgid "You must draw or upload a project area on the map before submitting."
 msgstr "คุณต้องวาดหรืออัปโหลด Area of Interest (AOI) บนแผนที่ก่อนส่ง"
 
-#: app/templates/partials/new_project/map_section.html:3
-msgid "Project Area"
-msgstr "พื้นที่โครงการ"
+#: app/templates/partials/new_project/map_script.html:12
+msgid "Enter a Tasking Manager project ID first."
+msgstr "ใส่รหัสโครงการ Tasking Manager ก่อน"
 
-#: app/templates/partials/new_project/map_section.html:6
-msgid "Draw the area you want to map on the map below."
-msgstr "วาดพื้นที่ที่คุณต้องการทำแผนที่บนแผนที่ด้านล่าง"
+#: app/templates/partials/new_project/map_script.html:13
+msgid "Could not load AOI from Tasking Manager."
+msgstr "โหลดพื้นที่สนใจจาก Tasking Manager ไม่ได้"
 
-#: app/templates/partials/new_project/map_section.html:15
+#: app/templates/partials/new_project/map_script.html:14
+msgid ""
+"This looks like a task plan. After the project is created, upload the "
+"same file in the Tasks section to keep your tasks and assignments."
+msgstr ""
+
+#: app/templates/partials/new_project/map_section.html:5
 msgid "Draw Area"
 msgstr "วาดพื้นที่"
 
-#: app/templates/partials/new_project/map_section.html:18
+#: app/templates/partials/new_project/map_section.html:8
 msgid "Clear"
 msgstr "ล้าง"
 
-#: app/templates/partials/new_project/map_section.html:32
-#: app/templates/partials/project_details/setup_steps/step2_form.html:89
-#: app/templates/partials/project_details/setup_steps/step3_data.html:72
-#: app/templates/partials/project_details/setup_steps/step4_split.html:36
+#: app/templates/partials/new_project/map_section.html:11
+msgid "Project Area"
+msgstr "พื้นที่โครงการ"
+
+#: app/templates/partials/new_project/map_section.html:11
+msgid ""
+"Draw the area you want to\n"
+"      map on the map below."
+msgstr "วาดพื้นที่ที่คุณต้องการทำแผนที่บนแผนที่ด้านล่าง"
+
+#: app/templates/partials/new_project/map_section.html:21
+#: app/templates/partials/project_details/setup_steps/step2_form.html:78
+#: app/templates/partials/project_details/setup_steps/step3_data.html:44
 msgid "More options"
 msgstr "ตัวเลือกแบบฟอร์ม:"
 
-#: app/templates/partials/new_project/map_section.html:39
-msgid "Upload your own map file (GeoJSON)"
-msgstr "อัปโหลด GeoJSON แบบกำหนดเอง"
+#: app/templates/partials/new_project/map_section.html:24
+msgid "Upload a GeoJSON file"
+msgstr "อัปโหลดไฟล์ GeoJSON"
 
-#: app/templates/partials/new_project/map_section.html:43
+#: app/templates/partials/new_project/map_section.html:26
 msgid ""
 "If you already have a map file with your area boundary, upload it here "
 "instead of\n"
-"        drawing."
+"          drawing."
 msgstr "หากคุณมีไฟล์แผนที่ที่มีขอบเขตพื้นที่อยู่แล้ว ให้อัปโหลดที่นี่แทนการวาด"
 
-#: app/templates/partials/new_project/map_section.html:50
+#: app/templates/partials/new_project/map_section.html:32
+msgid "Upload your own map file (GeoJSON)"
+msgstr "อัปโหลด GeoJSON แบบกำหนดเอง"
+
+#: app/templates/partials/new_project/map_section.html:40
+msgid "Load from a HOT Tasking Manager project"
+msgstr "โหลดจากโครงการ HOT Tasking Manager"
+
+#: app/templates/partials/new_project/map_section.html:42
+msgid "Enter a HOT Tasking Manager project ID to load its area of interest."
+msgstr "ใส่รหัสโครงการ HOT Tasking Manager เพื่อโหลดพื้นที่สนใจของโครงการ"
+
+#: app/templates/partials/new_project/map_section.html:51
+msgid "Tasking Manager project ID"
+msgstr "รหัสโครงการ Tasking Manager"
+
+#: app/templates/partials/new_project/map_section.html:54
+msgid "Load AOI"
+msgstr "โหลดพื้นที่"
+
+#: app/templates/partials/new_project/map_section.html:61
 msgid "Combine multiple shapes into one"
 msgstr "รวมหลายรูปทรงเป็นหนึ่งเดียว"
 
-#: app/templates/partials/new_project/map_section.html:55
+#: app/templates/partials/new_project/map_section.html:65
 msgid ""
 "Keep areas under 100 km² for best results. Very large areas (over 200 "
 "km²) may not\n"
@@ -2108,119 +1947,109 @@ msgstr ""
 "พื้นที่ขนาดใหญ่มาก (เกิน 200 km²) "
 "อาจไม่ดาวน์โหลดข้อมูลแผนที่ทั้งหมดโดยอัตโนมัติ"
 
-#: app/templates/partials/project_details/basemap_section.html:2
+#: app/templates/partials/project_details/basemap_section.html:13
 msgid "Offline Basemap"
 msgstr "แผนที่ฐานออฟไลน์"
 
-#: app/templates/partials/project_details/basemap_section.html:4
+#: app/templates/partials/project_details/basemap_section.html:15
 msgid ""
 "Search HOT OpenAerialMap imagery for this AOI and generate an MBTiles "
 "basemap."
 msgstr "ค้นหาภาพ HOT OpenAerialMap สำหรับ AOI นี้และสร้างแผนที่ฐานแบบ MBTiles"
 
-#: app/templates/partials/project_details/basemap_section.html:32
-msgid ""
-"A basemap job is currently in progress. Wait for it to finish before "
-"starting a new search."
-msgstr "ขณะนี้มีงานแผนที่ฐานกำลังดำเนินการอยู่ โปรดรอให้เสร็จก่อนเริ่มค้นหาใหม่"
-
-#: app/templates/partials/project_details/basemap_section.html:37
+#: app/templates/partials/project_details/basemap_section.html:27
 msgid "Search OAM Imagery"
 msgstr "ค้นหาภาพ OAM"
 
-#: app/templates/partials/project_details/basemap_section.html:41
+#: app/templates/partials/project_details/basemap_section.html:30
 msgid "Search is disabled while a basemap job is running."
 msgstr "การค้นหาถูกปิดใช้งานระหว่างที่งานแผนที่ฐานกำลังทำงาน"
 
-#: app/templates/partials/project_details/basemap_section.html:56
+#: app/templates/partials/project_details/basemap_section.html:44
 msgid "Basemap generation previously failed. Please search again and retry."
 msgstr "การสร้างแผนที่ฐานล้มเหลวก่อนหน้านี้ โปรดค้นหาอีกครั้งแล้วลองใหม่"
 
-#: app/templates/partials/project_details/basemap_section.html:60
+#: app/templates/partials/project_details/basemap_section.html:47
 msgid "No basemap selected yet."
 msgstr "ยังไม่ได้เลือกแผนที่ฐาน"
 
-#: app/templates/partials/project_details/manager_setup_summary.html:3
+#: app/templates/partials/project_details/manager_setup_summary.html:1
 msgid "Manager Setup Summary"
 msgstr "สรุปการตั้งค่าของผู้จัดการ"
 
-#: app/templates/partials/project_details/manager_setup_summary.html:6
+#: app/templates/partials/project_details/manager_setup_summary.html:4
 msgid "The project setup flow is complete and shown below for reference."
 msgstr "ขั้นตอนการตั้งค่าโครงการเสร็จสมบูรณ์แล้ว และแสดงด้านล่างเพื่อใช้อ้างอิง"
 
-#: app/templates/partials/project_details/manager_setup_summary.html:14
-msgid "Project Location"
-msgstr "ตำแหน่งโครงการ"
-
-#: app/templates/partials/project_details/manager_setup_summary.html:25
-#: app/templates/partials/project_details/setup_steps.html:65
+#: app/templates/partials/project_details/manager_setup_summary.html:7
+#: app/templates/partials/project_details/setup_steps.html:44
 msgid "Survey Form"
 msgstr "แบบฟอร์มสำรวจ"
 
-#: app/templates/partials/project_details/manager_setup_summary.html:28
-#: app/templates/partials/project_details/manager_setup_summary.html:39
-#: app/templates/partials/project_details/manager_setup_summary.html:50
-#: app/templates/partials/project_details/manager_setup_summary.html:61
-msgid "Complete"
-msgstr "เสร็จสมบูรณ์"
-
-#: app/templates/partials/project_details/manager_setup_summary.html:36
+#: app/templates/partials/project_details/manager_setup_summary.html:7
 msgid "Map Data"
 msgstr "ข้อมูลแผนที่"
 
-#: app/templates/partials/project_details/manager_setup_summary.html:47
+#: app/templates/partials/project_details/manager_setup_summary.html:7
+#: app/templates/partials/project_details/setup_steps.html:45
+#: app/templates/partials/project_details/setup_steps.html:46
+#: app/templates/partials/project_details/tasks_section.html:8
 msgid "Tasks"
-msgstr "รหัสงาน"
+msgstr "งาน"
 
-#: app/templates/partials/project_details/manager_setup_summary.html:58
+#: app/templates/partials/project_details/manager_setup_summary.html:7
 msgid "Project Created"
 msgstr "โครงการที่สร้างแล้ว"
 
-#: app/templates/partials/project_details/manager_setup_summary.html:69
+#: app/templates/partials/project_details/manager_setup_summary.html:10
+msgid "Complete"
+msgstr "เสร็จสมบูรณ์"
+
+#: app/templates/partials/project_details/manager_setup_summary.html:16
 msgid ""
 "If you need to upload additional media files to this project, such as "
-"images and\n"
-"          videos, log into ODK Central and upload them in the form "
-"settings."
+"images and videos,\n"
+"      log into ODK Central and upload them in the form settings."
 msgstr ""
-"หากคุณต้องการอัปโหลดไฟล์สื่อเพิ่มเติมไปยังโครงการนี้ เช่น รูปภาพและวิดีโอ"
-" ให้เข้าสู่ระบบ ODK Central และอัปโหลดในส่วนการตั้งค่าแบบฟอร์ม"
+"หากต้องการอัปโหลดไฟล์สื่อเพิ่มเติมไปยังโครงการนี้ เช่น รูปภาพและวิดีโอ "
+"ให้เข้าสู่ระบบ ODK Central และอัปโหลดในการตั้งค่าแบบฟอร์ม"
 
 #: app/templates/partials/project_details/setup_steps.html:14
 msgid "Ready for Mapping"
 msgstr "พร้อมสำหรับการทำแผนที่"
 
-#: app/templates/partials/project_details/setup_steps.html:25
+#: app/templates/partials/project_details/setup_steps.html:23
 msgid "Loading QR code..."
 msgstr "กำลังโหลดรหัส QR..."
 
-#: app/templates/partials/project_details/setup_steps.html:37
-msgid "Loading collaborator form..."
-msgstr "กำลังโหลดแบบฟอร์มผู้ทำงานร่วมกัน..."
+#: app/templates/partials/project_details/setup_steps.html:33
+msgid "Get the app"
+msgstr "รับแอป"
 
-#: app/templates/partials/project_details/setup_steps.html:44
+#: app/templates/partials/project_details/setup_steps.html:42
 msgid "Project Setup"
 msgstr "การตั้งค่าโครงการ"
 
-#: app/templates/partials/project_details/setup_steps.html:56
-msgid "Project setup progress"
-msgstr "การตั้งค่าโครงการ"
-
-#: app/templates/partials/project_details/setup_steps.html:59
+#: app/templates/partials/project_details/setup_steps.html:44
+#: app/templates/partials/project_details/setup_steps.html:46
 msgid "Project Details"
 msgstr "AOI ของโครงการ"
 
-#: app/templates/partials/project_details/setup_steps.html:71
+#: app/templates/partials/project_details/setup_steps.html:45
 msgid "Get Data"
 msgstr "ขั้นตอนที่ 3: รับข้อมูล"
 
-#: app/templates/partials/project_details/setup_steps.html:77
-msgid "Split Tasks"
-msgstr "แบ่ง AOI"
-
-#: app/templates/partials/project_details/setup_steps.html:81
+#: app/templates/partials/project_details/setup_steps.html:45
 msgid "Finalise"
 msgstr "ปิดงานโครงการ"
+
+#: app/templates/partials/project_details/setup_steps.html:47
+msgid "Publish"
+msgstr "เผยแพร่"
+
+#: app/templates/partials/project_details/setup_steps.html:48
+msgid "Project setup progress"
+msgstr "การตั้งค่าโครงการ"
 
 #: app/templates/partials/project_details/style_and_scripts.html:8
 msgid "Select a survey type..."
@@ -2301,61 +2130,23 @@ msgstr ""
 "อัปเดตแหล่งข้อมูลที่แนะนำแล้ว (%(geom_label)s) "
 "ตรวจสอบข้อมูลบนแผนที่แล้วดำเนินการต่อ"
 
-#: app/templates/partials/project_details/style_and_scripts.html:24
-msgid "Downloading..."
-msgstr "กำลังดาวน์โหลด..."
-
-#: app/templates/partials/project_details/setup_steps/step3_data.html:27
 #: app/templates/partials/project_details/style_and_scripts.html:25
-msgid "Use OSM data"
-msgstr "ดาวน์โหลดข้อมูล OSM"
-
-#: app/templates/partials/project_details/style_and_scripts.html:27
-msgid "Confirm No Splitting"
-msgstr "ยืนยันไม่แบ่ง"
-
-#: app/templates/partials/project_details/style_and_scripts.html:28
-msgid "Split by grid"
-msgstr "แบ่งตามสี่เหลี่ยม"
-
-#: app/templates/partials/project_details/style_and_scripts.html:29
-msgid "Split by buildings"
-msgstr "แบ่งตามอาคาร"
-
-#: app/templates/partials/project_details/setup_steps/step4_split.html:164
-#: app/templates/partials/project_details/style_and_scripts.html:30
-msgid "Split area"
-msgstr "แบ่งอีกครั้ง"
-
-#: app/templates/partials/project_details/style_and_scripts.html:31
-msgid "Select Option"
-msgstr "เลือกตัวเลือก"
-
-#: app/templates/partials/project_details/style_and_scripts.html:32
-msgid "Confirming..."
-msgstr "กำลังยืนยัน..."
-
-#: app/templates/partials/project_details/style_and_scripts.html:33
-msgid "Splitting..."
-msgstr "กำลังแบ่ง..."
-
-#: app/templates/partials/project_details/style_and_scripts.html:34
 msgid "ODK Central"
 msgstr "ODK Central"
 
-#: app/templates/partials/project_details/style_and_scripts.html:35
+#: app/templates/partials/project_details/style_and_scripts.html:26
 msgid "QField"
 msgstr "QField"
 
-#: app/templates/partials/project_details/style_and_scripts.html:36
+#: app/templates/partials/project_details/style_and_scripts.html:27
 msgid "the mapping tool"
 msgstr "เครื่องมือทำแผนที่"
 
-#: app/templates/partials/project_details/style_and_scripts.html:37
+#: app/templates/partials/project_details/style_and_scripts.html:28
 msgid "Project type not set. Please set the field mapping app first."
 msgstr "ยังไม่ได้ตั้งค่าประเภทโครงการ โปรดตั้งค่าแอปทำแผนที่ภาคสนามก่อน"
 
-#: app/templates/partials/project_details/style_and_scripts.html:38
+#: app/templates/partials/project_details/style_and_scripts.html:29
 #, python-format
 msgid ""
 "Are you sure you want to finalise this project in %(project_type)s? This "
@@ -2365,121 +2156,187 @@ msgstr ""
 "การดำเนินการนี้จะสร้างโครงการ อัปโหลดแบบฟอร์ม "
 "และสร้างไฟล์ที่จำเป็นทั้งหมด"
 
-#: app/templates/partials/project_details/style_and_scripts.html:39
+#: app/templates/partials/project_details/style_and_scripts.html:30
 msgid "Custom ODK Credentials"
 msgstr "ข้อมูลรับรอง ODK แบบกำหนดเอง"
 
-#: app/templates/partials/project_details/style_and_scripts.html:40
+#: app/templates/partials/project_details/style_and_scripts.html:31
 msgid "Custom QField Credentials"
 msgstr "ข้อมูลรับรอง QField แบบกำหนดเอง"
 
-#: app/templates/partials/project_details/style_and_scripts.html:41
+#: app/templates/partials/project_details/style_and_scripts.html:32
 msgid "Please fill in all fields."
 msgstr "โปรดกรอกทุกช่อง"
 
-#: app/templates/partials/project_details/style_and_scripts.html:42
-msgid "Testing..."
-msgstr "กำลังทดสอบ..."
-
-#: app/templates/partials/project_details/style_and_scripts.html:43
+#: app/templates/partials/project_details/style_and_scripts.html:33
 msgid "Testing credentials..."
 msgstr "กำลังทดสอบข้อมูลรับรอง..."
 
-#: app/templates/partials/project_details/style_and_scripts.html:44
+#: app/templates/partials/project_details/style_and_scripts.html:34
 msgid "✓ Credentials are valid!"
 msgstr "✓ ข้อมูลรับรองถูกต้อง"
 
-#: app/templates/partials/project_details/style_and_scripts.html:45
+#: app/templates/partials/project_details/style_and_scripts.html:35
 msgid "Invalid credentials. Please check and try again."
 msgstr "ข้อมูลรับรองไม่ถูกต้อง โปรดตรวจสอบและลองอีกครั้ง"
 
-#: app/templates/partials/project_details/style_and_scripts.html:46
+#: app/templates/partials/project_details/style_and_scripts.html:36
 #, python-format
 msgid "Error testing credentials: %(message)s"
 msgstr "เกิดข้อผิดพลาดขณะทดสอบข้อมูลรับรอง: %(message)s"
 
-#: app/templates/partials/project_details/setup_steps/step5_finalize.html:180
-#: app/templates/partials/project_details/style_and_scripts.html:47
-msgid "Test Credentials"
-msgstr "ทดสอบข้อมูลรับรอง"
-
-#: app/templates/partials/project_details/style_and_scripts.html:48
+#: app/templates/partials/project_details/style_and_scripts.html:37
 msgid "Please test credentials first before continuing."
 msgstr "โปรดทดสอบข้อมูลรับรองก่อนดำเนินการต่อ"
 
-#: app/templates/partials/project_details/style_and_scripts.html:49
+#: app/templates/partials/project_details/style_and_scripts.html:38
 #, python-format
 msgid "Creating project in %(project_type)s... This may take a moment."
 msgstr "กำลังสร้างโครงการใน %(project_type)s... อาจใช้เวลาสักครู่"
 
-#: app/templates/partials/project_details/style_and_scripts.html:50
+#: app/templates/partials/project_details/style_and_scripts.html:39
 msgid "Error:"
 msgstr "ข้อผิดพลาด:"
 
-#: app/templates/partials/project_details/fragments/basemap_progress.html:5
+#: app/templates/partials/project_details/tasks_section.html:11
+#, python-format
+msgid "%(count)s tasks"
+msgstr "%(count)s งาน"
+
+#: app/templates/partials/project_details/tasks_section.html:17
+#, python-format
+msgid "%(count)s tasks, %(assigned)s assigned."
+msgstr "%(count)s งาน มอบหมายแล้ว %(assigned)s งาน"
+
+#: app/templates/partials/project_details/tasks_section.html:19
+msgid "The whole area is one task."
+msgstr "ทั้งพื้นที่เป็นงานเดียว"
+
+#: app/templates/partials/project_details/tasks_section.html:19
+msgid ""
+"Split the area into tasks\n"
+"      and assign them to teams or people in the task planner. Or use the "
+"whole area as one task."
+msgstr ""
+"แบ่งพื้นที่เป็นงานและมอบหมายให้ทีมหรือบุคคลในตัววางแผนงาน "
+"หรือใช้ทั้งพื้นที่เป็นงานเดียว"
+
+#: app/templates/partials/project_details/tasks_section.html:21
+msgid "No tasks yet."
+msgstr "ยังไม่มีงาน"
+
+#: app/templates/partials/project_details/tasks_section.html:27
+msgid "Task map"
+msgstr "แผนที่งาน"
+
+#: app/templates/partials/project_details/tasks_section.html:33
+msgid "Open tasks for download and sharing (GPX, GeoJSON, QR codes)"
+msgstr "เปิดงานเพื่อดาวน์โหลดและแชร์ (GPX, GeoJSON, คิวอาร์โค้ด)"
+
+#: app/templates/partials/project_details/tasks_section.html:50
+msgid "Edit tasks"
+msgstr "แก้ไขงาน"
+
+#: app/templates/partials/project_details/tasks_section.html:50
+msgid "Split & assign tasks"
+msgstr "แบ่งและมอบหมายงาน"
+
+#: app/templates/partials/project_details/tasks_section.html:59
+msgid "Use whole area as one task"
+msgstr "ใช้ทั้งพื้นที่เป็นงานเดียว"
+
+#: app/templates/partials/project_details/fragments/task_sync_confirm.html:33
+#: app/templates/partials/project_details/tasks_section.html:68
+#, python-format
+msgid "Re-sync tasks to %(app)s"
+msgstr "ซิงค์งานใหม่ไปยัง %(app)s"
+
+#: app/templates/partials/project_details/tasks_section.html:79
+msgid "Or upload a task plan file (GeoJSON):"
+msgstr "หรืออัปโหลดไฟล์แผนงาน (GeoJSON):"
+
+#: app/templates/partials/project_details/tasks_section.html:85
+msgid ""
+"After editing tasks, re-sync to update them in the mapping app. Changing "
+"task areas\n"
+"      resets task progress in the app."
+msgstr ""
+"หลังจากแก้ไขงานแล้ว ให้ซิงค์ใหม่เพื่ออัปเดตในแอปทำแผนที่ "
+"การเปลี่ยนพื้นที่งานจะรีเซ็ตความคืบหน้าของงานในแอป"
+
+#: app/templates/partials/project_details/update_form_section.html:2
+#: app/templates/partials/project_details/update_form_section.html:17
+msgid "Update survey form"
+msgstr ""
+
+#: app/templates/partials/project_details/update_form_section.html:7
+msgid "Replace the survey form? Mappers will receive the new version."
+msgstr ""
+
+#: app/templates/partials/project_details/update_form_section.html:11
+msgid ""
+"Upload your edited form. Mappers receive it automatically and collected "
+"data is kept.\n"
+"      Only include your survey questions, as Field-TM adds its own fields."
+msgstr ""
+
+#: app/templates/partials/project_details/fragments/basemap_progress.html:4
 msgid ""
 "Basemap attach failed for now. Your project is ready to\n"
-"      use. Please retry attach."
+"    use. Please retry attach."
 msgstr ""
 "การแนบแผนที่ฐานล้มเหลวในขณะนี้ โปรเจกต์ของคุณพร้อมใช้งานแล้ว "
 "โปรดลองแนบอีกครั้ง"
 
-#: app/templates/partials/project_details/fragments/basemap_progress.html:20
+#: app/templates/partials/project_details/fragments/basemap_progress.html:15
 msgid "Retry Attach"
 msgstr "ลองแนบอีกครั้ง"
 
-#: app/templates/partials/project_details/fragments/basemap_progress.html:26
+#: app/templates/partials/project_details/fragments/basemap_progress.html:20
 msgid ""
 "Basemap is attaching to the QField project. This can take a minute; click"
 " below to check\n"
-"      the latest status."
+"    the latest status."
 msgstr ""
-"กำลังแนบแผนที่ฐานเข้ากับโปรเจกต์ QField ขั้นตอนนี้อาจใช้เวลาหนึ่งนาที "
-"คลิกด้านล่างเพื่อตรวจสอบสถานะล่าสุด"
+"กำลังแนบแผนที่ฐานเข้ากับโครงการ QField อาจใช้เวลาหนึ่งนาที "
+"คลิกด้านล่างเพื่อดูสถานะล่าสุด"
 
-#: app/templates/partials/project_details/fragments/basemap_progress.html:41
-#: app/templates/partials/project_details/fragments/basemap_progress.html:104
-msgid "Checking..."
-msgstr "กำลังตรวจสอบ..."
-
-#: app/templates/partials/project_details/fragments/basemap_progress.html:42
-#: app/templates/partials/project_details/fragments/basemap_progress.html:45
-#: app/templates/partials/project_details/fragments/basemap_progress.html:105
-#: app/templates/partials/project_details/fragments/basemap_progress.html:108
+#: app/templates/partials/project_details/fragments/basemap_progress.html:35
+#: app/templates/partials/project_details/fragments/basemap_progress.html:82
 msgid "Check Status"
 msgstr "สถานะโครงการ"
 
-#: app/templates/partials/project_details/fragments/basemap_progress.html:62
+#: app/templates/partials/project_details/fragments/basemap_progress.html:40
 msgid ""
 "Basemap generation is in progress on the imagery server. Click below to "
-"check whether\n"
-"      it's ready."
+"check whether it's\n"
+"    ready."
 msgstr ""
 "กำลังสร้างแผนที่ฐานบนเซิร์ฟเวอร์ภาพ "
-"คลิกด้านล่างเพื่อตรวจสอบว่าพร้อมแล้วหรือไม่"
+"คลิกด้านล่างเพื่อตรวจสอบว่าพร้อมแล้วหรือยัง"
 
-#: app/templates/partials/project_details/fragments/basemap_progress.html:63
+#: app/templates/partials/project_details/fragments/basemap_progress.html:41
 msgid "STAC item"
 msgstr "รายการ STAC"
 
-#: app/templates/partials/project_details/fragments/basemap_progress.html:64
-#: app/templates/partials/project_details/fragments/basemap_search_results.html:15
+#: app/templates/partials/project_details/fragments/basemap_progress.html:42
+#: app/templates/partials/project_details/fragments/basemap_search_results.html:12
 msgid "Zoom"
 msgstr "ซูม"
 
-#: app/templates/partials/project_details/fragments/basemap_ready.html:4
+#: app/templates/partials/project_details/fragments/basemap_ready.html:3
 msgid ""
 "Basemap attached to\n"
 "    QField project."
 msgstr "แนบแผนที่ฐานกับโปรเจกต์ QField แล้ว"
 
-#: app/templates/partials/project_details/fragments/basemap_ready.html:5
+#: app/templates/partials/project_details/fragments/basemap_ready.html:4
 msgid ""
 "Basemap is\n"
 "    ready. Attaching to QField project in progress."
 msgstr "แผนที่ฐานพร้อมแล้ว ขณะนี้กำลังเชื่อมเข้ากับโครงการ QField"
 
-#: app/templates/partials/project_details/fragments/basemap_ready.html:7
+#: app/templates/partials/project_details/fragments/basemap_ready.html:6
 msgid ""
 "Basemap is ready, but attach to the QField project failed.\n"
 "    Please retry attach."
@@ -2487,7 +2344,7 @@ msgstr ""
 "แผนที่ฐานพร้อมแล้ว แต่แนบเข้ากับโปรเจกต์ QField ไม่สำเร็จ\n"
 "    โปรดลองแนบอีกครั้ง"
 
-#: app/templates/partials/project_details/fragments/basemap_ready.html:8
+#: app/templates/partials/project_details/fragments/basemap_ready.html:7
 msgid ""
 "Basemap is ready. Not yet attached to QField\n"
 "    project."
@@ -2495,11 +2352,11 @@ msgstr ""
 "แผนที่ฐานพร้อมแล้ว ยังไม่ได้แนบเข้ากับโปรเจกต์\n"
 "    QField"
 
-#: app/templates/partials/project_details/fragments/basemap_ready.html:9
+#: app/templates/partials/project_details/fragments/basemap_ready.html:8
 msgid "Basemap is ready."
 msgstr "แผนที่ฐานพร้อมแล้ว"
 
-#: app/templates/partials/project_details/fragments/basemap_ready.html:10
+#: app/templates/partials/project_details/fragments/basemap_ready.html:9
 msgid ""
 "Total\n"
 "    size"
@@ -2507,136 +2364,236 @@ msgstr ""
 "ขนาด\n"
 "    รวม"
 
-#: app/templates/partials/project_details/fragments/basemap_ready.html:12
+#: app/templates/partials/project_details/fragments/basemap_ready.html:11
 msgid "Available Zoom"
 msgstr "ระดับซูมที่ใช้ได้"
 
-#: app/templates/partials/project_details/fragments/basemap_ready.html:24
+#: app/templates/partials/project_details/fragments/basemap_ready.html:25
 msgid "Download MBTiles"
 msgstr "ดาวน์โหลด MBTiles"
 
-#: app/templates/partials/project_details/fragments/basemap_ready.html:33
-#: app/templates/partials/project_details/fragments/basemap_search_results.html:26
+#: app/templates/partials/project_details/fragments/basemap_ready.html:36
+#: app/templates/partials/project_details/fragments/basemap_search_results.html:31
 msgid "View Metadata"
 msgstr "ดูข้อมูลเมตา"
 
-#: app/templates/partials/project_details/fragments/basemap_ready.html:46
-#: app/templates/partials/project_details/fragments/basemap_ready.html:57
+#: app/templates/partials/project_details/fragments/basemap_ready.html:47
 msgid "Attach to QField Project"
 msgstr "เชื่อมกับโครงการ QField"
 
-#: app/templates/partials/project_details/fragments/basemap_ready.html:64
+#: app/templates/partials/project_details/fragments/basemap_ready.html:54
 msgid ""
 "Use the ODK offline maps documentation to configure this MBTiles file in "
 "Collect."
 msgstr "ใช้เอกสารแผนที่ออฟไลน์ของ ODK เพื่อตั้งค่าไฟล์ MBTiles นี้ใน Collect"
 
-#: app/templates/partials/project_details/fragments/basemap_search_results.html:3
+#: app/templates/partials/project_details/fragments/basemap_search_results.html:2
 msgid "Select one imagery item to start MBTiles generation."
 msgstr "เลือกรายการภาพหนึ่งรายการเพื่อเริ่มสร้าง MBTiles"
 
-#: app/templates/partials/project_details/fragments/basemap_search_results.html:13
+#: app/templates/partials/project_details/fragments/basemap_search_results.html:10
 msgid "Cloud"
 msgstr "ปิด"
 
-#: app/templates/partials/project_details/fragments/basemap_search_results.html:49
+#: app/templates/partials/project_details/fragments/basemap_search_results.html:45
 msgid "Use this image"
 msgstr "ใช้ภาพนี้"
 
-#: app/templates/partials/project_details/fragments/basemap_search_results.html:59
+#: app/templates/partials/project_details/fragments/basemap_search_results.html:52
 msgid "No imagery items were found for this AOI."
 msgstr "ไม่พบรายการภาพสำหรับ AOI นี้"
 
-#: app/templates/partials/project_details/fragments/data_extract_preview.html:24
+#: app/templates/partials/project_details/fragments/data_extract_preview.html:16
 msgid "Accept Data Extract"
 msgstr "ยอมรับข้อมูลที่ดึงออก"
 
-#: app/templates/partials/project_details/fragments/finalize_error.html:7
+#: app/templates/partials/project_details/fragments/data_extract_preview.html:25
+msgid "Discard the downloaded data extract?"
+msgstr "ยกเลิกข้อมูลที่ดึงออกที่ดาวน์โหลดไว้หรือไม่"
+
+#: app/templates/partials/project_details/fragments/data_extract_preview.html:27
+msgid "Discard"
+msgstr "ยกเลิก"
+
+#: app/templates/partials/project_details/fragments/finalize_error.html:4
 msgid "View technical details"
 msgstr "ดูรายละเอียดทางเทคนิค"
 
-#: app/templates/partials/project_details/fragments/finalize_success_odk.html:5
+#: app/templates/partials/project_details/fragments/finalize_success_odk.html:2
 msgid "Project created in ODK Central."
 msgstr "สร้างโครงการใน ODK Central แล้ว"
 
-#: app/templates/partials/project_details/fragments/finalize_success_odk.html:8
+#: app/templates/partials/project_details/fragments/finalize_success_odk.html:4
 msgid "Manager Access (ODK Central UI)"
 msgstr "สิทธิ์ผู้จัดการ (ส่วนติดต่อ ODK Central)"
 
-#: app/templates/partials/project_details/fragments/finalize_success_odk.html:11
+#: app/templates/partials/project_details/fragments/finalize_success_odk.html:6
 msgid "Open project in ODK Central"
 msgstr "เปิดโครงการใน ODK Central"
 
-#: app/templates/partials/project_details/fragments/finalize_success_odk.html:21
-#: app/templates/partials/project_details/fragments/finalize_success_qfield.html:22
+#: app/templates/partials/project_details/fragments/finalize_success_odk.html:8
+msgid "Username:"
+msgstr "ชื่อผู้ใช้:"
+
+#: app/templates/partials/project_details/fragments/finalize_success_odk.html:9
+msgid "Password:"
+msgstr "รหัสผ่าน:"
+
+#: app/templates/partials/project_details/fragments/finalize_success_odk.html:10
 msgid "Save these credentials now. They will only be shown once."
 msgstr "บันทึกข้อมูลรับรองเหล่านี้ตอนนี้ ข้อมูลจะแสดงเพียงครั้งเดียว"
 
-#: app/templates/partials/project_details/fragments/finalize_success_odk.html:26
-#: app/templates/partials/project_details/fragments/finalize_success_qfield.html:33
+#: app/templates/partials/project_details/fragments/finalize_success_odk.html:14
+#: app/templates/partials/project_details/fragments/finalize_success_qfield.html:15
 msgid "View FieldTM Project"
 msgstr "ดูโครงการ FieldTM"
 
-#: app/templates/partials/project_details/fragments/finalize_success_qfield.html:5
+#: app/templates/partials/project_details/fragments/finalize_success_qfield.html:2
 msgid "Project created in QFieldCloud."
 msgstr "สร้างโครงการใน QFieldCloud แล้ว"
 
-#: app/templates/partials/project_details/fragments/finalize_success_qfield.html:8
-msgid "Manager Access (QFieldCloud)"
-msgstr "สิทธิ์ผู้จัดการ (QFieldCloud)"
+#: app/templates/partials/project_details/fragments/finalize_success_qfield.html:4
+msgid "QFieldCloud"
+msgstr "QFieldCloud"
 
-#: app/templates/partials/project_details/fragments/finalize_success_qfield.html:11
+#: app/templates/partials/project_details/fragments/finalize_success_qfield.html:6
 msgid "Open project in QFieldCloud"
 msgstr "เปิดโครงการใน QFieldCloud"
 
-#: app/templates/partials/project_details/fragments/finalize_success_qfield.html:26
+#: app/templates/partials/project_details/fragments/finalize_success_qfield.html:9
 msgid ""
-"Manager account could not be created automatically. Log in to QFieldCloud"
-" as admin to\n"
-"      manage the project."
+"The project is public: anyone logged in to QFieldCloud can open it in "
+"QField and sync\n"
+"      their data. No invites needed."
 msgstr ""
-"ไม่สามารถสร้างบัญชีผู้จัดการโดยอัตโนมัติได้ โปรดเข้าสู่ระบบ QFieldCloud "
-"ในฐานะผู้ดูแลเพื่อจัดการโครงการ"
+"โครงการนี้เป็นแบบสาธารณะ: ใครก็ตามที่เข้าสู่ระบบ QFieldCloud สามารถเปิดใน"
+" QField และซิงค์ข้อมูลของตนได้ ไม่ต้องมีคำเชิญ"
 
-#: app/templates/partials/project_details/fragments/split_preview.html:27
-msgid "Accept Task Choices"
-msgstr "ยอมรับตัวเลือกงาน"
+#: app/templates/partials/project_details/fragments/qr_panel.html:3
+msgid "Scan QR Code"
+msgstr "สแกนรหัส QR"
+
+#: app/templates/partials/project_details/fragments/qr_panel.html:5
+#, python-format
+msgid "Use %(app_name)s to scan this QR code and load the project."
+msgstr "ใช้ %(app_name)s สแกนรหัส QR นี้เพื่อโหลดโครงการ"
+
+#: app/templates/partials/project_details/fragments/qr_panel.html:10
+msgid "Project QR Code"
+msgstr "รหัส QR ของโครงการ"
+
+#: app/templates/partials/project_details/fragments/qr_panel.html:17
+#, python-format
+msgid "Open in %(app_name)s"
+msgstr "เปิดใน %(app_name)s"
+
+#: app/templates/partials/project_details/fragments/qr_panel.html:35
+msgid "Download QR Code"
+msgstr "ดาวน์โหลดรหัส QR"
+
+#: app/templates/partials/project_details/fragments/qr_panel.html:40
+#, python-format
+msgid "If %(app_name)s is installed on this device."
+msgstr "หากติดตั้ง %(app_name)s บนอุปกรณ์นี้"
+
+#: app/templates/partials/project_details/fragments/qr_panel.html:44
+msgid "Log in to QField with your own QFieldCloud account, then scan the QR code."
+msgstr "เข้าสู่ระบบ QField ด้วยบัญชี QFieldCloud ของคุณเอง แล้วสแกนคิวอาร์โค้ด"
+
+#: app/templates/partials/project_details/fragments/qr_panel.html:46
+msgid "Create a free account"
+msgstr "สร้างบัญชีฟรี"
+
+#: app/templates/partials/project_details/fragments/task_sync_confirm.html:10
+msgid "Task areas have changed since the last sync."
+msgstr "พื้นที่งานเปลี่ยนไปตั้งแต่การซิงค์ครั้งล่าสุด"
+
+#: app/templates/partials/project_details/fragments/task_sync_confirm.html:12
+msgid ""
+"The task entities in ODK Central will be replaced and every task status\n"
+"      reset to ready. Mapping progress in ODK Collect will be lost. "
+"Submissions are kept in ODK\n"
+"      Central."
+msgstr ""
+"เอนทิตีงานใน ODK Central จะถูกแทนที่ และสถานะของทุกงานจะรีเซ็ตเป็นพร้อม "
+"ความคืบหน้าการทำแผนที่ใน ODK Collect จะหายไป ข้อมูลที่ส่งแล้วยังอยู่ใน "
+"ODK Central"
+
+#: app/templates/partials/project_details/fragments/task_sync_confirm.html:14
+msgid ""
+"The task layer of the QField project will be regenerated and\n"
+"      re-uploaded to QFieldCloud. Mappers must sync or re-download the "
+"project. Task progress and\n"
+"      survey data already synced to QFieldCloud are kept."
+msgstr ""
+"ชั้นข้อมูลงานของโครงการ QField จะถูกสร้างใหม่และอัปโหลดไปยัง QFieldCloud "
+"อีกครั้ง ผู้ทำแผนที่ต้องซิงค์หรือดาวน์โหลดโครงการใหม่ "
+"ความคืบหน้าของงานและข้อมูลสำรวจที่ซิงค์กับ QFieldCloud แล้วจะยังคงอยู่"
+
+#: app/templates/partials/project_details/fragments/task_sync_confirm.html:18
+msgid "Use with caution, after coordinating with your field mappers."
+msgstr "ใช้ด้วยความระมัดระวัง หลังจากประสานงานกับผู้ทำแผนที่ภาคสนามแล้ว"
+
+#: app/templates/partials/project_details/fragments/task_sync_confirm.html:21
+msgid "I understand that task progress in the app will be reset."
+msgstr "ฉันเข้าใจว่าความคืบหน้าของงานในแอปจะถูกรีเซ็ต"
+
+#: app/templates/partials/project_details/fragments/task_sync_confirm.html:26
+msgid ""
+"This will overwrite any assignment updates made by mappers in the app. "
+"Use with caution\n"
+"    after coordinating with your field mappers."
+msgstr ""
+"การดำเนินการนี้จะเขียนทับการเปลี่ยนแปลงการมอบหมายที่ผู้ทำแผนที่ทำในแอป "
+"ใช้ด้วยความระมัดระวัง หลังจากประสานงานกับผู้ทำแผนที่ภาคสนามแล้ว"
+
+#: app/templates/partials/project_details/fragments/task_sync_confirm.html:27
+msgid ""
+"Mappers must sync the\n"
+"    QField project to get the changes."
+msgstr "ผู้ทำแผนที่ต้องซิงค์โครงการ QField เพื่อรับการเปลี่ยนแปลง"
 
 #: app/templates/partials/project_details/setup_steps/step2_form.html:4
 msgid "Survey form ready"
 msgstr "แบบฟอร์มสำรวจพร้อมแล้ว"
 
-#: app/templates/partials/project_details/setup_steps/step2_form.html:9
+#: app/templates/partials/project_details/setup_steps/step2_form.html:8
 msgid "Choose Your Survey Form"
 msgstr "เลือกประเภทแบบสำรวจ:"
 
-#: app/templates/partials/project_details/setup_steps/step2_form.html:12
+#: app/templates/partials/project_details/setup_steps/step2_form.html:11
 msgid ""
 "Pick a ready-made survey that matches what you're mapping. You can upload"
-" your own survey\n"
-"    file if none of these fit."
+" your own\n"
+"      survey file if none of these fit."
 msgstr ""
-"เลือกแบบสำรวจสำเร็จรูปที่ตรงกับสิ่งที่คุณกำลังทำแผนที่ "
-"หากไม่มีตัวเลือกใดเหมาะสม คุณสามารถอัปโหลดไฟล์แบบสำรวจของคุณเองได้"
+"เลือกแบบสำรวจสำเร็จรูปที่ตรงกับสิ่งที่คุณทำแผนที่ หากไม่มีแบบใดเหมาะสม "
+"คุณอัปโหลดไฟล์แบบสำรวจของคุณเองได้"
 
-#: app/templates/partials/project_details/setup_steps/step2_form.html:25
+#: app/templates/partials/project_details/setup_steps/step2_form.html:18
+msgid ""
+"You can't change the form in Field-TM after publishing. To change it "
+"later, edit the\n"
+"      project in QGIS and sync the updates."
+msgstr ""
+
+#: app/templates/partials/project_details/setup_steps/step2_form.html:32
 msgid "Survey form"
 msgstr "แบบฟอร์มสำรวจ"
 
-#: app/templates/partials/project_details/setup_steps/step2_form.html:28
+#: app/templates/partials/project_details/setup_steps/step2_form.html:34
 msgid "Loading survey types..."
 msgstr "กำลังโหลดประเภทแบบสำรวจ..."
 
-#: app/templates/partials/project_details/setup_steps/step2_form.html:34
-#: app/templates/partials/project_details/setup_steps/step3_data.html:59
+#: app/templates/partials/project_details/setup_steps/step2_form.html:39
 msgid "or"
 msgstr "หรือ"
 
-#: app/templates/partials/project_details/setup_steps/step2_form.html:36
+#: app/templates/partials/project_details/setup_steps/step2_form.html:42
 msgid "upload your own survey file (.xls / .xlsx)"
 msgstr "อัปโหลดไฟล์แบบสำรวจของคุณเอง (.xls / .xlsx)"
 
-#: app/templates/partials/project_details/setup_steps/step2_form.html:49
+#: app/templates/partials/project_details/setup_steps/step2_form.html:48
 msgid ""
 "Heads up: Field-TM auto-adds fields for tasks and feature selection. Your"
 " form should\n"
@@ -2647,279 +2604,213 @@ msgstr ""
 " ฟอร์มของคุณควรมีเฉพาะคำถามสำรวจที่คุณต้องการถามเท่านั้น (อย่าใส่ฟิลด์ "
 "select_one_from_file สำหรับงาน/ฟีเจอร์)"
 
-#: app/templates/partials/project_details/setup_steps/step2_form.html:97
+#: app/templates/partials/project_details/setup_steps/step2_form.html:81
 msgid "Form language"
 msgstr "ภาษา"
 
-#: app/templates/partials/project_details/setup_steps/step2_form.html:100
+#: app/templates/partials/project_details/setup_steps/step2_form.html:83
 msgid "English"
 msgstr "อังกฤษ"
 
-#: app/templates/partials/project_details/setup_steps/step2_form.html:101
+#: app/templates/partials/project_details/setup_steps/step2_form.html:84
 msgid "Spanish"
 msgstr "สเปน"
 
-#: app/templates/partials/project_details/setup_steps/step2_form.html:102
+#: app/templates/partials/project_details/setup_steps/step2_form.html:85
 msgid "French"
 msgstr "ฝรั่งเศส"
 
-#: app/templates/partials/project_details/setup_steps/step2_form.html:103
+#: app/templates/partials/project_details/setup_steps/step2_form.html:86
 msgid "Portuguese"
 msgstr "โปรตุเกส"
 
-#: app/templates/partials/project_details/setup_steps/step2_form.html:104
+#: app/templates/partials/project_details/setup_steps/step2_form.html:87
 msgid "Swahili"
 msgstr "สวาฮีลี"
 
-#: app/templates/partials/project_details/setup_steps/step2_form.html:105
+#: app/templates/partials/project_details/setup_steps/step2_form.html:88
 msgid "Hindi"
 msgstr "ฮินดี"
 
-#: app/templates/partials/project_details/setup_steps/step2_form.html:109
+#: app/templates/partials/project_details/setup_steps/step2_form.html:94
+msgid "New points"
+msgstr "จุดใหม่"
+
+#: app/templates/partials/project_details/setup_steps/step2_form.html:96
+msgid "Mappers tap the location on a map"
+msgstr "ผู้ทำแผนที่แตะตำแหน่งบนแผนที่"
+
+#: app/templates/partials/project_details/setup_steps/step2_form.html:97
+msgid "Mappers capture their GPS location"
+msgstr "ผู้ทำแผนที่บันทึกตำแหน่ง GPS ของตน"
+
+#: app/templates/partials/project_details/setup_steps/step2_form.html:102
 msgid "Form questions"
 msgstr "ตัวเลือกแบบฟอร์ม:"
 
-#: app/templates/partials/project_details/setup_steps/step2_form.html:113
-msgid "Ask for a photo"
-msgstr "ขอให้ถ่ายภาพ"
-
-#: app/templates/partials/project_details/setup_steps/step2_form.html:115
+#: app/templates/partials/project_details/setup_steps/step2_form.html:106
 msgid "Mappers will be asked to take a photo at the location."
 msgstr "ขอให้ผู้ใช้ถ่ายรูป ณ ตำแหน่งของตน"
 
-#: app/templates/partials/project_details/setup_steps/step2_form.html:128
+#: app/templates/partials/project_details/setup_steps/step2_form.html:107
+msgid "Ask for a photo"
+msgstr "ขอให้ถ่ายภาพ"
+
+#: app/templates/partials/project_details/setup_steps/step2_form.html:114
 msgid "Make photo mandatory"
 msgstr "กำหนดให้รูปถ่ายเป็นสิ่งบังคับ"
 
-#: app/templates/partials/project_details/setup_steps/step2_form.html:135
-msgid "Ask to verify existing features"
+#: app/templates/partials/project_details/setup_steps/step2_form.html:119
+msgid "Mappers confirm whether existing OSM features are correctly digitised."
 msgstr "ขอให้ผู้ทำแผนที่ยืนยันว่าองค์ประกอบที่มีอยู่ถูกดิจิไทซ์อย่างถูกต้องหรือไม่"
 
-#: app/templates/partials/project_details/setup_steps/step2_form.html:137
-msgid "Mappers confirm whether existing OSM features are correctly digitised."
+#: app/templates/partials/project_details/setup_steps/step2_form.html:120
+msgid "Ask to verify existing features"
 msgstr "ขอให้ผู้ทำแผนที่ยืนยันว่าองค์ประกอบที่มีอยู่ถูกดิจิไทซ์อย่างถูกต้องหรือไม่"
 
 #: app/templates/partials/project_details/setup_steps/step3_data.html:4
 msgid "Data extract ready"
 msgstr "ข้อมูลที่ดึงออกจาก OSM พร้อมแล้ว"
 
-#: app/templates/partials/project_details/setup_steps/step3_data.html:9
+#: app/templates/partials/project_details/setup_steps/step3_data.html:8
 msgid "Add Your Data"
 msgstr "ดาวน์โหลดข้อมูล OSM"
 
-#: app/templates/partials/project_details/setup_steps/step3_data.html:12
+#: app/templates/partials/project_details/setup_steps/step3_data.html:11
 msgid ""
 "Pull existing features from OpenStreetMap for your project area, or start"
 " with an empty\n"
-"    map so mappers can collect everything from scratch."
+"      map so mappers can collect everything from scratch."
 msgstr ""
-"ดึงฟีเจอร์ที่มีอยู่จาก OpenStreetMap สำหรับพื้นที่โครงการของคุณ "
-"หรือเริ่มด้วยแผนที่ว่างเพื่อให้ผู้ทำแผนที่เก็บข้อมูลทุกอย่างตั้งแต่ต้น"
+"ดึงฟีเจอร์ที่มีอยู่จาก OpenStreetMap สำหรับพื้นที่โครงการ "
+"หรือเริ่มจากแผนที่ว่างเพื่อให้ผู้ทำแผนที่เก็บข้อมูลทั้งหมดตั้งแต่ต้น"
 
-#: app/templates/partials/project_details/setup_steps/step3_data.html:53
+#: app/templates/partials/project_details/setup_steps/step3_data.html:26
+msgid "Use OSM data"
+msgstr "ดาวน์โหลดข้อมูล OSM"
+
+#: app/templates/partials/project_details/setup_steps/step3_data.html:36
 msgid "Start with empty map"
 msgstr "เริ่มด้วยแผนที่ว่าง"
 
-#: app/templates/partials/project_details/setup_steps/step3_data.html:61
+#: app/templates/partials/project_details/setup_steps/step3_data.html:40
 msgid "upload your own map file (GeoJSON)"
 msgstr "อัปโหลด GeoJSON แบบกำหนดเอง"
 
-#: app/templates/partials/project_details/setup_steps/step3_data.html:79
+#: app/templates/partials/project_details/setup_steps/step3_data.html:46
 msgid "Override the default OSM source for this project."
 msgstr "ค่าเริ่มต้นที่แนะนำถูกเปิดใช้งานสำหรับโครงการนี้"
 
-#: app/templates/partials/project_details/setup_steps/step3_data.html:85
+#: app/templates/partials/project_details/setup_steps/step3_data.html:49
 msgid "What to download"
 msgstr "สิ่งที่จะดาวน์โหลด"
 
-#: app/templates/partials/project_details/setup_steps/step3_data.html:88
+#: app/templates/partials/project_details/setup_steps/step3_data.html:51
 msgid "OSM Buildings"
 msgstr "อาคาร OSM"
 
-#: app/templates/partials/project_details/setup_steps/step3_data.html:89
+#: app/templates/partials/project_details/setup_steps/step3_data.html:52
 msgid "OSM Highways"
 msgstr "ทางหลวง OSM"
 
-#: app/templates/partials/project_details/setup_steps/step3_data.html:90
-msgid "OSM Healthcare"
+#: app/templates/partials/project_details/setup_steps/step3_data.html:53
+msgid "OSM Health Centers"
 msgstr "สถานพยาบาล OSM"
 
-#: app/templates/partials/project_details/setup_steps/step3_data.html:91
+#: app/templates/partials/project_details/setup_steps/step3_data.html:54
 msgid "OSM Toilets"
 msgstr "ห้องน้ำ OSM"
 
-#: app/templates/partials/project_details/setup_steps/step3_data.html:92
+#: app/templates/partials/project_details/setup_steps/step3_data.html:55
 msgid "OSM Religious"
 msgstr "ศาสนสถาน OSM"
 
-#: app/templates/partials/project_details/setup_steps/step3_data.html:93
+#: app/templates/partials/project_details/setup_steps/step3_data.html:56
 msgid "OSM Landuse"
 msgstr "การใช้ที่ดิน OSM"
 
-#: app/templates/partials/project_details/setup_steps/step3_data.html:94
+#: app/templates/partials/project_details/setup_steps/step3_data.html:57
 msgid "OSM Waterways"
 msgstr "ทางน้ำ OSM"
 
-#: app/templates/partials/project_details/setup_steps/step3_data.html:95
+#: app/templates/partials/project_details/setup_steps/step3_data.html:58
 msgid "OSM Water Points"
 msgstr "จุดน้ำ OSM"
 
-#: app/templates/partials/project_details/setup_steps/step3_data.html:96
+#: app/templates/partials/project_details/setup_steps/step3_data.html:59
 msgid "OSM Waste Disposal"
 msgstr "จุดกำจัดขยะ OSM"
 
-#: app/templates/partials/project_details/setup_steps/step3_data.html:97
+#: app/templates/partials/project_details/setup_steps/step3_data.html:60
 msgid "OSM Education"
 msgstr "การศึกษา OSM"
 
-#: app/templates/partials/project_details/setup_steps/step3_data.html:98
+#: app/templates/partials/project_details/setup_steps/step3_data.html:61
 msgid "OSM Cemeteries"
 msgstr "สุสาน OSM"
 
-#: app/templates/partials/project_details/setup_steps/step3_data.html:99
+#: app/templates/partials/project_details/setup_steps/step3_data.html:62
 msgid "OSM Amenities"
 msgstr "สิ่งอำนวยความสะดวก OSM"
 
-#: app/templates/partials/project_details/setup_steps/step3_data.html:104
+#: app/templates/partials/project_details/setup_steps/step3_data.html:66
 msgid "Feature shape"
 msgstr "ฟีเจอร์"
 
-#: app/templates/partials/project_details/setup_steps/step3_data.html:107
+#: app/templates/partials/project_details/setup_steps/step3_data.html:68
 msgid "Polygon (area)"
 msgstr "รูปหลายเหลี่ยม"
 
-#: app/templates/partials/project_details/setup_steps/step3_data.html:108
+#: app/templates/partials/project_details/setup_steps/step3_data.html:69
 msgid "Line"
 msgstr "เส้นหลายช่วง"
 
-#: app/templates/partials/project_details/setup_steps/step3_data.html:109
+#: app/templates/partials/project_details/setup_steps/step3_data.html:70
 msgid "Point"
 msgstr "จุด"
 
-#: app/templates/partials/project_details/setup_steps/step3_data.html:116
-msgid "Use centroids"
-msgstr "ใช้จุดกึ่งกลาง"
+#: app/templates/partials/project_details/setup_steps/step3_data.html:76
+msgid "Use Centroids (For OSM Data Download)"
+msgstr "ใช้จุดกึ่งกลาง (สำหรับการดาวน์โหลดข้อมูล OSM)"
 
-#: app/templates/partials/project_details/setup_steps/step3_data.html:118
+#: app/templates/partials/project_details/setup_steps/step3_data.html:77
 msgid "Convert polygons to single points."
 msgstr "แปลงโพลีกอนเป็นจุดเดี่ยว"
 
-#: app/templates/partials/project_details/setup_steps/step3_data.html:140
+#: app/templates/partials/project_details/setup_steps/step3_data.html:85
 msgid "Generating OSM data extract... This may take a moment."
 msgstr "กำลังสร้างข้อมูลที่ดึงออกจาก OSM... อาจใช้เวลาสักครู่"
 
-#: app/templates/partials/project_details/setup_steps/step4_split.html:6
-msgid ""
-"Task splitting skipped (no existing\n"
-"    data)"
-msgstr "✓ การแบ่งงานไม่เกี่ยวข้องหากไม่มีข้อมูลที่มีอยู่"
-
-#: app/templates/partials/project_details/setup_steps/step4_split.html:7
-msgid "Task areas ready"
-msgstr "แผนที่ฐานพร้อมแล้ว"
-
-#: app/templates/partials/project_details/setup_steps/step4_split.html:13
-msgid "Split into Tasks"
-msgstr "ขั้นตอนที่ 4: แบ่งเป็นงาน"
-
-#: app/templates/partials/project_details/setup_steps/step4_split.html:14
-msgid "Optional"
-msgstr "ไม่บังคับ"
-
-#: app/templates/partials/project_details/setup_steps/step4_split.html:17
-msgid ""
-"Divide your area into smaller tasks so multiple mappers can work in "
-"parallel. Pick how to\n"
-"    split below, preview the result, then accept it. Or skip to use the "
-"whole area as one task."
-msgstr ""
-"แบ่งพื้นที่ของคุณเป็นงานย่อยเพื่อให้ผู้ทำแผนที่หลายคนทำงานพร้อมกันได้ "
-"เลือกวิธีแบ่งด้านล่าง ดูตัวอย่างผลลัพธ์ แล้วจึงยอมรับ "
-"หรือข้ามเพื่อใช้ทั้งพื้นที่เป็นงานเดียว"
-
-#: app/templates/partials/project_details/setup_steps/step4_split.html:29
-msgid "Skip splitting"
-msgstr "กำลังแบ่ง..."
-
-#: app/templates/partials/project_details/setup_steps/step4_split.html:50
-msgid ""
-"When splitting by building count, these linear features are used as "
-"natural task\n"
-"          boundaries."
-msgstr ""
-"เมื่อแบ่งตามจำนวนอาคาร "
-"ฟีเจอร์เชิงเส้นเหล่านี้จะใช้เป็นขอบเขตงานตามธรรมชาติ"
-
-#: app/templates/partials/project_details/setup_steps/step4_split.html:75
-msgid "Include roads"
-msgstr "รวมถนน"
-
-#: app/templates/partials/project_details/setup_steps/step4_split.html:84
-msgid "Include rivers"
-msgstr "รวมแม่น้ำ"
-
-#: app/templates/partials/project_details/setup_steps/step4_split.html:93
-msgid "Include railways"
-msgstr "รวมทางรถไฟ"
-
-#: app/templates/partials/project_details/setup_steps/step4_split.html:102
-msgid "Include aeroways"
-msgstr "รวมเส้นทางการบิน"
-
-#: app/templates/partials/project_details/setup_steps/step4_split.html:109
-msgid "How to split"
-msgstr "วิธีแบ่ง"
-
-#: app/templates/partials/project_details/setup_steps/step4_split.html:111
-msgid "Choose a method..."
-msgstr "เลือกวิธี..."
-
-#: app/templates/partials/project_details/setup_steps/step4_split.html:112
-msgid "By number of buildings (faster)"
-msgstr "ตามจำนวนอาคาร (เร็วกว่า)"
-
-#: app/templates/partials/project_details/setup_steps/step4_split.html:114
-msgid "By number of buildings (cleaner shapes)"
-msgstr "ตามจำนวนอาคาร (รูปทรงเรียบร้อยกว่า)"
-
-#: app/templates/partials/project_details/setup_steps/step4_split.html:116
-msgid "By a regular grid"
-msgstr "ตามกริดปกติ"
-
-#: app/templates/partials/project_details/setup_steps/step4_split.html:117
-msgid "Into a fixed number of tasks"
-msgstr "แบ่งตามจำนวนงานที่กำหนด (เร็ว ๆ นี้)"
-
-#: app/templates/partials/project_details/setup_steps/step4_split.html:122
-msgid "Buildings per task"
-msgstr "จำนวนอาคารเฉลี่ยต่องาน:"
-
-#: app/templates/partials/project_details/setup_steps/step4_split.html:133
-msgid "Number of tasks"
-msgstr "จำนวนงาน:"
-
-#: app/templates/partials/project_details/setup_steps/step4_split.html:145
-msgid "Grid square size (metres)"
-msgstr "ขนาดช่องกริด (เมตร)"
-
-#: app/templates/partials/project_details/setup_steps/step4_split.html:164
-msgid "Split Again"
-msgstr "แบ่งอีกครั้ง"
-
-#: app/templates/partials/project_details/setup_steps/step4_split.html:199
-msgid "Splitting area into tasks... This may take a moment."
-msgstr "กำลังแบ่ง AOI เป็นงาน... อาจใช้เวลาสักครู่"
-
 #: app/templates/partials/project_details/setup_steps/step5_finalize.html:4
-#: app/templates/partials/project_details/setup_steps/step5_finalize.html:19
-msgid "Finalise Project"
-msgstr "ปิดงานโครงการ"
+#: app/templates/partials/project_details/setup_steps/step5_finalize.html:20
+msgid "Publish Project"
+msgstr "เผยแพร่โครงการ"
 
 #: app/templates/partials/project_details/setup_steps/step5_finalize.html:5
+#: app/templates/partials/project_details/setup_steps/step5_finalize.html:30
 msgid "Ready"
 msgstr "พร้อม"
 
-#: app/templates/partials/project_details/setup_steps/step5_finalize.html:8
+#: app/templates/partials/project_details/setup_steps/step5_finalize.html:9
+#, python-format
+msgid ""
+"Publish the project so your team can open the tasks, download them and "
+"share links.\n"
+"      Nothing is sent to %(app)s; your team coordinates there."
+msgstr ""
+"เผยแพร่โครงการเพื่อให้ทีมของคุณเปิดงาน ดาวน์โหลด และแชร์ลิงก์ได้ "
+"ไม่มีการส่งข้อมูลใดไปยัง %(app)s ทีมของคุณประสานงานกันที่นั่น"
+
+#: app/templates/partials/project_details/setup_steps/step5_finalize.html:11
+msgid "the app"
+msgstr "แอป"
+
+#: app/templates/partials/project_details/setup_steps/step5_finalize.html:29
+#: app/templates/partials/project_details/setup_steps/step5_finalize.html:45
+msgid "Finalise Project"
+msgstr "ปิดงานโครงการ"
+
+#: app/templates/partials/project_details/setup_steps/step5_finalize.html:34
 msgid ""
 "Everything's ready. Click below to create the project in your chosen "
 "mapping tool."
@@ -2927,66 +2818,77 @@ msgstr ""
 "ข้อกำหนดเบื้องต้นทั้งหมดเสร็จสมบูรณ์แล้ว "
 "สร้างโครงการในเครื่องมือทำแผนที่ที่คุณเลือกได้เลย"
 
-#: app/templates/partials/project_details/setup_steps/step5_finalize.html:27
+#: app/templates/partials/project_details/setup_steps/step5_finalize.html:48
 msgid "Use custom credentials"
 msgstr "ข้อมูลรับรองแบบกำหนดเอง"
 
-#: app/templates/partials/project_details/setup_steps/step5_finalize.html:60
+#: app/templates/partials/project_details/setup_steps/step5_finalize.html:85
 msgid "Confirm Project Finalisation"
 msgstr "ยืนยันการปิดงานโครงการ"
 
-#: app/templates/partials/project_details/setup_steps/step5_finalize.html:64
+#: app/templates/partials/project_details/setup_steps/step5_finalize.html:86
 msgid "Are you sure you want to finalise this project?"
 msgstr "คุณแน่ใจหรือไม่ว่าต้องการปิดงานโครงการนี้"
 
-#: app/templates/partials/project_details/setup_steps/step5_finalize.html:68
+#: app/templates/partials/project_details/setup_steps/step5_finalize.html:91
 msgid "Confirm & Finalise"
 msgstr "ยืนยันและปิดงาน"
 
-#: app/templates/partials/project_details/setup_steps/step5_finalize.html:74
+#: app/templates/partials/project_details/setup_steps/step5_finalize.html:95
 msgid "Custom Credentials"
 msgstr "ข้อมูลรับรองแบบกำหนดเอง"
 
-#: app/templates/partials/project_details/setup_steps/step5_finalize.html:79
+#: app/templates/partials/project_details/setup_steps/step5_finalize.html:102
 msgid "ODK Central URL"
 msgstr "URL ของ ODK Central"
 
-#: app/templates/partials/project_details/setup_steps/step5_finalize.html:85
+#: app/templates/partials/project_details/setup_steps/step5_finalize.html:103
 msgid "https://your-odk-central.com"
 msgstr "https://your-odk-central.com"
 
-#: app/templates/partials/project_details/setup_steps/step5_finalize.html:118
+#: app/templates/partials/project_details/setup_steps/step5_finalize.html:108
+#: app/templates/partials/project_details/setup_steps/step5_finalize.html:138
+msgid "Username"
+msgstr "ชื่อผู้ใช้"
+
+#: app/templates/partials/project_details/setup_steps/step5_finalize.html:114
+#: app/templates/partials/project_details/setup_steps/step5_finalize.html:144
+msgid "Password"
+msgstr "รหัสผ่าน"
+
+#: app/templates/partials/project_details/setup_steps/step5_finalize.html:121
 msgid "Where should this project live?"
 msgstr "โปรเจกต์นี้ควรอยู่ที่ไหน?"
 
-#: app/templates/partials/project_details/setup_steps/step5_finalize.html:122
+#: app/templates/partials/project_details/setup_steps/step5_finalize.html:124
 msgid "Use my account on app.qfield.cloud"
 msgstr "ใช้บัญชีของฉันบน app.qfield.cloud"
 
-#: app/templates/partials/project_details/setup_steps/step5_finalize.html:123
+#: app/templates/partials/project_details/setup_steps/step5_finalize.html:125
 msgid "Use a custom-hosted QFieldCloud instance"
 msgstr "ใช้อินสแตนซ์ QFieldCloud ที่โฮสต์เอง"
 
-#: app/templates/partials/project_details/setup_steps/step5_finalize.html:134
+#: app/templates/partials/project_details/setup_steps/step5_finalize.html:131
+msgid "QField Cloud URL"
+msgstr "URL ของ QField Cloud"
+
+#: app/templates/partials/project_details/setup_steps/step5_finalize.html:132
 msgid "https://qfield.cloud"
 msgstr "https://qfield.cloud"
 
-#: app/templates/partials/project_details/setup_steps/step5_finalize.html:146
-msgid "qfield_username"
-msgstr "qfield_username"
-
-#: app/templates/partials/project_details/setup_steps/step5_finalize.html:158
-msgid "qfield_password"
-msgstr "qfield_password"
-
-#: app/templates/partials/project_details/setup_steps/step5_finalize.html:163
+#: app/templates/partials/project_details/setup_steps/step5_finalize.html:149
 msgid "Organisation name"
 msgstr "ชื่อองค์กร"
 
-#: app/templates/partials/project_details/setup_steps/step5_finalize.html:168
+#: app/templates/partials/project_details/setup_steps/step5_finalize.html:150
 msgid "Optional - leave blank to create under your username"
 msgstr "ไม่บังคับ - เว้นว่างไว้เพื่อสร้างภายใต้ชื่อผู้ใช้ของคุณ"
 
-#: app/templates/partials/project_details/setup_steps/step5_finalize.html:183
+#: app/templates/partials/project_details/setup_steps/step5_finalize.html:160
+msgid "Test Credentials"
+msgstr "ทดสอบข้อมูลรับรอง"
+
+#: app/templates/partials/project_details/setup_steps/step5_finalize.html:163
 msgid "Save & Continue"
 msgstr "บันทึกและดำเนินการต่อ"
+

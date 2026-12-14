@@ -26,71 +26,28 @@ from io import BytesIO
 from types import SimpleNamespace
 from unittest.mock import AsyncMock, Mock, patch
 
+import httpx
 import pytest
-from litestar import status_codes as status
-from litestar.exceptions import HTTPException
 
 from app.central.central_crud import create_odk_project
 from app.central.central_schemas import ODKCentral
-from app.db.enums import FieldMappingApp, ProjectStatus, XLSFormType
-from app.helpers.geometry_utils import check_crs
-from app.projects import project_crud, project_services
-from app.projects.project_schemas import CreateProjectRequest, ProjectUpdate
-from app.qfield.qfield_crud import QFieldProjectResult
-
-
-def test_create_project_request_split_defaults():
-    """API split defaults should match the onboarding UI default."""
-    payload = CreateProjectRequest(
-        project_name="test",
-        field_mapping_app="ODK",
-        description="test",
-        outline={
-            "type": "Polygon",
-            "coordinates": [
-                [
-                    [85.317, 27.705],
-                    [85.317, 27.704],
-                    [85.318, 27.704],
-                    [85.318, 27.705],
-                    [85.317, 27.705],
-                ]
-            ],
-        },
-        xlsform_base64=base64.b64encode(b"dummy").decode(),
-    )
-
-    assert payload.no_of_buildings == 10
-    assert payload.no_of_tasks == 10
-    assert payload.include_roads is True
-    assert payload.include_rivers is True
-    assert payload.include_railways is True
-    assert payload.include_aeroways is True
-
-
-def test_create_project_request_accepts_internal_osm_category_key():
-    """API payloads may provide the internal OSM preset key."""
-    payload = CreateProjectRequest(
-        project_name="test",
-        field_mapping_app="QField",
-        description="test",
-        outline={
-            "type": "Polygon",
-            "coordinates": [
-                [
-                    [85.317, 27.705],
-                    [85.317, 27.704],
-                    [85.318, 27.704],
-                    [85.318, 27.705],
-                    [85.317, 27.705],
-                ]
-            ],
-        },
-        xlsform_base64=base64.b64encode(b"dummy").decode(),
-        osm_category="buildings",
-    )
-
-    assert payload.osm_category == XLSFormType.buildings
+from app.db.enums import FieldMappingApp, ProjectStatus
+from app.errors import UpstreamError, ValidationError
+from app.helpers.geometry_utils import (
+    check_crs,
+    featcol_polygons_to_centroids,
+    polygon_to_centroid,
+)
+from app.htmx.setup_steps import setup_step_validate_routes
+from app.projects import (
+    data_extract_services,
+    odk_services,
+    project_crud,
+    project_deps,
+    project_schemas,
+    project_services,
+)
+from app.projects.project_schemas import ProjectUpdate
 
 
 @pytest.mark.parametrize(
@@ -194,30 +151,8 @@ async def test_download_osm_data_parses_geojson_object_not_string(monkeypatch):
     async def fake_generate_data_extract(*_args, **_kwargs):
         return Mock(data={"download_url": "https://example.test/extract.geojson"})
 
-    class FakeResponse:
-        ok = True
-
-        async def text(self):
-            return json.dumps(downloaded_geojson)
-
-        async def __aenter__(self):
-            return self
-
-        async def __aexit__(self, exc_type, exc, tb):
-            return False
-
-    class FakeSession:
-        def __init__(self, **_kwargs):
-            pass
-
-        async def __aenter__(self):
-            return self
-
-        async def __aexit__(self, exc_type, exc, tb):
-            return False
-
-        def get(self, _url):
-            return FakeResponse()
+    async def fake_download(_url):
+        return downloaded_geojson
 
     captured_input: dict = {}
 
@@ -225,32 +160,34 @@ async def test_download_osm_data_parses_geojson_object_not_string(monkeypatch):
         captured_input["value"] = input_geojson
         return input_geojson
 
-    def fake_featcol_keep_single_geom_type(featcol):
+    def fake_featcol_keep_single_geom_type(featcol, geom_type=None):
         return featcol
 
     async def fake_check_crs(_featcol):
         return None
 
     monkeypatch.setattr(
-        project_services.project_deps,
+        project_deps,
         "get_project_by_id",
         fake_get_project_by_id,
     )
     monkeypatch.setattr(
-        project_services.project_crud,
+        data_extract_services,
         "generate_data_extract",
         fake_generate_data_extract,
     )
-    monkeypatch.setattr(project_services.aiohttp, "ClientSession", FakeSession)
-    monkeypatch.setattr(project_services, "parse_aoi", fake_parse_aoi)
     monkeypatch.setattr(
-        project_services,
+        data_extract_services, "_download_extract_geojson", fake_download
+    )
+    monkeypatch.setattr(data_extract_services, "parse_aoi", fake_parse_aoi)
+    monkeypatch.setattr(
+        data_extract_services,
         "featcol_keep_single_geom_type",
         fake_featcol_keep_single_geom_type,
     )
-    monkeypatch.setattr(project_services, "check_crs", fake_check_crs)
+    monkeypatch.setattr(data_extract_services, "check_crs", fake_check_crs)
 
-    result = await project_services.download_osm_data(
+    result = await data_extract_services.download_osm_data(
         db=Mock(),
         project_id=1,
         osm_category="buildings",
@@ -286,46 +223,26 @@ async def test_download_osm_data_handles_null_features_as_no_matches(monkeypatch
     async def fake_generate_data_extract(*_args, **_kwargs):
         return Mock(data={"download_url": "https://example.test/extract.geojson"})
 
-    class FakeResponse:
-        ok = True
-
-        async def text(self):
-            return json.dumps(downloaded_geojson)
-
-        async def __aenter__(self):
-            return self
-
-        async def __aexit__(self, exc_type, exc, tb):
-            return False
-
-    class FakeSession:
-        def __init__(self, **_kwargs):
-            pass
-
-        async def __aenter__(self):
-            return self
-
-        async def __aexit__(self, exc_type, exc, tb):
-            return False
-
-        def get(self, _url):
-            return FakeResponse()
+    async def fake_download(_url):
+        return downloaded_geojson
 
     def parse_aoi_should_not_run(*_args, **_kwargs):
         raise AssertionError("parse_aoi should not be called for empty extract results")
 
     monkeypatch.setattr(
-        project_services.project_deps,
+        project_deps,
         "get_project_by_id",
         fake_get_project_by_id,
     )
     monkeypatch.setattr(
-        project_services.project_crud,
+        data_extract_services,
         "generate_data_extract",
         fake_generate_data_extract,
     )
-    monkeypatch.setattr(project_services.aiohttp, "ClientSession", FakeSession)
-    monkeypatch.setattr(project_services, "parse_aoi", parse_aoi_should_not_run)
+    monkeypatch.setattr(
+        data_extract_services, "_download_extract_geojson", fake_download
+    )
+    monkeypatch.setattr(data_extract_services, "parse_aoi", parse_aoi_should_not_run)
 
     with pytest.raises(
         project_services.ValidationError,
@@ -334,7 +251,7 @@ async def test_download_osm_data_handles_null_features_as_no_matches(monkeypatch
             "Data Only option."
         ),
     ):
-        await project_services.download_osm_data(
+        await data_extract_services.download_osm_data(
             db=Mock(),
             project_id=1,
             osm_category="highways",
@@ -378,46 +295,26 @@ async def test_download_osm_data_maps_invalid_geometry_parse_to_validation_error
     async def fake_generate_data_extract(*_args, **_kwargs):
         return Mock(data={"download_url": "https://example.test/extract.geojson"})
 
-    class FakeResponse:
-        ok = True
-
-        async def text(self):
-            return json.dumps(downloaded_geojson)
-
-        async def __aenter__(self):
-            return self
-
-        async def __aexit__(self, exc_type, exc, tb):
-            return False
-
-    class FakeSession:
-        def __init__(self, **_kwargs):
-            pass
-
-        async def __aenter__(self):
-            return self
-
-        async def __aexit__(self, exc_type, exc, tb):
-            return False
-
-        def get(self, _url):
-            return FakeResponse()
+    async def fake_download(_url):
+        return downloaded_geojson
 
     def fake_parse_aoi(*_args, **_kwargs):
-        raise TypeError("'NoneType' object is not iterable")
+        raise ValueError("No Polygon geometries found in the AOI.")
 
     monkeypatch.setattr(
-        project_services.project_deps,
+        project_deps,
         "get_project_by_id",
         fake_get_project_by_id,
     )
     monkeypatch.setattr(
-        project_services.project_crud,
+        data_extract_services,
         "generate_data_extract",
         fake_generate_data_extract,
     )
-    monkeypatch.setattr(project_services.aiohttp, "ClientSession", FakeSession)
-    monkeypatch.setattr(project_services, "parse_aoi", fake_parse_aoi)
+    monkeypatch.setattr(
+        data_extract_services, "_download_extract_geojson", fake_download
+    )
+    monkeypatch.setattr(data_extract_services, "parse_aoi", fake_parse_aoi)
 
     with pytest.raises(
         project_services.ValidationError,
@@ -426,11 +323,11 @@ async def test_download_osm_data_maps_invalid_geometry_parse_to_validation_error
             "Please continue with the Collect New Data Only option."
         ),
     ):
-        await project_services.download_osm_data(
+        await data_extract_services.download_osm_data(
             db=Mock(),
             project_id=1,
-            osm_category="waterways",
-            geom_type="POLYLINE",
+            osm_category="buildings",
+            geom_type="POLYGON",
             centroid=False,
         )
 
@@ -456,18 +353,15 @@ async def test_download_osm_data_maps_extract_generation_failure(monkeypatch):
         )
 
     async def fake_generate_data_extract(*_args, **_kwargs):
-        raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST,
-            detail="Failed to generate data extract from the raw data API.",
-        )
+        raise UpstreamError("Failed to generate data extract from the raw data API.")
 
     monkeypatch.setattr(
-        project_services.project_deps,
+        project_deps,
         "get_project_by_id",
         fake_get_project_by_id,
     )
     monkeypatch.setattr(
-        project_services.project_crud,
+        data_extract_services,
         "generate_data_extract",
         fake_generate_data_extract,
     )
@@ -479,13 +373,167 @@ async def test_download_osm_data_maps_extract_generation_failure(monkeypatch):
             "Please reduce the AOI size or choose Collect New Data Only."
         ),
     ):
-        await project_services.download_osm_data(
+        await data_extract_services.download_osm_data(
             db=Mock(),
             project_id=1,
             osm_category="buildings",
             geom_type="POLYGON",
             centroid=False,
         )
+
+
+async def test_download_osm_data_computes_centroids_locally(monkeypatch):
+    """'Use centroids' requests polygons and converts them to points here."""
+    downloaded_geojson = {
+        "type": "FeatureCollection",
+        "features": [
+            {
+                "type": "Feature",
+                "geometry": {
+                    "type": "Polygon",
+                    "coordinates": [
+                        [
+                            [85.30, 27.70],
+                            [85.31, 27.70],
+                            [85.31, 27.71],
+                            [85.30, 27.71],
+                            [85.30, 27.70],
+                        ]
+                    ],
+                },
+                "properties": {"osm_id": 1},
+            }
+        ],
+    }
+
+    async def fake_get_project_by_id(_db, _project_id):
+        return Mock(
+            id=1,
+            outline={
+                "type": "Polygon",
+                "coordinates": [
+                    [
+                        [85.30, 27.71],
+                        [85.30, 27.70],
+                        [85.31, 27.70],
+                        [85.31, 27.71],
+                        [85.30, 27.71],
+                    ]
+                ],
+            },
+        )
+
+    captured: dict = {}
+
+    async def fake_generate_data_extract(
+        project_id, aoi, geom_types, config_data, centroid, use_st_within
+    ):
+        captured["geom_types"] = geom_types
+        captured["centroid"] = centroid
+        captured["config_from"] = config_data.get("from")
+        return Mock(data={"download_url": "https://example.test/extract.geojson"})
+
+    async def fake_download(_url):
+        return downloaded_geojson
+
+    def fake_parse_aoi(_db_url, input_geojson, merge=True):
+        return input_geojson
+
+    async def fake_check_crs(_featcol):
+        return None
+
+    monkeypatch.setattr(
+        project_deps,
+        "get_project_by_id",
+        fake_get_project_by_id,
+    )
+    monkeypatch.setattr(
+        data_extract_services,
+        "generate_data_extract",
+        fake_generate_data_extract,
+    )
+    monkeypatch.setattr(
+        data_extract_services, "_download_extract_geojson", fake_download
+    )
+    monkeypatch.setattr(data_extract_services, "parse_aoi", fake_parse_aoi)
+    monkeypatch.setattr(data_extract_services, "check_crs", fake_check_crs)
+
+    result = await data_extract_services.download_osm_data(
+        db=Mock(),
+        project_id=1,
+        osm_category="buildings",
+        geom_type="POLYGON",
+        centroid=True,
+    )
+
+    assert captured["centroid"] is False
+    assert captured["geom_types"] == ["polygon"]
+    # POLYGON + centroid must resolve to ways_poly, not None
+    assert captured["config_from"] == ["ways_poly"]
+    [feature] = result["features"]
+    assert feature["geometry"]["type"] == "Point"
+    assert feature["geometry"]["coordinates"] == pytest.approx([85.305, 27.705])
+    assert feature["properties"] == {"osm_id": 1}
+
+
+async def test_featcol_polygons_to_centroids_keeps_points():
+    """Point mode with centroids mixes OSM nodes and polygon centroids."""
+    square = [[[0, 0], [2, 0], [2, 2], [0, 2], [0, 0]]]
+    featcol = {
+        "type": "FeatureCollection",
+        "features": [
+            {"type": "Feature", "geometry": {"type": "Point", "coordinates": [5, 5]}},
+            {"type": "Feature", "geometry": {"type": "Polygon", "coordinates": square}},
+            {
+                "type": "Feature",
+                "geometry": {"type": "MultiPolygon", "coordinates": [square]},
+            },
+        ],
+    }
+
+    result = await featcol_polygons_to_centroids(featcol)
+
+    assert [f["geometry"] for f in result["features"]] == [
+        {"type": "Point", "coordinates": [5, 5]},
+        {"type": "Point", "coordinates": [1.0, 1.0]},
+        {"type": "Point", "coordinates": [1.0, 1.0]},
+    ]
+
+
+def test_configure_extract_sources_polygon_centroid_maps_to_ways_poly():
+    """Polygon + centroid should select ways_poly so the config isn't malformed."""
+    config, geom_types = data_extract_services._configure_extract_sources(
+        {}, "POLYGON", centroid=True
+    )
+    assert config["from"] == ["ways_poly"]
+    assert geom_types == ["polygon"]
+
+
+def test_configure_extract_sources_polyline_centroid_maps_to_ways_line():
+    """Polyline + centroid should select ways_line and report 'line' to raw-data-api."""
+    config, geom_types = data_extract_services._configure_extract_sources(
+        {}, "POLYLINE", centroid=True
+    )
+    assert config["from"] == ["ways_line"]
+    assert geom_types == ["line"]
+
+
+def test_configure_extract_sources_point_centroid_unions_polygon_and_point():
+    """Point + centroid should union ways_poly (centroid-ified) with OSM nodes."""
+    config, geom_types = data_extract_services._configure_extract_sources(
+        {}, "POINT", centroid=True
+    )
+    assert config["from"] == ["ways_poly", "nodes"]
+    assert geom_types == ["polygon", "point"]
+
+
+def test_configure_extract_sources_point_no_centroid_queries_nodes_only():
+    """Point without centroid should only query OSM nodes."""
+    config, geom_types = data_extract_services._configure_extract_sources(
+        {}, "POINT", centroid=False
+    )
+    assert config["from"] == ["nodes"]
+    assert geom_types == ["point"]
 
 
 @pytest.mark.parametrize(
@@ -562,99 +610,13 @@ async def test_split_aoi_building_algorithms_run_sync_without_kwargs(
     result = await project_services.split_aoi(
         db=Mock(commit=AsyncMock()),
         project_id=1,
-        options=project_services.SplitAoiOptions(
-            algorithm=algorithm,
-            no_of_buildings=50,
-        ),
+        algorithm=algorithm,
+        num_buildings=50,
     )
 
     assert callable(captured.get("func"))
     algorithm_params = captured["func"].keywords["algorithm_params"]
     assert algorithm_params["num_buildings"] == 50
-    assert algorithm_params["include_roads"] == "TRUE"
-    assert algorithm_params["include_rivers"] == "TRUE"
-    assert algorithm_params["include_railways"] == "TRUE"
-    assert algorithm_params["include_aeroways"] == "TRUE"
-    assert result["type"] == "FeatureCollection"
-    assert len(result["features"]) == 1
-
-
-async def test_split_aoi_total_tasks_passes_num_enumerators(monkeypatch):
-    """TOTAL_TASKS should pass num_enumerators into area-splitter."""
-    project = Mock(
-        outline={
-            "type": "Polygon",
-            "coordinates": [
-                [
-                    [85.30, 27.71],
-                    [85.30, 27.70],
-                    [85.31, 27.70],
-                    [85.31, 27.71],
-                    [85.30, 27.71],
-                ]
-            ],
-        },
-        data_extract_geojson={
-            "type": "FeatureCollection",
-            "features": [
-                {
-                    "type": "Feature",
-                    "geometry": {
-                        "type": "Polygon",
-                        "coordinates": [
-                            [
-                                [85.30, 27.71],
-                                [85.30, 27.70],
-                                [85.31, 27.70],
-                                [85.31, 27.71],
-                                [85.30, 27.71],
-                            ]
-                        ],
-                    },
-                    "properties": {"osm_id": 1},
-                }
-            ],
-        },
-    )
-
-    async def fake_project_one(_db, _project_id):
-        return project
-
-    captured: dict = {}
-
-    async def fake_run_sync(func, *args):
-        captured["func"] = func
-        captured["args"] = args
-        return {
-            "type": "FeatureCollection",
-            "features": [
-                {
-                    "type": "Feature",
-                    "geometry": project.outline,
-                    "properties": {"task_id": 1},
-                }
-            ],
-        }
-
-    async def fake_check_crs(_featcol):
-        return None
-
-    monkeypatch.setattr(project_services.DbProject, "one", fake_project_one)
-    monkeypatch.setattr(project_services.to_thread, "run_sync", fake_run_sync)
-    monkeypatch.setattr(project_services, "check_crs", fake_check_crs)
-
-    result = await project_services.split_aoi(
-        db=Mock(commit=AsyncMock()),
-        project_id=1,
-        options=project_services.SplitAoiOptions(
-            algorithm="TOTAL_TASKS",
-            no_of_tasks=6,
-        ),
-    )
-
-    assert callable(captured.get("func"))
-    algorithm_params = captured["func"].keywords["algorithm_params"]
-    assert algorithm_params["num_enumerators"] == 6
     assert algorithm_params["include_roads"] == "TRUE"
     assert algorithm_params["include_rivers"] == "TRUE"
     assert algorithm_params["include_railways"] == "TRUE"
@@ -732,6 +694,7 @@ async def test_finalize_odk_project_uses_outline_geometry_for_single_task(
         properties,
         dataset_name,
         entities_list,
+        **_kwargs,
     ):
         created_datasets.append(
             {
@@ -752,14 +715,6 @@ async def test_finalize_odk_project_uses_outline_geometry_for_single_task(
 
     async def fake_create_project_manager_user(**_kwargs):
         return ("field-tm-manager-17@fieldtm.org", "StrongPass123")
-
-    class FakeDatasetClient:
-        async def listDatasets(self, _project_odk_id):  # noqa: N802
-            return []
-
-    @asynccontextmanager
-    async def fake_get_odk_dataset(_creds):
-        yield FakeDatasetClient()
 
     db = Mock()
     db.commit = fake_commit
@@ -797,17 +752,12 @@ async def test_finalize_odk_project_uses_outline_geometry_for_single_task(
         fake_create_project_manager_user,
     )
     monkeypatch.setattr(
-        project_services.project_crud,
+        project_crud,
         "generate_project_files",
         fake_generate_project_files,
     )
-    monkeypatch.setattr(
-        project_services.central_deps,
-        "get_odk_dataset",
-        fake_get_odk_dataset,
-    )
 
-    result = await project_services.finalize_odk_project(
+    result = await odk_services.finalize_odk_project(
         db=db,
         project_id=1,
         custom_odk_creds=ODKCentral(
@@ -822,6 +772,7 @@ async def test_finalize_odk_project_uses_outline_geometry_for_single_task(
 
     tasks_dataset = next(ds for ds in created_datasets if ds["dataset_name"] == "tasks")
     assert tasks_dataset["entities_list"][0]["label"] == "Task 1"
+    assert {"assigned_group", "comment", "colour"} <= set(tasks_dataset["properties"])
 
     assert result.odk_url == "https://central.example.org/#/projects/17"
     assert result.manager_username == "field-tm-manager-17@fieldtm.org"
@@ -834,6 +785,7 @@ async def test_finalize_qfield_project_allows_collect_new_data_only_mode(monkeyp
         id=1,
         xlsform_content=b"xlsform-bytes",
         data_extract_geojson={"type": "FeatureCollection", "features": []},
+        task_areas_geojson=None,
     )
 
     async def fake_project_one(_db, _project_id):
@@ -848,13 +800,7 @@ async def test_finalize_qfield_project_allows_collect_new_data_only_mode(monkeyp
         _custom_qfield_creds=None,
         default_language=None,
     ):
-        return QFieldProjectResult(
-            qfield_url="https://qfield.example.org/projects/1",
-            manager_username=None,
-            manager_password=None,
-            mapper_username=None,
-            mapper_password=None,
-        )
+        return "https://qfield.example.org/projects/1"
 
     db = Mock()
     db.commit = fake_commit
@@ -878,7 +824,7 @@ async def test_finalize_qfield_project_allows_collect_new_data_only_mode(monkeyp
     fake_commit.assert_awaited_once()
 
 
-async def test_get_project_qrcode_prefers_project_external_url(monkeypatch):
+async def test_get_project_qr_data_prefers_project_external_url(monkeypatch):
     """QR payload should use project external URL, not internal docker URL."""
     project = Mock(
         id=2,
@@ -921,20 +867,10 @@ async def test_get_project_qrcode_prefers_project_external_url(monkeypatch):
         captured["resolved_url"] = odk_creds.external_project_instance_url
         yield DummyClient()
 
-    class DummyQRCode:
-        def png_data_uri(self, scale=5):
-            return "data:image/png;base64,fake"
-
-    def fake_segno_make(qr_data, micro=False):
-        captured["qr_settings"] = json.loads(zlib.decompress(base64.b64decode(qr_data)))
-        captured["qr_micro"] = micro
-        return DummyQRCode()
-
     monkeypatch.setattr(
         project_crud.project_deps, "get_project_by_id", fake_get_project_by_id
     )
     monkeypatch.setattr(project_crud.central_deps, "pyodk_client", fake_pyodk_client)
-    monkeypatch.setattr(project_crud.segno, "make", fake_segno_make)
     monkeypatch.setattr(project_crud.settings, "ODK_CENTRAL_PUBLIC_URL", "")
     monkeypatch.setattr(project_crud.settings, "ODK_CENTRAL_URL", "http://central:8383")
     monkeypatch.setattr(project_crud.settings, "ODK_CENTRAL_USER", "admin@example.org")
@@ -944,18 +880,14 @@ async def test_get_project_qrcode_prefers_project_external_url(monkeypatch):
         Mock(get_secret_value=Mock(return_value="env-pass")),
     )
 
-    qr_data_url = await project_crud.get_project_qrcode(
-        db=Mock(),
-        project_id=2,
-    )
+    qr_data = await project_crud.get_project_qr_data(db=Mock(), project_id=2)
 
-    assert qr_data_url == "data:image/png;base64,fake"
+    qr_settings = json.loads(zlib.decompress(base64.b64decode(qr_data)))
     assert captured["resolved_url"] == "https://example-odk.trycloudflare.com"
     assert (
-        captured["qr_settings"]["general"]["server_url"]
+        qr_settings["general"]["server_url"]
         == "https://example-odk.trycloudflare.com/v1/key/app-token/projects/2"
     )
-    assert captured["qr_micro"] is False
 
 
 async def test_delete_project_with_downstream_deletes_ftm_after_remote(monkeypatch):
@@ -1019,3 +951,167 @@ async def test_delete_project_with_downstream_keeps_ftm_on_remote_failure(monkey
 if __name__ == "__main__":
     """Main func if file invoked directly."""
     pytest.main()
+
+
+async def test_fail_stale_jobs_marks_old_in_progress_jobs_failed(
+    db, project, stub_project
+):
+    """Jobs older than 30 minutes fail; recent ones keep running."""
+    old = "now() - interval '2 hours'"
+    async with db.cursor() as cur:
+        await cur.execute(
+            f"""
+            UPDATE projects SET creation_status = 'in_progress',
+                creation_updated_at = {old},
+                basemap_attach_status = 'in_progress',
+                basemap_attach_updated_at = {old},
+                updated_at = {old}
+            WHERE id = %(id)s
+            """,  # noqa: S608
+            {"id": project.id},
+        )
+        await cur.execute(
+            """
+            UPDATE projects SET creation_status = 'in_progress',
+                creation_updated_at = now()
+            WHERE id = %(id)s
+            """,
+            {"id": stub_project.id},
+        )
+        await cur.execute(
+            """
+            INSERT INTO qgis_jobs (job_id, created_at)
+            VALUES (gen_random_uuid(), now() - interval '2 hours'),
+                   (gen_random_uuid(), now())
+            RETURNING job_id
+            """
+        )
+        old_job, new_job = [row[0] for row in await cur.fetchall()]
+    await db.commit()
+
+    await project_crud.fail_stale_jobs(db)
+
+    stale = await project_crud.DbProject.one(db, project.id)
+    assert stale.creation_status == "failed"
+    assert stale.creation_error
+    assert stale.basemap_attach_status == "failed"
+    fresh = await project_crud.DbProject.one(db, stub_project.id)
+    assert fresh.creation_status == "in_progress"
+    async with db.cursor() as cur:
+        await cur.execute(
+            "SELECT job_id FROM qgis_jobs WHERE job_id = ANY(%(ids)s)",
+            {"ids": [old_job, new_job]},
+        )
+        remaining = [row[0] for row in await cur.fetchall()]
+    assert remaining == [new_job]
+
+
+async def test_download_extract_geojson(monkeypatch):
+    """The extract is fetched with httpx; HTTP errors become ServiceErrors."""
+    featcol = {"type": "FeatureCollection", "features": []}
+    codes = iter([200, 500])
+
+    def handler(_request):
+        return httpx.Response(next(codes), json=featcol)
+
+    real_client = httpx.AsyncClient
+    monkeypatch.setattr(
+        data_extract_services.httpx,
+        "AsyncClient",
+        lambda **kw: real_client(transport=httpx.MockTransport(handler), **kw),
+    )
+
+    url = "https://extract.example.org/a.geojson"
+    assert await data_extract_services._download_extract_geojson(url) == featcol
+    with pytest.raises(project_services.ServiceError):
+        await data_extract_services._download_extract_geojson(url)
+
+
+def _square(offset: float = 0) -> list:
+    corners = [(0, 0), (1, 0), (1, 1), (0, 1), (0, 0)]
+    return [[[x + offset, y + offset] for x, y in corners]]
+
+
+def _featcol(*polygons: list) -> dict:
+    return {
+        "type": "FeatureCollection",
+        "features": [
+            {
+                "type": "Feature",
+                "properties": {},
+                "geometry": {"type": "Polygon", "coordinates": polygon},
+            }
+            for polygon in polygons
+        ],
+    }
+
+
+def _stub_project(outline: dict) -> project_schemas.StubProjectIn:
+    return project_schemas.StubProjectIn(
+        project_name="Disjoint",
+        field_mapping_app=FieldMappingApp.QFIELD,
+        outline=outline,
+    )
+
+
+def test_stub_project_keeps_disjoint_areas(monkeypatch):
+    """Areas are not merged on save, as that is chosen when validating the upload."""
+    outline = _featcol(_square(), _square(5))
+    parse_aoi = Mock(return_value=outline)
+    monkeypatch.setattr(project_schemas, "parse_aoi", parse_aoi)
+
+    project = _stub_project(outline)
+
+    assert project.outline.type == "MultiPolygon"
+    assert len(project.outline.coordinates) == 2
+    assert "merge" not in parse_aoi.call_args.kwargs
+
+
+def test_stub_project_single_area_stays_polygon(monkeypatch):
+    """One area is stored as a Polygon."""
+    outline = _featcol(_square())
+    monkeypatch.setattr(project_schemas, "parse_aoi", Mock(return_value=outline))
+
+    assert _stub_project(outline).outline.type == "Polygon"
+
+
+def test_simple_outline_raises_friendly_error(monkeypatch):
+    """Parser errors reach the user as a validation message."""
+
+    def fake_parse_aoi(*_args, **_kwargs):
+        raise ValueError("No Polygon geometries found in the AOI.")
+
+    monkeypatch.setattr(project_services, "parse_aoi", fake_parse_aoi)
+
+    with pytest.raises(ValidationError, match="No Polygon geometries"):
+        project_services._build_simple_outline_payload({"type": "Point"})
+
+
+@pytest.mark.asyncio
+async def test_centroid_of_multipolygon_uses_first_polygon():
+    """Project location lookup works for split project areas."""
+    centroid = await polygon_to_centroid(
+        {"type": "MultiPolygon", "coordinates": [_square(), _square(5)]}
+    )
+
+    assert (centroid.x, centroid.y) == pytest.approx((0.5, 0.5))
+
+
+@pytest.mark.asyncio
+async def test_area_of_split_upload_covers_every_area(monkeypatch):
+    """Split uploads must not skip the area limit checks by measuring zero."""
+    area_geometry = Mock()
+
+    async def fake_area(_db, geometry):
+        area_geometry(geometry)
+        return 1.0
+
+    monkeypatch.setattr(setup_step_validate_routes, "geojson_area_km2", fake_area)
+
+    await setup_step_validate_routes._normalize_geojson_response_body(
+        None, _featcol(_square(), _square(5))
+    )
+
+    geometry = area_geometry.call_args.args[0]
+    assert geometry["type"] == "MultiPolygon"
+    assert len(geometry["coordinates"]) == 2

@@ -4,14 +4,14 @@ import json
 from contextlib import asynccontextmanager
 from io import BytesIO
 from pathlib import Path
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 
 import pytest
-from litestar.exceptions import HTTPException
 
 from app.central import central_crud
 from app.config import encrypt_value
 from app.db.models import DbProject
+from app.errors import ServiceError
 
 TEST_DATA_DIR = Path(__file__).parent / "test_data"
 
@@ -346,7 +346,7 @@ async def test_create_project_manager_user_missing_role():
         "app.central.central_deps.pyodk_client",
         lambda _: _fake_pyodk(MissingRoleClient()),
     ):
-        with pytest.raises(HTTPException) as exc_info:
+        with pytest.raises(ServiceError) as exc_info:
             await central_crud.create_project_manager_user(
                 project_odk_id=17,
                 project_name="My Test Project",
@@ -354,7 +354,7 @@ async def test_create_project_manager_user_missing_role():
             )
 
     assert exc_info.value.status_code == 500
-    assert "Project Manager" in str(exc_info.value.detail)
+    assert "Project Manager" in str(exc_info.value.message)
 
 
 async def test_create_project_manager_user_all_candidates_exhausted():
@@ -390,7 +390,7 @@ async def test_create_project_manager_user_all_candidates_exhausted():
         "app.central.central_deps.pyodk_client",
         lambda _: _fake_pyodk(fake_client),
     ):
-        with pytest.raises(HTTPException) as exc_info:
+        with pytest.raises(ServiceError) as exc_info:
             await central_crud.create_project_manager_user(
                 project_odk_id=17,
                 project_name="My Test Project",
@@ -398,7 +398,7 @@ async def test_create_project_manager_user_all_candidates_exhausted():
             )
 
     assert exc_info.value.status_code == 500
-    assert "Could not create" in str(exc_info.value.detail)
+    assert "Could not create" in str(exc_info.value.message)
     user_posts = [c for c in fake_client.session.post_calls if c[0] == "users"]
     assert len(user_posts) == 2
 
@@ -495,3 +495,19 @@ async def test_create_project_manager_user_assignment_conflict_idempotent():
     assert username == "field-tm-manager-42@fieldtm.org"
     assert len(password) == 20
     assert fake_client.session.post_calls[1][0] == "projects/42/assignments/7/333"
+
+
+async def test_update_odk_xform_publishes_xml_definition():
+    """The XForm is sent as text, as pyodk reads bytes as XLS/XLSX."""
+    client = Mock()
+
+    @asynccontextmanager
+    async def fake_client(_creds):
+        yield client
+
+    with patch.object(central_crud.central_deps, "pyodk_client", fake_client):
+        await central_crud.update_odk_xform(5, "form-id", BytesIO(b"<h:html/>"), None)
+
+    client.forms.update.assert_called_once_with(
+        form_id="form-id", project_id=5, definition="<h:html/>"
+    )

@@ -6,12 +6,12 @@ import json
 import logging
 
 import httpx
+import psycopg
 from geojson_aoi import parse_aoi
 from litestar import get, post
 from litestar import status_codes as status
 from litestar.di import Provide
 from litestar.enums import RequestEncodingType
-from litestar.exceptions import HTTPException
 from litestar.params import Body
 from litestar.plugins.htmx import HTMXRequest
 from litestar.response import Response
@@ -20,17 +20,19 @@ from psycopg import AsyncConnection
 from app.auth.auth_deps import login_required
 from app.config import settings
 from app.db.database import db_conn
-from app.helpers.geometry_utils import AREA_LIMIT_KM2, AREA_WARN_KM2, geojson_area_km2
+from app.errors import ServiceError
+from app.helpers.geometry_utils import (
+    AREA_LARGE_KM2,
+    AREA_LIMIT_KM2,
+    AREA_WARN_KM2,
+    geojson_area_km2,
+)
 from app.i18n import _
 
-from ..setup_steps.setup_step_responses import (
-    json_error_response as _json_error_response,
-)
-from ..setup_steps.setup_step_responses import (
-    unexpected_error_message as _unexpected_error_message,
-)
+from ..setup_steps.setup_step_responses import json_error_response
 
 log = logging.getLogger(__name__)
+
 
 TM_AOI_REQUEST_TIMEOUT_SECONDS = 30
 
@@ -52,17 +54,17 @@ async def _fetch_tasking_manager_aoi(
             )
     except httpx.HTTPError as exc:
         log.error(f"Failed to reach Tasking Manager API: {exc}", exc_info=True)
-        return _json_error_response(
+        return json_error_response(
             _("Could not reach Tasking Manager. Please try again later."), 502
         )
 
     if tm_response.status_code == status.HTTP_404_NOT_FOUND:
-        return _json_error_response(
+        return json_error_response(
             _("Tasking Manager project %(id)s was not found.") % {"id": project_id},
             404,
         )
     if tm_response.status_code >= status.HTTP_400_BAD_REQUEST:
-        return _json_error_response(
+        return json_error_response(
             _("Tasking Manager returned an error (HTTP %(status)s).")
             % {"status": tm_response.status_code},
             502,
@@ -75,20 +77,17 @@ def _parse_tasking_manager_aoi_response(tm_response: httpx.Response) -> dict | R
     try:
         tm_geojson = tm_response.json()
     except ValueError:
-        return _json_error_response(
+        return json_error_response(
             _("Tasking Manager returned an invalid response."), 502
         )
 
     try:
         merged_featcol = parse_aoi(settings.FTM_DB_URL, tm_geojson, merge=False)
     except ValueError as exc:
-        return _json_error_response(str(exc), 422)
-
-    if not merged_featcol.get("features", []):
-        return _json_error_response(
-            _("Tasking Manager project AOI did not contain any polygon geometries."),
-            422,
-        )
+        return json_error_response(str(exc), 422)
+    except psycopg.Error:
+        log.warning("PostGIS rejected Tasking Manager AOI", exc_info=True)
+        return _invalid_geometry_response()
 
     return (
         merged_featcol["features"][0]
@@ -97,14 +96,20 @@ def _parse_tasking_manager_aoi_response(tm_response: httpx.Response) -> dict | R
     )
 
 
+def _invalid_geometry_response() -> Response:
+    return json_error_response(
+        _("The project area contains invalid geometry. Please fix it and retry."), 422
+    )
+
+
 async def _normalize_geojson_response_body(
     db: AsyncConnection, result_geojson: dict
 ) -> dict:
-    geometry = (
-        result_geojson.get("geometry")
-        if result_geojson.get("type") == "Feature"
-        else result_geojson
-    )
+    features = result_geojson.get("features", [result_geojson])
+    geometry = {
+        "type": "MultiPolygon",
+        "coordinates": [feature["geometry"]["coordinates"] for feature in features],
+    }
     area_km2 = round(await geojson_area_km2(db, geometry), 2)
 
     warning = None
@@ -113,6 +118,13 @@ async def _normalize_geojson_response_body(
             "Area is %(area_km2)s km², which exceeds the %(area_limit)s km² limit. "
             "Please reduce your project area."
         ) % {"area_km2": area_km2, "area_limit": AREA_LIMIT_KM2}
+    elif area_km2 > AREA_LARGE_KM2:
+        warning = _(
+            "Area is %(area_km2)s km², over %(area_large)s km². Projects this large "
+            "will likely fail to download OSM data, generate basemaps or split into "
+            "tasks. Use them only for very sparse data collection, with your own "
+            "uploaded data extract."
+        ) % {"area_km2": area_km2, "area_large": AREA_LARGE_KM2}
     elif area_km2 > AREA_WARN_KM2:
         warning = _(
             "Area is %(area_km2)s km². Large areas (>%(area_warn)s km²) may take "
@@ -140,19 +152,13 @@ async def validate_geojson(
         merge_geometries = data.get("merge_geometries", False)
 
         if not geojson_input:
-            return _json_error_response(_("GeoJSON is required"), 400)
+            return json_error_response(_("GeoJSON is required"), 400)
 
         merged_featcol = parse_aoi(
             settings.FTM_DB_URL,
             geojson_input,
             merge=bool(merge_geometries),
         )
-
-        if not merged_featcol.get("features", []):
-            return _json_error_response(
-                _("No polygon geometries found. Project area must be a polygon."),
-                422,
-            )
 
         result_geojson = (
             merged_featcol["features"][0]
@@ -168,14 +174,17 @@ async def validate_geojson(
             status_code=200,
         )
 
-    except HTTPException as e:
-        return _json_error_response(str(e.detail), e.status_code)
+    except ServiceError as e:
+        return json_error_response(e.message, e.status_code)
     except ValueError as e:
-        return _json_error_response(str(e), 422)
+        return json_error_response(str(e), 422)
+    except psycopg.Error:
+        log.warning("PostGIS rejected uploaded AOI", exc_info=True)
+        return _invalid_geometry_response()
     except Exception as e:
         log.error(f"Error validating GeoJSON: {e}", exc_info=True)
-        error_msg = str(e) if hasattr(e, "__str__") else _unexpected_error_message()
-        return _json_error_response(error_msg, 500)
+        error_msg = str(e)
+        return json_error_response(error_msg, 500)
 
 
 @get(
@@ -192,7 +201,7 @@ async def load_tasking_manager_aoi(
     project_id: int,
 ) -> Response:
     if project_id <= 0:
-        return _json_error_response(
+        return json_error_response(
             _("Tasking Manager project ID must be a positive integer."), 400
         )
 

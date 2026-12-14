@@ -19,8 +19,12 @@ The easiest way to get up and running:
 # Generate the .env config file
 just config generate-dotenv
 
-# Start all services (auth disabled for local dev)
+# Start the core services: proxy, backend and database (auth disabled)
 just start dev
+# Add ODK Central, QFieldCloud, or both
+just start dev-odk
+just start dev-qfield
+just start dev-full
 ```
 
 If everything goes well you should now be able to
@@ -42,11 +46,8 @@ If everything goes well you should now be able to
 > Alternatively, you may provide credentials to an external Central server
 > in the `.env`.
 
-To run the local development setup without ODK Central (use external server):
-
-```bash
-just start without-central
-```
+`just start dev` runs without ODK Central. Use `just start dev-odk` for the
+bundled server, or set an external server in `.env`.
 
 ## 2. Start the backend without Docker
 
@@ -96,11 +97,22 @@ To run the backend tests locally, run:
 just test backend
 ```
 
+To run only the end-to-end mapping app workflows (a headless ODK Collect
+against a real ODK Central), run `just test e2e`. They also run as part of
+`just test backend`. See `src/backend/tests/e2e/README.md`.
+
 To assess coverage of tests, run:
 
 ```bash
 just test backend-coverage
 ```
+
+Open `coverage/htmlcov/index.html` for coverage of the backend, `osm-fieldwork`,
+and `area-splitter`.
+
+`just docs build` includes an existing report and badge. `just docs publish`
+regenerates coverage and publishes it with the docs at `/coverage/`;
+test failures stop publication.
 
 To assess performance of endpoints:
 
@@ -194,6 +206,4 @@ project creation. The QRCodes should now work in ODK Collect
 or QField (depending on project type).
 
 > The credentials for the local ODK Central or QField instances
-> are:
-> Username: <admin@hotosm.org>
-> Password: Password1234
+> are `admin@hotosm.org` / `FieldTm1234`.

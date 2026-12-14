@@ -1,15 +1,19 @@
 name: 🔧 Build Tag & Release Images
 
 on:
-  # All releases
+  # Releases from `main`, version tagged
   release:
     types: [published]
+  # SHA-tagged `staging` branch builds, for staging deploy
+  push:
+    branches:
+      - staging
   # Allow manual trigger
   workflow_dispatch:
 
 jobs:
   backend-build:
-    uses: hotosm/gh-workflows/.github/workflows/image_build.yml@3.6.0
+    uses: hotosm/gh-workflows/.github/workflows/image_build.yml@4.1.0
     with:
       context: src
       build_target: prod

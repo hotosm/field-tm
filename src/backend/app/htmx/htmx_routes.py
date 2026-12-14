@@ -14,23 +14,19 @@ from app.htmx.project_create.project_create_xlsform_routes import (
     ROUTE_HANDLERS as PROJECT_CREATE_XLSFORM_HANDLERS,
 )
 from app.htmx.project_detail_routes import (
-    add_qfc_collaborators_htmx,
+    add_qfield_manager_htmx,
     delete_project_htmx,
     export_project_geojson_htmx,
     project_details,
     project_qrcode_htmx,
-    qfc_collaborator_form_htmx,
+    update_project_form_htmx,
 )
 from app.htmx.project_list_routes import project_listing
-from app.htmx.qfc_admin.qfc_admin_routes import ROUTE_HANDLERS as QFC_ADMIN_HANDLERS
 from app.htmx.setup_steps.setup_step_extract_routes import (
     ROUTE_HANDLERS as SETUP_STEP_EXTRACT_HANDLERS,
 )
 from app.htmx.setup_steps.setup_step_finalize_routes import (
     ROUTE_HANDLERS as SETUP_STEP_FINALIZE_HANDLERS,
-)
-from app.htmx.setup_steps.setup_step_split_routes import (
-    ROUTE_HANDLERS as SETUP_STEP_SPLIT_HANDLERS,
 )
 from app.htmx.setup_steps.setup_step_validate_routes import (
     ROUTE_HANDLERS as SETUP_STEP_VALIDATE_HANDLERS,
@@ -41,6 +37,7 @@ from app.htmx.static_routes import (
     serve_favicon_png,
     serve_favicon_svg,
     serve_maskable_icon,
+    serve_planner,
     serve_pwa_64,
     serve_pwa_192,
     serve_pwa_512,
@@ -48,6 +45,7 @@ from app.htmx.static_routes import (
     serve_static_image,
     serve_static_js,
 )
+from app.htmx.task_plan_routes import ROUTE_HANDLERS as TASK_PLAN_HANDLERS
 
 htmx_router = Router(
     path="/",
@@ -68,20 +66,20 @@ htmx_router = Router(
         *PROJECT_CREATE_PAGE_HANDLERS,
         project_details,
         delete_project_htmx,
+        update_project_form_htmx,
+        add_qfield_manager_htmx,
         *PROJECT_CREATE_SUBMIT_HANDLERS,
         serve_static_css,
         serve_static_js,
         serve_static_image,
         *PROJECT_CREATE_XLSFORM_HANDLERS,
         *SETUP_STEP_EXTRACT_HANDLERS,
-        *SETUP_STEP_SPLIT_HANDLERS,
+        *TASK_PLAN_HANDLERS,
         *SETUP_STEP_FINALIZE_HANDLERS,
         project_qrcode_htmx,
-        qfc_collaborator_form_htmx,
-        add_qfc_collaborators_htmx,
         export_project_geojson_htmx,
         *SETUP_STEP_VALIDATE_HANDLERS,
-        *QFC_ADMIN_HANDLERS,
         *BASEMAP_HANDLERS,
+        serve_planner,
     ],
 )

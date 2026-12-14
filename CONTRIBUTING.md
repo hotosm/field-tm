@@ -103,20 +103,47 @@ See a detailed guide on documentation contributions
 - Markdown files are formatted using `markdownlint`.
 - Raq SQL is formatted using `sqlfluff`.
 
-Please install the pre-commit hooks before contributing:
+Please install the hooks with [prek][11] (a drop-in pre-commit replacement)
+before contributing:
 
 ```bash
-pip install pre-commit
-pre-commit install
+uv tool install prek
+prek install
 ```
 
-### Commit Sign-Off Policy
+### How We Handle Contributions
 
-- In order to commit to this repository, please read and accept our
-  [commit sign-off policy](https://developercertificate.org)
-- This is simply to verify that you are the author of the commits you make.
-- If possible, please add to your commit footer the `Signed-off-by` info:
-  `Signed-off-by: John Doe <joe.doe@example.com>`
+Two small things, and neither one takes any rights away from you -
+**you always keep the copyright to the code you write:**
+
+1. **A one-time contribution agreement.** The first time you open a pull
+   request, a bot asks you to comment confirming you have read and agree to
+   these guidelines. This is **not** a copyright assignment or a re-licensing
+   CLA - it just confirms you've read this document, and helps keep out
+   automated bot / AI accounts, which we do not accept.
+2. **A sign-off on each commit (the DCO).** Add a `Signed-off-by` line to your
+   commits (`git commit -s`) to certify you wrote the code.
+
+For the full explanation, see the HOT contributor guide:
+
+- [How contributions are handled](https://docs.hotosm.org/become-a-contributor/#how-contributions-are-handled)
+- [Commit sign-off (DCO)](https://docs.hotosm.org/dev-guide/repo-management/git/#commit-sign-off-dco)
+
+## AI Tool Usage
+
+You may use AI tools to assist your contributions. You are fully responsible
+for everything you submit.
+
+- **Understand it**: You must be able to explain every line of your code.
+- **Test it**: AI-generated code must pass all tests and security checks.
+- **Disclose it**: Pick an AI assistance level (0-5) in the PR template.
+<!-- markdownlint-disable-next-line MD013 -->
+- **Own it**: You are the author. If a reviewer asks "why?", you answer - not the AI.
+
+AI tools must not be used to fix issues labelled `good first issue`.
+These exist for human learning.
+
+For full policy details, see: [AI-assisted coding guide](https://responsibleai.guide/ai-assisted-coding-guide/)
 
 ## Our Development Practices
 
@@ -133,3 +160,4 @@ please visit [this page](https://docs.hotosm.org/dev-practices)
 [8]: https://docs.hotosm.org/dev-guide/repo-management/git/#git-flow "Git Flow"
 [9]: https://slack.hotosm.org "HOT Slack"
 [10]: mailto:sysadmin@hotosm.org "Sysadmin email"
+[11]: https://github.com/j178/prek "prek"

@@ -18,22 +18,27 @@ Item {
   property var mapCanvas: iface.mapCanvas()
   property var mapCanvasContainer: iface.findItemByObjectName("mapCanvasContainer")
   property var busyOverlay: iface.findItemByObjectName("busyOverlay")
+  property var locatorItem: iface.findItemByObjectName("locatorItem")
 
   property var qfieldSettings: iface.findItemByObjectName("qfieldSettings")
   property ProjectInfo projectInfo: iface.findItemByObjectName("projectInfo")
-
+  
   property QFieldCloudConnection cloudConnection: iface.findItemByObjectName("cloudConnection")
   property QFieldCloudProjectsModel cloudProjectsModel: iface.findItemByObjectName("cloudProjectsModel")
 
   property bool outdated: false
   property bool reader: false
+  property bool singleTaskMode: false
 
   property string currentUser: ""
+  property string currentGroup: ""
   property var currentTask: undefined
-  property bool currentTaskHasAddedFeature: false
 
   property var tasksLayer: qgisProject.mapLayersByName("tasks")[0];
+  property var tasksEventsLayer: qgisProject.mapLayersByName("tasks_events")[0];
+  
   property var surveyLayer: qgisProject.mapLayersByName("survey")[0];
+  property var surveyEventsLayer: qgisProject.mapLayersByName("survey_events")[0];
 
   property string mainColor: "#d73f3f"
 
@@ -54,11 +59,12 @@ Item {
   Rectangle {
     id: fieldTMContainer
     parent: mapCanvasContainer
+    visible: locatorItem.state === "off"
     anchors {
       top: parent.top
       left: parent.left
       right: parent.right
-      topMargin: mainWindow.sceneTopMargin + 56
+      topMargin: mainWindow.sceneTopMargin + 4
       leftMargin: mainWindow.sceneLeftMargin + 56
       rightMargin: mainWindow.sceneRightMargin + 56
     }
@@ -69,11 +75,14 @@ Item {
         top: parent.top
         left: parent.left
         right: parent.right
-        topMargin: 24
+        topMargin: 20
       }
 
       height: fieldTM.currentTask === undefined ? informationLayout.childrenRect.height + 48 : 0
       Behavior on height {
+        id: informationBehavior
+        enabled: false
+
         PropertyAnimation {
           duration: 250
           easing.type: Easing.OutQuart
@@ -81,11 +90,12 @@ Item {
       }
 
       gradient: Gradient {
-        GradientStop { position: 0.0; color: "#fdebef" }
-        GradientStop { position: 1.0; color: "#ffffff" }
+        GradientStop { position: 0.0; color: Theme.darkTheme ? "#452727" : "#fdebef" }
+        GradientStop { position: 1.0; color: Theme.controlBackgroundColor }
       }
+
       border.width: 1
-      border.color: "#fdcfd6"
+      border.color: Theme.darkTheme ? "#452727" : "#fdebef"
       radius: 12
       clip: true
 
@@ -102,40 +112,52 @@ Item {
 
         Text {
           Layout.fillWidth: true
-          font: Theme.tipFont
-          color: "#222222"
-          wrapMode: Text.WordWrap
-
-          text: fieldTM.reader ? qsTranslate("FieldTM", "Tap on an available task area on the map to view surveys.") : qsTranslate("FieldTM", "Tap on an available task area on the map to start surveying.")
-        }
-
-        Text {
-          Layout.fillWidth: true
           Layout.preferredHeight: text !== "" ? contentHeight : 0
           font: Theme.tipFont
-          color: "#f67c0f"
+          color: Theme.mainTextColor
           wrapMode: Text.WordWrap
 
-          text: fieldTM.outdated ? qsTranslate("FieldTM", "Data sync occurred over half an hour ago, synchronizing is recommended.") : ""
+          text: groupComboBox.count > 0 ? qsTranslate("FieldTM", "Pick your group to focus on a subset of tasks.") : ""
         }
 
-        Text {
+        QfComboBox {
+          id: groupComboBox
           Layout.fillWidth: true
-          Layout.preferredHeight: text !== "" ? contentHeight : 0
-          font: Theme.tipFont
-          color: "#99222222"
-          wrapMode: Text.WordWrap
-          linkColor: fieldTM.mainColor
+          visible: count > 1
 
-          text: fieldTM.cloudConnection.hasToken && fieldTM.cloudConnection.isReachable ? `<a href=\"#synchronize\">${qsTranslate("FieldTM", "Synchronize tasks")}</a>` : ""
-
-          onLinkActivated: (link) => {
-            if (link === "#synchronize") {
-              fieldTM.busyOverlay.text = qsTranslate("FieldTM", "Synchronizing tasks");
-              fieldTM.busyOverlay.showProgress = false;
-              fieldTM.busyOverlay.state = "visible";
-              synchronizeCloud();
+          onCurrentTextChanged: {
+            if (fieldTM.currentGroup !== currentText) {
+              fieldTM.currentGroup = currentText;
             }
+          }
+        }
+
+        Text {
+          Layout.fillWidth: true
+          font: Theme.tipFont
+          color: Theme.mainTextColor
+          wrapMode: Text.WordWrap
+
+          text: {
+            if (fieldTM.reader) {
+              return qsTranslate("FieldTM", "Tap on an available task area on the map to view surveys.");
+            }
+            return qsTranslate("FieldTM", "Tap on an available task area on the map to start surveying.");
+          }
+        }
+
+        Text {
+          Layout.fillWidth: true
+          Layout.preferredHeight: text !== "" ? contentHeight : 0
+          font: Theme.tipFont
+          color: Theme.warningColor
+          wrapMode: Text.WordWrap
+
+          text: {
+            if (fieldTM.outdated) {
+              return qsTranslate("FieldTM", "Data sync occurred over half an hour ago, synchronizing is recommended.");
+            }
+            return "";
           }
         }
       }
@@ -190,7 +212,7 @@ Item {
           id: releaseButton
           round: true
 
-          iconSource: Theme.getThemeVectorIcon("ic_arrow_left_white_24dp")
+          iconSource: fieldTM.currentTask !== undefined ? Theme.getThemeVectorIcon("ic_arrow_left_white_24dp") : Theme.getThemeVectorIcon("refresh_24dp")
           iconColor: "#000000"
           bgcolor: "#ffffff"
           padding: 0
@@ -199,16 +221,17 @@ Item {
           Layout.preferredHeight: 36
           Layout.leftMargin: 8
           Layout.alignment: Qt.AlignVCenter
-          visible: fieldTM.currentTask !== undefined
+          visible: fieldTM.currentTask === undefined || !fieldTM.singleTaskMode
 
           onClicked: {
             if (fieldTM.currentTask !== undefined) {
-              if (fieldTM.reader) {
-                mainWindow.displayToast(qsTranslate("FieldTM", "Leaving task #%1").arg(fieldTM.currentTask.attribute("task_id")));
-              } else {
-                mainWindow.displayToast(qsTranslate("FieldTM", "Released task #%1").arg(fieldTM.currentTask.attribute("task_id")));
-              }
+              mainWindow.displayToast(qsTranslate("FieldTM", "Released task #%1").arg(fieldTM.currentTask.attribute("task_id")));
               fieldTM.currentTask = undefined;
+            } else {
+              fieldTM.busyOverlay.text = qsTranslate("FieldTM", "Synchronizing tasks");
+              fieldTM.busyOverlay.showProgress = false;
+              fieldTM.busyOverlay.state = "visible";
+              synchronizeCloud();
             }
           }
         }
@@ -225,34 +248,26 @@ Item {
           Layout.preferredWidth: 36
           Layout.preferredHeight: 36
           Layout.alignment: Qt.AlignVCenter
-          visible: fieldTM.currentTask !== undefined && (fieldTM.currentTaskHasAddedFeature || fieldTM.currentTask.attribute("status") === "completed")
+          visible: fieldTM.currentTask !== undefined && !fieldTM.reader
 
           onClicked: {
             if (fieldTM.currentTask !== undefined) {
-              // TODO: should we bail out when detecting incomplete survey features?
+              let eventFeature = FeatureUtils.createFeature(fieldTM.tasksEventsLayer);
+              eventFeature.setAttribute("task_id", fieldTM.currentTask.attribute("task_id"));
+              eventFeature.setAttribute("event_type", "status");
+              eventFeature.setAttribute("event_value", "completed");
+              eventFeature.setAttribute("user", fieldTM.currentUser);
+              fieldTM.tasksEventsLayer.startEditing();
+              LayerUtils.addFeature(fieldTM.tasksEventsLayer, eventFeature);
+              fieldTM.tasksEventsLayer.commitChanges();
+              pushToCloud();
 
-              // Check if the task is ready to be marked as complete
-              //let it = LayerUtils.createFeatureIteratorFromExpression(fieldTM.surveyLayer, "intersects(@geometry, geom_from_wkt('" + fieldTM.currentTask.geometry.asWkt(8) + "'))")
-              //let allowMarkAsCompleted = it.hasNext()
-              //while (it.hasNext()) {
-              //  const feature = it.next()
-              //  if (feature.attribute("status") == "") { // type coercion required
-              //    allowMarkAsCompleted = false;
-              //  }
-              //}
-              //delete it;
+              mainWindow.displayToast(qsTranslate("FieldTM", "Marked task #%1 as completed").arg(fieldTM.currentTask.attribute("task_id")));
+              rewardEmitter.reward();
 
-              if (!fieldTM.reader) {
-                fieldTM.tasksLayer.startEditing();
-                fieldTM.tasksLayer.changeAttributeValue(fieldTM.currentTask.id, fieldTM.tasksLayer.fields.indexOf("status"), "completed");
-                fieldTM.tasksLayer.commitChanges();
-                pushToCloud();
-
-                mainWindow.displayToast(qsTranslate("FieldTM", "Marked task #%1 as completed").arg(fieldTM.currentTask.attribute("task_id")));
-                rewardEmitter.reward();
+              if (!fieldTM.singleTaskMode) {
+                fieldTM.currentTask = undefined;
               }
-
-              fieldTM.currentTask = undefined;
             }
           }
         }
@@ -349,6 +364,61 @@ Item {
     }
   }
 
+  function pushToCloud() {
+    if (fieldTM.cloudProjectsModel.currentProject && fieldTM.cloudProjectsModel.currentProject.status === QFieldCloudProject.Idle) {
+      fieldTM.cloudProjectsModel.projectPush(fieldTM.cloudProjectsModel.currentProjectId, false);
+    }
+  }
+
+  function synchronizeCloud() {
+    if (fieldTM.cloudProjectsModel.currentProject && fieldTM.cloudProjectsModel.currentProject.status === QFieldCloudProject.Idle) {
+      fieldTM.cloudProjectsModel.projectPush(fieldTM.cloudProjectsModel.currentProjectId, true);
+    }
+  }
+
+  function checkOutdated() {
+    if (fieldTM.cloudProjectsModel.currentProject && fieldTM.cloudProjectsModel.currentProject.status === QFieldCloudProject.Idle) {
+      // If we last synchronized / downloaded the project over 30 min ago, we're outdated
+      const lastLocalExportedAt = new Date(fieldTM.cloudProjectsModel.currentProject.lastLocalExportedAt);
+      fieldTM.outdated = (Date.now() - lastLocalExportedAt.getTime()) / 1000 > 1800;
+    } else {
+      // Not being viewed in a cloud context
+      fieldTM.outdated = false;
+    }
+  }
+  
+  function touchCurrentTask() {
+    if (fieldTM.currentTask !== undefined && !fieldTM.reader) {
+      let status = fieldTM.currentTask.attribute("tasks_status_value");
+      if (status === undefined || status === "") {
+        let eventFeature = FeatureUtils.createFeature(fieldTM.tasksEventsLayer);
+        eventFeature.setAttribute("task_id", fieldTM.currentTask.attribute("task_id"));
+        eventFeature.setAttribute("event_type", "status");
+        eventFeature.setAttribute("event_value", "in_progress");
+        eventFeature.setAttribute("user", fieldTM.currentUser);
+        fieldTM.tasksEventsLayer.startEditing();
+        LayerUtils.addFeature(fieldTM.tasksEventsLayer, eventFeature);
+        fieldTM.tasksEventsLayer.commitChanges();
+        pushToCloud();
+
+        fieldTM.currentTask.setAttribute("tasks_status_value", "in_progress")
+      }
+    }
+  }
+
+  function touchSurveyFeature(surveyFeature) {
+    if (surveyFeature !== undefined && !fieldTM.reader) {
+      let eventFeature = FeatureUtils.createFeature(fieldTM.surveyEventsLayer);
+      eventFeature.setAttribute("survey_uuid", surveyFeature.attribute("uuid"));
+      eventFeature.setAttribute("event_type", "status");
+      eventFeature.setAttribute("event_value", "mapped");
+      eventFeature.setAttribute("user", fieldTM.currentUser);
+      fieldTM.surveyEventsLayer.startEditing();
+      LayerUtils.addFeature(fieldTM.surveyEventsLayer, eventFeature);
+      fieldTM.surveyEventsLayer.commitChanges();
+    }
+  }
+
   function _isCompanionInstalled(uuid) {
     const apps = pluginManager.availableAppPlugins;
     if (!apps) {
@@ -374,7 +444,7 @@ Item {
   function loadCompanionPlugins() {
     for (let i = 0; i < _companionPlugins.length; ++i) {
       const plugin = _companionPlugins[i];
-      // Upstream version already installed via the plugin manager — leave the user in control.
+      // Upstream version already installed via the plugin manager - leave the user in control.
       if (_isCompanionInstalled(plugin.uuid)) {
         continue;
       }
@@ -391,68 +461,6 @@ Item {
         });
       } else {
         mainWindow.displayToast(qsTranslate("FieldTM", "Failed to load companion plugin %1: %2").arg(plugin.uuid).arg(component.errorString()));
-      }
-    }
-  }
-
-  function pushToCloud() {
-    if (fieldTM.cloudProjectsModel.currentProject && fieldTM.cloudProjectsModel.currentProject.status === QFieldCloudProject.Idle) {
-      fieldTM.cloudProjectsModel.projectPush(fieldTM.cloudProjectsModel.currentProjectId, false);
-    }
-  }
-
-  function synchronizeCloud() {
-    if (fieldTM.cloudProjectsModel.currentProject && fieldTM.cloudProjectsModel.currentProject.status === QFieldCloudProject.Idle) {
-      fieldTM.cloudProjectsModel.projectPush(fieldTM.cloudProjectsModel.currentProjectId, true);
-    }
-  }
-
-  function checkOutdated() {
-    if (fieldTM.cloudProjectsModel.currentProject && fieldTM.cloudProjectsModel.currentProject.status === QFieldCloudProject.Idle) {
-      // If we last synchronized / downloaded the project over 30 min ago, we're outdated
-      const lastLocalExportedAt = new Date(fieldTM.cloudProjectsModel.currentProject.lastLocalExportedAt);
-      fieldTM.outdated = (Date.now() - lastLocalExportedAt.getTime()) / 1000 > 1800;
-    } else {
-      // Not being viewed in a cloud context
-      fieldTM.outdated = false;
-    }
-  }
-
-  function updateCurrentTaskStatus() {
-    if (fieldTM.currentTask != undefined && !fieldTM.reader) {
-      // If it hadn't been assigned yet, lay claim on it
-      if (fieldTM.currentTask.attribute("status") === "available") {
-        fieldTM.currentTask.setAttribute("status", "in_progress");
-
-        fieldTM.tasksLayer.startEditing();
-        fieldTM.tasksLayer.changeAttributeValue(fieldTM.currentTask.id, fieldTM.tasksLayer.fields.indexOf("status"), "in_progress");
-        fieldTM.tasksLayer.commitChanges();
-        pushToCloud();
-      }
-
-      if (!fieldTM.currentTaskHasAddedFeature && fieldTM.currentTask.attribute("status") !== "completed") {
-        // Check if the task is readu to be marked as complete
-        let it = LayerUtils.createFeatureIteratorFromExpression(fieldTM.surveyLayer, "intersects(@geometry, geom_from_wkt('" + fieldTM.currentTask.geometry.asWkt(8) + "'))")
-        let markAsCompleted = it.hasNext()
-        while (it.hasNext()) {
-          const feature = it.next()
-          if (feature.attribute("status") == "") { // type coercion required
-            markAsCompleted = false;
-          }
-        }
-        delete it;
-
-        if (markAsCompleted) {
-          fieldTM.tasksLayer.startEditing();
-          fieldTM.tasksLayer.changeAttributeValue(fieldTM.currentTask.id, fieldTM.tasksLayer.fields.indexOf("status"), "completed");
-          fieldTM.tasksLayer.commitChanges();
-          pushToCloud();
-
-          mainWindow.displayToast(qsTranslate("FieldTM", "Completed task #%1").arg(fieldTM.currentTask.attribute("task_id")));
-          rewardEmitter.reward();
-
-          fieldTM.currentTask = undefined;
-        }
       }
     }
   }
@@ -485,32 +493,35 @@ Item {
     enabled: fieldTM.currentTask !== undefined
 
     function onCommittedFeaturesAdded(layerId, addedFeatures) {
-      fieldTM.currentTaskHasAddedFeature = true;
-    }
-
-    function onCommittedFeaturesRemoved(layerId, deletedFeatureIds) {
-      updateCurrentTaskStatus();
+      for (addedFeature of addedFeatures) {
+        touchSurveyFeature(addedFeature);
+      }
+      touchCurrentTask();
     }
 
     function onCommittedAttributeValuesChanges(layerId, changedAttributesValues) {
-      updateCurrentTaskStatus();
-    }
-
-    function onCommittedGeometriesChanges(layerId, changedGeometries) {
-      updateCurrentTaskStatus();
+      touchSurveyFeature(fieldTM.featureListForm.selection.focusedFeature);
+      touchCurrentTask();
     }
   }
 
-  onCurrentTaskChanged: {
-    fieldTM.currentTaskHasAddedFeature = false
+  onCurrentGroupChanged: {
+    ExpressionContextUtils.setProjectVariable(qgisProject ,"current_group", currentGroup);
+    projectInfo.saveVariable("current_group", currentGroup);
 
+    tasksLayer.triggerRepaint();
+  }
+
+  onCurrentTaskChanged: {
     if (currentTask != undefined) {
-      ExpressionContextUtils.setLayerVariable(tasksLayer,"current_task_id", currentTask.id);
+      ExpressionContextUtils.setProjectVariable(qgisProject ,"current_task_id", currentTask.attribute("task_id"));
+      projectInfo.saveVariable("current_task_id", currentTask.attribute("task_id"));
       // Hide tasks from identify while inside a task so taps land on buildings
       // without a disambiguation popup. Bit 0 = QgsMapLayer::Identifiable.
       tasksLayer.flags = tasksLayer.flags & ~1;
     } else {
-      ExpressionContextUtils.setLayerVariable(tasksLayer, "current_task_id", -1);
+      ExpressionContextUtils.setProjectVariable(qgisProject ,"current_task_id", -1);
+      projectInfo.saveVariable("current_task_id", -1);
       fieldTM.featureListForm.model.clear();
       tasksLayer.flags = tasksLayer.flags | 1;
     }
@@ -525,14 +536,36 @@ Item {
 
     fieldTM.currentUser = projectInfo.cloudUserInformation.username;
     fieldTM.reader = cloudProjectsModel.currentProject && cloudProjectsModel.currentProject.userRole === "reader";
+    fieldTM.currentTask = undefined;
 
-    let it = LayerUtils.createFeatureIteratorFromExpression(fieldTM.tasksLayer, `"status" = 'in_progress' and "assigned_to" = '${fieldTM.currentUser}'`);
-    if (it.hasNext()) {
-      fieldTM.currentTask = it.next();
-    } else {
-      fieldTM.currentTask = undefined;
+    const projectVariables = ExpressionContextUtils.projectVariables(qgisProject);
+
+    // Single-task projects open straight into their only task.
+    let allTasksIt = LayerUtils.createFeatureIteratorFromExpression(fieldTM.tasksLayer, "1=1");
+    let firstTask = allTasksIt.hasNext() ? allTasksIt.next() : null;
+    let hasSecondTask = allTasksIt.hasNext();
+    delete allTasksIt;
+    fieldTM.singleTaskMode = firstTask !== null && !hasSecondTask;
+
+    if (fieldTM.singleTaskMode) {
+      fieldTM.currentTask = firstTask;
+    } else if ("current_task_id" in projectVariables && projectVariables["current_task_id"] !== -1) {
+      let it = LayerUtils.createFeatureIteratorFromExpression(fieldTM.tasksLayer, '"task_id" = ' + projectVariables["current_task_id"]);
+      if (it.hasNext()) {
+        fieldTM.currentTask = it.next();
+      }
     }
-    delete it;
+    informationBehavior.enabled = true;
+
+    let groupNames = LayerUtils.uniqueValuesForVectorLayerFieldIndex(fieldTM.tasksLayer, fieldTM.tasksLayer.fields.indexOf("group"));
+    groupNames = groupNames.filter(name => name != "");
+    groupNames = [""].concat(groupNames);
+    groupNames.sort();
+    groupComboBox.model = groupNames;
+    if ("current_group" in projectVariables && groupNames.indexOf(projectVariables["current_group"]) > -1) {
+      fieldTM.currentGroup = projectVariables["current_group"];
+      groupComboBox.currentIndex = groupNames.indexOf(projectVariables["current_group"]);
+    }
 
     const pointHandler = iface.findItemByObjectName("pointHandler");
     pointHandler.registerHandler("fieldTM", (point, type, interactionType) => {
@@ -562,19 +595,7 @@ Item {
                                    let it = LayerUtils.createFeatureIteratorFromRectangle(fieldTM.tasksLayer, rectangle);
                                    if (it.hasNext()) {
                                      fieldTM.currentTask = it.next();
-
-                                     if (!fieldTM.reader && fieldTM.currentTask.attribute("assigned_to") == "") {
-                                       fieldTM.tasksLayer.startEditing();
-                                       fieldTM.tasksLayer.changeAttributeValue(fieldTM.currentTask.id, fieldTM.tasksLayer.fields.indexOf("assigned_to"), fieldTM.currentUser);
-                                       fieldTM.tasksLayer.commitChanges();
-                                       pushToCloud();
-                                     }
-
-                                     if (fieldTM.reader) {
-                                       mainWindow.displayToast(qsTranslate("FieldTM", "Viewing task #%1").arg(fieldTM.currentTask.attribute("task_id")));
-                                     } else {
-                                       mainWindow.displayToast(qsTranslate("FieldTM", "Assigned task #%1").arg(fieldTM.currentTask.attribute("task_id")));
-                                     }
+                                     mainWindow.displayToast(qsTranslate("FieldTM", "Assigned task #%1").arg(fieldTM.currentTask.attribute("task_id")));
                                    }
                                    return true;
                                  });

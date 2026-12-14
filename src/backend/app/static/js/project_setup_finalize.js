@@ -17,7 +17,6 @@ export function initProjectSetupFinalize({ i18nStrings, projectId, projectType }
   const saveCredsBtn = document.getElementById("save-creds-btn");
   const credentialsForm = document.getElementById("credentials-form");
   const credentialsError = document.getElementById("credentials-error");
-  const credentialsModalTitle = document.getElementById("credentials-modal-title");
   const odkCredentialsFields = document.getElementById("odk-credentials-fields");
   const qfieldCredentialsFields = document.getElementById("qfield-credentials-fields");
   const finaliseForm = document.getElementById("finalise-project-form");
@@ -51,28 +50,6 @@ export function initProjectSetupFinalize({ i18nStrings, projectId, projectType }
   });
 
   document.body.addEventListener(i18nStrings.step3CompleteEvent, function () {
-    if (projectId) {
-      window.location.assign(`/projects/${projectId}`);
-    } else {
-      window.location.reload();
-    }
-  });
-
-  document.body.addEventListener(i18nStrings.step4PreviewReadyEvent, function () {
-    setTimeout(function () {
-      const mapContainer = document.getElementById("leaflet-map-split-preview");
-      if (mapContainer) {
-        mapContainer.scrollIntoView({ behavior: "smooth", block: "center" });
-        return;
-      }
-      const splitStatus = document.getElementById("split-status");
-      if (splitStatus) {
-        splitStatus.scrollIntoView({ behavior: "smooth", block: "center" });
-      }
-    }, 300);
-  });
-
-  document.body.addEventListener(i18nStrings.step4CompleteEvent, function () {
     if (projectId) {
       window.location.assign(`/projects/${projectId}`);
     } else {
@@ -144,7 +121,6 @@ export function initProjectSetupFinalize({ i18nStrings, projectId, projectType }
     credentialsModal,
     credentialsForm,
     credentialsError,
-    credentialsModalTitle,
     odkCredentialsFields,
     qfieldCredentialsFields,
     cancelCredsBtn,

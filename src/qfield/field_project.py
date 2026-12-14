@@ -20,7 +20,11 @@ from styling import (
     unpack_plugin_zip,
 )
 from sanitize import sanitize_generated_qgis_metadata
-from utils import parse_and_validate_extent, set_project_file_permissions
+from utils import (
+    parse_and_validate_extent,
+    register_plugin_data_dirs,
+    set_project_file_permissions,
+)
 
 
 def xlsform_to_project(
@@ -68,6 +72,7 @@ def xlsform_to_project(
     extent_rect = QgsReferencedRectangle(QgsRectangle(*extent_bbox), crs)
 
     from xlsform2qgis.converter import XLSFormConverter
+
     converter = XLSFormConverter(str(xlsform_path))
 
     if not converter.is_valid():
@@ -89,8 +94,7 @@ def xlsform_to_project(
             converter.set_geometries(features_layer)
         else:
             log.warning(
-                "Could not load features layer from %s, "
-                "proceeding without features",
+                "Could not load features layer from %s, proceeding without features",
                 features_gpkg_path,
             )
 
@@ -167,14 +171,18 @@ def _prepare_tasks_layer(
 ) -> Optional[str]:
     """Convert task GeoJSON to a packaged GeoPackage when available.
 
-    Adds ``status`` and ``assigned_to`` string columns to the tasks layer
-    so the field-tm QField plugin can drive task assignment state.
+    Ensures the columns the field-tm QField plugin reads (see
+    ``_add_plugin_task_fields``).
     """
     log.info("Processing task geometries")
     set_project_file_permissions(project_path)
     tasks_geojson_path = project_path / "tasks.geojson"
-    if not (tasks_geojson_path.exists() and validate_geometry_file(tasks_geojson_path, log)):
-        log.warning("No valid task geometries found, project will not have a tasks layer")
+    if not (
+        tasks_geojson_path.exists() and validate_geometry_file(tasks_geojson_path, log)
+    ):
+        log.warning(
+            "No valid task geometries found, project will not have a tasks layer"
+        )
         return None
 
     tasks_gpkg_path_input = analyse_and_fix_geometries(str(tasks_geojson_path), log)
@@ -187,78 +195,175 @@ def _prepare_tasks_layer(
     return str(tasks_gpkg_path_final)
 
 
+# String columns the field-tm QField plugin reads on the tasks layer.
+# Task progress is written to the tasks_events layer instead.
+PLUGIN_TASK_STRING_FIELDS = ("group",)
+
+
+def _is_blank(value) -> bool:
+    """True for None, QVariant NULL or empty string."""
+    return value is None or str(value) in ("", "NULL")
+
+
+def _fill_blank_task_fields(layer, feature) -> None:
+    """Default blank task fields so plugin comparisons work."""
+    fields = layer.fields()
+    if _is_blank(feature["task_id"]):
+        layer.changeAttributeValue(
+            feature.id(), fields.indexOf("task_id"), feature.id()
+        )
+    for name in PLUGIN_TASK_STRING_FIELDS:
+        if _is_blank(feature[name]):
+            layer.changeAttributeValue(feature.id(), fields.indexOf(name), "")
+
+
 def _add_plugin_task_fields(tasks_gpkg_path: str, log: logging.Logger) -> None:
-    """Add ``status`` and ``assigned_to`` string columns to the tasks layer."""
+    """Ensure task plan columns exist on the tasks layer.
+
+    Existing values from the input GeoJSON are kept; NULLs become ``""``
+    so plugin comparisons work.
+    """
     from qgis.core import QgsField, QgsVectorLayer
     from qgis.PyQt.QtCore import QMetaType
 
     layer = QgsVectorLayer(tasks_gpkg_path, "tasks", "ogr")
     if not layer.isValid():
-        log.warning("Could not open tasks GPKG to add plugin fields: %s", tasks_gpkg_path)
+        log.warning(
+            "Could not open tasks GPKG to add plugin fields: %s", tasks_gpkg_path
+        )
         return
-
-    status_field = QgsField("status", QMetaType.Type.QString)
-    assigned_to_field = QgsField("assigned_to", QMetaType.Type.QString)
 
     if not layer.startEditing():
         log.warning("Could not start editing tasks layer to add plugin fields")
         return
-    layer.addAttribute(status_field)
-    layer.addAttribute(assigned_to_field)
+    if layer.fields().indexOf("task_id") == -1:
+        layer.addAttribute(QgsField("task_id", QMetaType.Type.Int))
+    for name in PLUGIN_TASK_STRING_FIELDS:
+        if layer.fields().indexOf(name) == -1:
+            layer.addAttribute(QgsField(name, QMetaType.Type.QString))
 
-    status_idx = layer.fields().indexOf("status")
-    assigned_idx = layer.fields().indexOf("assigned_to")
     for feature in layer.getFeatures():
-        layer.changeAttributeValue(feature.id(), status_idx, "available")
-        layer.changeAttributeValue(feature.id(), assigned_idx, "")
+        _fill_blank_task_fields(layer, feature)
 
     if not layer.commitChanges():
         log.warning("Failed to commit plugin fields to tasks layer")
         return
-    log.info("Added status/assigned_to fields to tasks layer")
+    log.info("Ensured task plan fields on tasks layer")
 
 
-def _add_plugin_survey_fields(project, log: logging.Logger) -> None:
-    """Add a ``status`` string column to the survey layer.
-
-    The bundled QField plugin styles survey features by this attribute
-    ('mapped', 'invalid', or empty/null for the default unmapped style)
-    and reads it to decide when a task is complete.
-    """
-    from qgis.core import QgsDefaultValue, QgsField
+def _create_events_gpkg(path: Path, id_field: str, id_type) -> None:
+    """Create an empty, geometry-less events GeoPackage."""
+    from qgis.core import (
+        Qgis,
+        QgsCoordinateReferenceSystem,
+        QgsCoordinateTransformContext,
+        QgsField,
+        QgsFields,
+        QgsVectorFileWriter,
+    )
     from qgis.PyQt.QtCore import QMetaType
 
-    layers = project.mapLayersByName("survey")
-    if not layers:
-        log.warning("Could not find survey layer to add plugin fields")
-        return
-    layer = layers[0]
+    options = QgsVectorFileWriter.SaveVectorOptions()
+    options.fileEncoding = "utf-8"
 
-    status_idx = layer.fields().indexOf("status")
-    if status_idx == -1:
-        if not layer.startEditing():
-            log.warning("Could not start editing survey layer to add plugin fields")
-            return
-        layer.addAttribute(QgsField("status", QMetaType.Type.QString))
-    
-        status_idx = layer.fields().indexOf("status")
-        for feature in layer.getFeatures():
-            layer.changeAttributeValue(feature.id(), status_idx, "")
-    
-        if not layer.commitChanges():
-            log.warning("Failed to commit plugin fields to survey layer")
-            return    
-        log.info("Added status field to survey layer")
-    else:
-        log.debug("Survey layer already has 'status' field; skipping creation")
-        return
-
-    layer.setDefaultValueDefinition(
-        status_idx,
-        QgsDefaultValue(
-            'if("status" is null or "status" = \'\', \'mapped\', "status")', True
-        ),
+    fields = QgsFields()
+    fields.append(QgsField(id_field, id_type))
+    fields.append(QgsField("event_type", QMetaType.Type.QString))
+    fields.append(QgsField("event_value", QMetaType.Type.QString))
+    fields.append(QgsField("user", QMetaType.Type.QString))
+    sink = QgsVectorFileWriter.create(
+        str(path),
+        fields,
+        Qgis.WkbType.NoGeometry,
+        QgsCoordinateReferenceSystem(),
+        QgsCoordinateTransformContext(),
+        options,
     )
+    sink.flushBuffer()
+    del sink
+
+
+def _latest_status_query(events_layer: str, id_field: str) -> str:
+    """Virtual layer SQL: the most recent status event per id."""
+    return f"""select
+ {id_field},
+ (select ev.event_value from {events_layer} as ev where ev.{id_field} = {events_layer}.{id_field} and event_type = 'status' order by ROWID desc limit 1) as value
+from
+ {events_layer}
+where
+ event_type = 'status' group by {id_field}"""
+
+
+def _add_layer_to_tree_end(project, layer) -> None:
+    """Register a layer and append it to the layer tree (headless-safe)."""
+    if not layer.isValid() or not project.addMapLayer(layer, addToLegend=False):
+        raise RuntimeError(f"Could not add {layer.name()} layer to project")
+    root = project.layerTreeRoot()
+    root.insertLayer(len(root.children()), layer)
+
+
+def _add_plugin_event_layers(project, final_output_dir: Path, log: logging.Logger):
+    """Add append-only status events and join their latest value for symbology.
+
+    Mappers only ever add rows to ``tasks_events`` / ``survey_events``, so
+    concurrent offline edits never conflict and Field-TM can re-upload
+    ``tasks.gpkg`` without wiping field progress. The virtual
+    ``tasks_status`` / ``survey_status`` layers expose the latest status,
+    joined as ``tasks_status_value`` / ``survey_status_value``.
+    """
+    from qgis.core import QgsVectorLayer, QgsVectorLayerJoinInfo
+    from qgis.PyQt.QtCore import QMetaType, QUrl, QUrlQuery
+
+    # (events layer, id field, id type, status layer, target layer, target field)
+    specs = [
+        (
+            "tasks_events",
+            "task_id",
+            QMetaType.Type.LongLong,
+            "tasks_status",
+            "tasks",
+            "task_id",
+        ),
+        (
+            "survey_events",
+            "survey_uuid",
+            QMetaType.Type.QString,
+            "survey_status",
+            "survey",
+            "uuid",
+        ),
+    ]
+    for events_name, id_field, id_type, status_name, target_name, target_field in specs:
+        targets = project.mapLayersByName(target_name)
+        if not targets:
+            log.warning("No %s layer; skipping %s", target_name, events_name)
+            continue
+
+        events_path = final_output_dir / f"{events_name}.gpkg"
+        _create_events_gpkg(events_path, id_field, id_type)
+        events_layer = QgsVectorLayer(str(events_path), events_name, "ogr")
+        _add_layer_to_tree_end(project, events_layer)
+
+        # The virtual layer resolves events_name from the project, so the
+        # events layer must be added first and keep that exact name.
+        query = QUrlQuery()
+        query.addQueryItem("query", _latest_status_query(events_name, id_field))
+        status_layer = QgsVectorLayer(
+            f"?{query.toString(QUrl.ComponentFormattingOption.FullyEncoded)}"
+            "&nogeometry",
+            status_name,
+            "virtual",
+        )
+        _add_layer_to_tree_end(project, status_layer)
+
+        join_info = QgsVectorLayerJoinInfo()
+        join_info.setUsingMemoryCache(False)
+        join_info.setJoinLayer(status_layer)
+        join_info.setJoinFieldName(id_field)
+        join_info.setTargetFieldName(target_field)
+        join_info.setJoinFieldNamesSubset(["value"])
+        targets[0].addJoin(join_info)
+        log.info("Added %s and %s join on %s", events_name, status_name, target_name)
 
 
 def _load_generated_project(project_file: str):
@@ -418,44 +523,13 @@ def _apply_plugin_and_styles(
 
     project_basename = Path(project_file).stem
     styles_dir = unpack_plugin_zip(plugin_zip, final_output_dir, project_basename, log)
-    _register_plugin_data_dirs(project, final_output_dir, log)
+    register_plugin_data_dirs(project, final_output_dir, log)
     if styles_dir is None:
         log.info("Plugin zip has no styles/ directory; nothing to apply")
         return
 
     apply_styles_from_dir(project, styles_dir, log)
     _load_bundled_basemaps(project, styles_dir, log)
-
-
-def _register_plugin_data_dirs(
-    project, final_output_dir: Path, log: logging.Logger
-) -> None:
-    """Declare every top-level subdir as a QFieldSync data dir.
-
-    libqfieldsync's ``OfflineConverter`` only recursively copies subdirs
-    that the project file lists in ``QFieldSync/dataDirs`` (alongside
-    ``attachmentDirs``).  Without this entry, QFieldCloud's packaging
-    step strips everything except the ``.qgz``, the ``{basename}.qml``
-    project plugin, and layer-attached files -- so bundled subdir trees
-    like ``plugins/livefield/`` never reach the device, and QField's
-    plugin loader errors with "file doesn't exist".
-    """
-    if not final_output_dir.is_dir():
-        return
-
-    subdirs = sorted(
-        entry.name for entry in final_output_dir.iterdir() if entry.is_dir()
-    )
-    if not subdirs:
-        return
-
-    existing, _ok = project.readListEntry("QFieldSync", "dataDirs", [])
-    merged = sorted({*existing, *subdirs})
-    if merged == sorted(existing):
-        return
-
-    project.writeEntry("QFieldSync", "dataDirs", merged)
-    log.info("Registered QFieldSync dataDirs for device packaging: %s", merged)
 
 
 def _load_bundled_basemaps(project, styles_dir: Path, log: logging.Logger) -> None:
@@ -468,7 +542,9 @@ def _load_bundled_basemaps(project, styles_dir: Path, log: logging.Logger) -> No
 
     qlr_path = styles_dir / "basemaps.qlr"
     if not qlr_path.is_file():
-        log.debug("No basemaps.qlr in plugin styles dir; skipping bundled basemap group")
+        log.debug(
+            "No basemaps.qlr in plugin styles dir; skipping bundled basemap group"
+        )
         return
 
     ok, message = QgsLayerDefinition.loadLayerDefinition(
@@ -536,7 +612,9 @@ def _set_basemap_map_themes(project, log: logging.Logger) -> None:
     log.info("Defined OpenStreetMap and Satellite map themes")
 
 
-def _read_job_inputs(db_url: str, job_id: str, project_path: Path, log: logging.Logger) -> None:
+def _read_job_inputs(
+    db_url: str, job_id: str, project_path: Path, log: logging.Logger
+) -> None:
     """Read input files from the qgis_jobs table and write to local temp dir."""
     with psycopg.connect(db_url) as conn, conn.cursor() as cur:
         cur.execute(
@@ -604,9 +682,9 @@ def _write_job_outputs(
             continue
 
         relative_key = file_path.relative_to(final_dir).as_posix()
-        output_files[relative_key] = base64.b64encode(
-            file_path.read_bytes()
-        ).decode("ascii")
+        output_files[relative_key] = base64.b64encode(file_path.read_bytes()).decode(
+            "ascii"
+        )
         log.debug(
             "Collected output file: %s (%d bytes)",
             relative_key,
@@ -622,7 +700,6 @@ def _write_job_outputs(
 
     log.info("Wrote %d output files to DB for job %s", len(output_files), job_id)
     return len(output_files)
-
 
 
 def generate_qgis_project(
@@ -665,17 +742,23 @@ def generate_qgis_project(
             open_in_edit_mode,
             log,
         )
-        tasks_gpkg_path_final = _prepare_tasks_layer(project_path, final_output_dir, log)
+        tasks_gpkg_path_final = _prepare_tasks_layer(
+            project_path, final_output_dir, log
+        )
 
         log.info("Opening generated QGIS project to add task layer")
         project = _load_generated_project(project_file)
         _add_task_layer_to_project(project, tasks_gpkg_path_final, log)
-        _add_plugin_survey_fields(project, log)
         if tasks_gpkg_path_final:
-            _add_project_area_layer(project, tasks_gpkg_path_final, final_output_dir, log)
+            _add_project_area_layer(
+                project, tasks_gpkg_path_final, final_output_dir, log
+            )
+        _add_plugin_event_layers(project, final_output_dir, log)
         _normalize_root_layer_order(project, log)
 
-        _apply_plugin_and_styles(project, plugin_zip, final_output_dir, project_file, log)
+        _apply_plugin_and_styles(
+            project, plugin_zip, final_output_dir, project_file, log
+        )
 
         # Add metadata details
         project_metadata = project.metadata()
@@ -717,7 +800,11 @@ def generate_qgis_project(
 
 def _qfc_api_root(qfield_cloud_url: Optional[str] = None) -> str:
     """Resolve QFieldCloud API URL from payload or environment."""
-    base = (qfield_cloud_url or os.environ.get("QFIELDCLOUD_URL") or "").strip().rstrip("/")
+    base = (
+        (qfield_cloud_url or os.environ.get("QFIELDCLOUD_URL") or "")
+        .strip()
+        .rstrip("/")
+    )
     if not base:
         raise RuntimeError("QFIELDCLOUD_URL is required for basemap attachment")
     if base.endswith("/api/v1"):

@@ -77,12 +77,12 @@ nav:
       - Mapper Guide: manuals/mapping.md
       - Project Manager Guide: manuals/project-managers.md
       - Video Guides: manuals/videos.md
-      - FieldTM Roles: manuals/user-types-explained.md
-      - Workflow Diagrams: manuals/workflow-diagrams.md
+      - Task Splitting: manuals/task-splitting.md
       - XLSForm Design: manuals/xlsform-design.md
       - Visualising Data Externally: https://docs.getodk.org/tutorial-mapping-households
       - ODKCollect Offline Maps: https://docs.getodk.org/collect-offline-maps
       - QField Project By Hand: manuals/qfield-by-hand.md
+      - Field Mapping App Options: manuals/other-field-apps.md
   - Developer Guide:
       - Practices:
           - Dev Practices: https://docs.hotosm.org/dev-practices
@@ -95,7 +95,7 @@ nav:
       - Backend: dev/Backend.md
       - Frontend: dev/Frontend.md
       - Production Deployment: dev/Production.md
-      - Code Coverage: coverage.html
+      - Code Coverage: coverage/index.html
   - Utilities:
       - XLSForm Converter: https://getodk.org/xlsform/
       - QRCode Converter: qrcode-util.md

@@ -1,3 +1,9 @@
+# Backend ci target, with the docs deps, git and the planner build
+docs_image := "ghcr.io/hotosm/field-tm:docs"
+
+# Repo at its host path, so git finds the actions/checkout push token in CI
+docs_run := 'docker run --rm --user "$(id -u):$(id -g)" -e HOME=/tmp -v "$PWD:$PWD" -w "$PWD"'
+
 # List available commands
 [private]
 default:
@@ -13,6 +19,7 @@ openapi:
   just config generate-dotenv
 
   # Ensure backend image is built
+  export TAG_OVERRIDE=docs TARGET_OVERRIDE=ci
   just build backend
 
   cd {{justfile_directory()}}
@@ -20,7 +27,6 @@ openapi:
 
   OSM_CLIENT_ID="x" \
   OSM_CLIENT_SECRET="y" \
-  OSM_SECRET_KEY="z" \
   docker compose run --rm --no-deps --entrypoint python backend -c \
     "import json; from app.main import api; print(json.dumps(api.openapi_schema.to_schema(), separators=(',', ':')))" \
     > docs/openapi/openapi.json
@@ -36,18 +42,17 @@ build output_dir="site":
   cd {{justfile_directory()}}
   just docs openapi
 
+  # Include the planner at /planner/, built in the image
   rm -rf "{{ output_dir }}"
-  mkdir -p "{{ output_dir }}"
+  {{ docs_run }} {{ docs_image }} sh -c \
+    'mkdocs build --config-file mkdocs.yml --site-dir "$1" \
+      && cp -R /opt/planner "$1/planner"' \
+    sh "{{ output_dir }}"
 
-  docker run --rm \
-    -v "$PWD:/work" \
-    -w /work \
-    --entrypoint=/bin/sh \
-    ghcr.io/hotosm/gh-workflows/mkdocs:main \
-      -c "\
-        git config --global --add safe.directory /work \
-        && mkdocs build --config-file mkdocs.yml --site-dir {{ output_dir }}
-      "
+  # Include the coverage report (from `just test backend-coverage`), if present
+  if [ -d coverage/htmlcov ]; then
+    cp -R coverage/htmlcov "{{ output_dir }}/coverage"
+  fi
 
 # Run docs website locally in a container
 [no-cd]
@@ -58,16 +63,8 @@ serve:
   cd {{justfile_directory()}}
   just docs openapi
 
-  docker run --rm -it \
-    -p "8000:8000" \
-    -v "$PWD:/work" \
-    -w /work \
-    --entrypoint=/bin/sh \
-    ghcr.io/hotosm/gh-workflows/mkdocs:main \
-      -c "\
-        git config --global --add safe.directory /work \
-        && mkdocs serve --config-file mkdocs.yml --dev-addr 0.0.0.0:8000 \
-      "
+  {{ docs_run }} -it -p "8000:8000" {{ docs_image }} \
+    mkdocs serve --config-file mkdocs.yml --dev-addr 0.0.0.0:8000
 
 # Build publishable docs bundle
 [no-cd]
@@ -75,15 +72,9 @@ publish output_dir="site":
   #!/usr/bin/env sh
   set -eu
 
-  just docs openapi
+  cd {{justfile_directory()}}
+  just test backend-coverage
   just docs build "{{ output_dir }}"
 
-  docker run --rm \
-    -v "$PWD:/work" \
-    -w /work \
-    --entrypoint=/bin/sh \
-    ghcr.io/hotosm/gh-workflows/mkdocs:main \
-      -c "\
-        git config --global --add safe.directory /work \
-        && mkdocs gh-deploy --force --clean \
-      "
+  {{ docs_run }} ${RUNNER_TEMP:+-v "$RUNNER_TEMP:$RUNNER_TEMP"} {{ docs_image }} \
+    ghp-import --no-jekyll --push --force "{{ output_dir }}"

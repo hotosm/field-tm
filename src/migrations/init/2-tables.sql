@@ -10,7 +10,7 @@ CREATE TABLE users (
     registered_at timestamp with time zone DEFAULT now(),
     last_login_at timestamp with time zone DEFAULT now()
 );
-ALTER TABLE users OWNER TO current_user;
+ALTER TABLE users OWNER TO CURRENT_USER;
 
 
 CREATE TABLE template_xlsforms (
@@ -18,7 +18,7 @@ CREATE TABLE template_xlsforms (
     title character varying,
     xls bytea
 );
-ALTER TABLE template_xlsforms OWNER TO current_user;
+ALTER TABLE template_xlsforms OWNER TO CURRENT_USER;
 CREATE SEQUENCE template_xlsforms_id_seq
 AS integer
 START WITH 1
@@ -26,7 +26,7 @@ INCREMENT BY 1
 NO MINVALUE
 NO MAXVALUE
 CACHE 1;
-ALTER TABLE template_xlsforms_id_seq OWNER TO current_user;
+ALTER TABLE template_xlsforms_id_seq OWNER TO CURRENT_USER;
 ALTER SEQUENCE template_xlsforms_id_seq
 OWNED BY template_xlsforms.id;
 -- Autoincrement PK
@@ -54,7 +54,8 @@ CREATE TABLE projects (
     xlsform_content bytea,
     data_extract_geojson JSONB,
     task_areas_geojson JSONB,
-    hashtags character varying [],
+    tasks_synced_hash character varying,
+    hashtags character varying[],
     custom_tms_url character varying,
     basemap_stac_item_id character varying,
     basemap_url character varying,
@@ -67,12 +68,10 @@ CREATE TABLE projects (
     creation_status character varying DEFAULT 'ready',
     creation_error text,
     creation_updated_at timestamp with time zone,
-    split_error text,
-    split_result_geojson jsonb,
     created_at timestamp with time zone NOT NULL DEFAULT now(),
     updated_at timestamp with time zone DEFAULT now()
 );
-ALTER TABLE projects OWNER TO current_user;
+ALTER TABLE projects OWNER TO CURRENT_USER;
 CREATE SEQUENCE projects_id_seq
 AS integer
 START WITH 1
@@ -80,7 +79,7 @@ INCREMENT BY 1
 NO MINVALUE
 NO MAXVALUE
 CACHE 1;
-ALTER TABLE projects_id_seq OWNER TO current_user;
+ALTER TABLE projects_id_seq OWNER TO CURRENT_USER;
 ALTER SEQUENCE projects_id_seq OWNED BY projects.id;
 -- Autoincrement PK
 ALTER TABLE ONLY projects ALTER COLUMN id SET DEFAULT nextval(
@@ -93,7 +92,7 @@ CREATE TABLE user_roles (
     project_id integer NOT NULL,
     role projectrole NOT NULL DEFAULT 'MAPPER'
 );
-ALTER TABLE user_roles OWNER TO current_user;
+ALTER TABLE user_roles OWNER TO CURRENT_USER;
 
 
 -- Temporary job state for QGIS project generation (shared between containers)
@@ -108,4 +107,4 @@ CREATE TABLE qgis_jobs (
     project_id character varying,
     basemap_url character varying
 );
-ALTER TABLE qgis_jobs OWNER TO current_user;
+ALTER TABLE qgis_jobs OWNER TO CURRENT_USER;

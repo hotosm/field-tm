@@ -75,7 +75,7 @@ services:
   # Render the Hanko config template with environment variable substitution.
   # Output is written to the hanko_config volume, consumed by hanko-migrate and hanko.
   hanko-config:
-    image: alpine:3.23
+    image: alpine:3.25
     command: >
       sh -c "apk add --no-cache gettext &&
              envsubst < /tpl/hanko-config.tpl.yaml > /config/hanko-config.yaml &&
@@ -88,6 +88,7 @@ services:
       HANKO_DB_NAME: ${HANKO_DB_NAME:-hanko}
       HANKO_SECRET: ${HANKO_SECRET:-Dqn09li1XXUdLwUry07XWYnLRpmqkzzsu7AtR6Oum5g=}
       HANKO_COOKIE_DOMAIN: ${HANKO_COOKIE_DOMAIN:-field.localhost}
+      HANKO_COOKIE_SECURE: "false"
       HANKO_ALLOWED_ORIGIN: ${HANKO_ALLOWED_ORIGIN:-http://field.localhost:7050}
       HANKO_REDIRECT_URL: ${HANKO_REDIRECT_URL:-http://field.localhost:7050}
       # From main compose.yaml mailpit instance
