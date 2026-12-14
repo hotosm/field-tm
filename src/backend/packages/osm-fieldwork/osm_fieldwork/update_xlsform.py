@@ -32,7 +32,6 @@ from typing import Optional
 from uuid import uuid4
 
 import pandas as pd
-from python_calamine.pandas import pandas_monkeypatch
 
 from osm_fieldwork.enums import DbGeomType, NewPointCapture
 from osm_fieldwork.form_components.choice_fields import get_choice_fields
@@ -51,9 +50,6 @@ from osm_fieldwork.form_components.translations import INCLUDED_LANGUAGES, add_l
 from osm_fieldwork.xlsforms import xlsforms_path
 
 log = logging.getLogger(__name__)
-
-# Monkeypatch pandas to add calamine driver
-pandas_monkeypatch()
 
 # Constants
 FEATURE_COLUMN = "feature"
