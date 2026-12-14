@@ -370,6 +370,12 @@
 
   <wa-dialog open={!!fatal} label="Something went wrong" onwa-hide={(e: Event) => e.preventDefault()}>
     <p>{fatal}</p>
+    {#if mode.tasks}
+      <p>
+        Or download the task plan from {source}, then <a href={location.pathname}>open the planner without the link</a> and
+        load the file in the Area step.
+      </p>
+    {/if}
     {#if mode.returnTo}<wa-button slot="footer" variant="brand" href={mode.returnTo} target="_top">Back to {mode.name ?? 'project'}</wa-button>{/if}
   </wa-dialog>
 </div>
