@@ -11,6 +11,8 @@
     "github-actions"
   ],
   "rangeStrategy": "update-lockfile",
+  "minimumReleaseAge": "3 days",
+  "internalChecksFilter": "strict",
   "lockFileMaintenance": {
     "enabled": true,
     "schedule": ["before 7am on the first day of the month"]

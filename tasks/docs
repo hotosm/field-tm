@@ -60,7 +60,7 @@ build output_dir="site":
   if [ -f src/planner/package.json ]; then
     docker run --rm --user "$(id -u):$(id -g)" -e HOME=/tmp \
       -v "$PWD/src:/src" -w /src/planner node:24-alpine \
-      sh -c 'npx -y pnpm@10 install --frozen-lockfile && npx -y pnpm@10 build'
+      sh -c 'npx -y pnpm@12.11.2 install --frozen-lockfile && npx -y pnpm@12.11.2 build'
     cp -R src/planner/dist "{{ output_dir }}/planner"
   fi
 

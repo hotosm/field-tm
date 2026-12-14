@@ -20,7 +20,7 @@ jobs:
       - uses: actions/checkout@v7
       - uses: pnpm/action-setup@v4
         with:
-          version: 10
+          package_json_file: src/planner/package.json
       - uses: actions/setup-node@v5
         with:
           node-version: 24
