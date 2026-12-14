@@ -58,8 +58,9 @@ need to know which app called it. See [Linking to the planner](../task-plan.md#l
 
 - Field-TM: `edit=tasks` to edit and save back, `edit=none` for the project
   page map.
-- Drone-TM: `edit=teams` to assign teams to its tasks and print them. With a
-  `save_to` endpoint it could save them back too.
+- Drone-TM: links to the hosted planner with `tasks` (`edit=tasks` on a fresh
+  project, `edit=teams` after), then users upload the downloaded task plan
+  back to Drone-TM.
 
 ### Distribution
 
