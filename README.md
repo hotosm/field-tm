@@ -157,11 +157,14 @@ guide for details.
 | ✅ | 📱 simplified mapping in QField via a Field-TM plugin | [v2026.3.0][35] |
 | ✅ | 🖥️ export mapped data from QField projects | [v2026.4.0][36] |
 | ✅ | 🖥️ reuse a Tasking Manager project area | [v2026.4.1][37] |
-| ✅ | 🖥️ task planner: split, edit and assign tasks | Unreleased |
+| ✅ | 🖥️ task planner: split, edit and assign tasks in the browser | [v2026.5.0][38] |
+| ✅ | 🖥️ split by roads, or into a set number of tasks (e.g. one per team) | [v2026.5.0][38] |
+| ✅ | 🖥️ mapping app recommendation when creating a project | [v2026.5.0][38] |
+| ✅ | 🖥️ tasks for Every Door, StreetComplete, CoMapeo, Panoramax & more | [v2026.5.0][38] |
+| ✅ | 📱 see your assigned tasks in ODK Collect and QField | [v2026.5.0][38] |
 | 📅 | 📱 map points, lines and polygons in the same project | – |
 | 📅 | 🖥️ optional restriction of mapping to the assigned task area | – |
 | 🔄 | 🖥️ pre-defined OpenStreetMap forms for easy OSM mapping | – |
-| ✅ | 🖥️ tasks for Every Door, StreetComplete, etc. | Unreleased |
 | 📅 | 🖥️ integration with ChatMap | – |
 | 📅 | 🖥️ integration with HeiGIT Sketch Map Tool | – |
 | 📅 | 🖥️ integration with other ODK server types: Ona.io, Kobo | – |
@@ -306,6 +309,7 @@ Thanks goes to these wonderful people:
 [35]: https://github.com/hotosm/field-tm/releases/tag/2026.3.0 "QField Plugin"
 [36]: https://github.com/hotosm/field-tm/releases/tag/2026.4.0 "QField Export"
 [37]: https://github.com/hotosm/field-tm/releases/tag/2026.4.1 "TM Project Area"
+[38]: https://github.com/hotosm/field-tm/releases/tag/2026.5.0 "Task Planner"
 [badge-build-ci]: https://github.com/hotosm/field-tm/actions/workflows/build_ci_img.yml/badge.svg?branch=dev
 [badge-build-odk]: https://github.com/hotosm/field-tm/actions/workflows/build_odk_imgs.yml/badge.svg?branch=dev
 [badge-publish-docs]: https://github.com/hotosm/field-tm/actions/workflows/docs.yml/badge.svg?branch=dev
