@@ -26,22 +26,11 @@
     <link rel="apple-touch-icon" href="/apple-touch-icon-180x180.png" />
 
     <!-- HOT UI: WebAwesome base styles, HOT theme and fonts, self-contained -->
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@hotosm/ui@3.0.0/dist/style.css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@hotosm/ui@4.0.0/dist/style.css" />
 
     <!-- Stops hanko-auth injecting hot.css@latest and Archivo over the theme. -->
     <style id="hot-design-system"></style>
     <style id="google-font-archivo"></style>
-    <!-- Critical tokens for first paint. Primary buttons are black (ui-design);
-         the page's main call to action uses class="cta" for HOT red. -->
-    <style>
-      :root {
-        --wa-color-brand-fill-loud: #000;
-        --wa-color-brand-border-loud: #000;
-        --wa-color-brand-on-loud: #fff;
-        --hot-color-neutral-900: #182642;
-        --hot-color-neutral-50: #e6e9ee;
-      }
-    </style>
 
     <!-- webawesome-all.js imports bare `@awesome.me/webawesome/...` specifiers; the pin
          must match the WebAwesome version @hotosm/ui was built against. -->
@@ -56,19 +45,19 @@
     <!-- Raw dist files, NOT jsDelivr's /+esm (it duplicates wa-* registrations). -->
     <link
       rel="modulepreload"
-      href="https://cdn.jsdelivr.net/npm/@hotosm/ui@3.0.0/dist/webawesome-all.js"
+      href="https://cdn.jsdelivr.net/npm/@hotosm/ui@4.0.0/dist/webawesome-all.js"
     />
     <link
       rel="modulepreload"
-      href="https://cdn.jsdelivr.net/npm/@hotosm/ui@3.0.0/dist/hotosm-ui.js"
+      href="https://cdn.jsdelivr.net/npm/@hotosm/ui@4.0.0/dist/hotosm-ui.js"
     />
     <script
       type="module"
-      src="https://cdn.jsdelivr.net/npm/@hotosm/ui@3.0.0/dist/webawesome-all.js"
+      src="https://cdn.jsdelivr.net/npm/@hotosm/ui@4.0.0/dist/webawesome-all.js"
     ></script>
     <script
       type="module"
-      src="https://cdn.jsdelivr.net/npm/@hotosm/ui@3.0.0/dist/hotosm-ui.js"
+      src="https://cdn.jsdelivr.net/npm/@hotosm/ui@4.0.0/dist/hotosm-ui.js"
     ></script>
     {% if auth_enabled %}
     <link
@@ -99,7 +88,7 @@
     {% macro lang_menu(slot) %}
     <wa-dropdown slot="{{ slot }}" class="ftm-header-lang-menu">
       <wa-button slot="trigger" appearance="plain" size="s" with-caret>
-        {{ locale_labels.get(current_locale(), current_locale().upper()) }}
+        {{ current_locale()|replace("_", "-")|upper }}
       </wa-button>
       {% for locale_code in supported_locales %}
       <wa-dropdown-item
@@ -131,6 +120,7 @@
       title="Field-TM"
       logo="/static/images/field-tm-logo.svg"
       size="s"
+      tabs-center-align
     >
       {{ lang_menu("lang") }}
       <div slot="auth" class="ftm-header-controls">

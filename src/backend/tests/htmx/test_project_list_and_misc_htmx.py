@@ -195,7 +195,7 @@ async def test_project_listing_renders_cards_and_component_bootstrap(
     # wa-* element renders as bare markup. Raw dist URLs, never jsDelivr's /+esm -
     # see the comment in layout.html.
     assert '"@awesome.me/webawesome/dist/components/"' in response.text
-    assert "@hotosm/ui@3.0.0/dist/webawesome-all.js" in response.text
+    assert "@hotosm/ui@4.0.0/dist/webawesome-all.js" in response.text
     assert "webawesome-all.js/+esm" not in response.text
 
 

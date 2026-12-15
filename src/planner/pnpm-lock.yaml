@@ -176,8 +176,8 @@ importers:
         specifier: 0.3.3
         version: 0.3.3(@electric-sql/pglite@0.6.3)
       '@hotosm/ui':
-        specifier: 3.0.0
-        version: 3.0.0(@awesome.me/webawesome@3.11.0(@floating-ui/utils@0.2.12)(@types/node@24.19.5)(@types/react@19.3.0))
+        specifier: 4.0.0
+        version: 4.0.0(@awesome.me/webawesome@3.11.0(@floating-ui/utils@0.2.12)(@types/node@24.19.5)(@types/react@19.3.0))
       '@svelte-maplibre-gl/terradraw':
         specifier: 2.1.2
         version: 2.1.2(maplibre-gl@6.22.0(@types/react@19.3.0))(svelte-maplibre-gl@2.4.0(maplibre-gl@6.22.0(@types/react@19.3.0))(svelte@5.61.0))(svelte@5.61.0)(terra-draw-maplibre-gl-adapter@1.5.0(maplibre-gl@6.22.0(@types/react@19.3.0))(terra-draw@1.40.0))(terra-draw@1.40.0)
@@ -252,8 +252,8 @@ packages:
   '@floating-ui/utils@0.2.12':
     resolution: {integrity: sha512-HpCo8tmWzLVad5s2d19EhAz5zqrrQ6s69qd6moPMQvkOuSwDT1YgRfWSVuc4ennqrgv3OHppiOGMQ7oC13yIww==}
 
-  '@hotosm/ui@3.0.0':
-    resolution: {integrity: sha512-bxxfnkdSdNht+bIzCvBSo2e6B3+q5rCpYfw27L41/SM26/rmiSXis0D2wEU93rPJUUISpEeNW9wriagCLjx9pA==}
+  '@hotosm/ui@4.0.0':
+    resolution: {integrity: sha512-C1zh3xw6K+CC535SGAtQnXL/P6LNt2mg6EJBtawNXq7ofwvzDpuKuKWaoOvVB4SYgTir+jbywI1SV+h6l9YCxA==}
     engines: {node: '>=18.0.0'}
     peerDependencies:
       '@awesome.me/webawesome': 3.11.0
@@ -1043,7 +1043,7 @@ snapshots:
 
   '@floating-ui/utils@0.2.12': {}
 
-  '@hotosm/ui@3.0.0(@awesome.me/webawesome@3.11.0(@floating-ui/utils@0.2.12)(@types/node@24.19.5)(@types/react@19.3.0))':
+  '@hotosm/ui@4.0.0(@awesome.me/webawesome@3.11.0(@floating-ui/utils@0.2.12)(@types/node@24.19.5)(@types/react@19.3.0))':
     dependencies:
       '@awesome.me/webawesome': 3.11.0(@floating-ui/utils@0.2.12)(@types/node@24.19.5)(@types/react@19.3.0)
 

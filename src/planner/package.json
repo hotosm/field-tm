@@ -14,7 +14,7 @@
     "@awesome.me/webawesome": "3.11.0",
     "@electric-sql/pglite": "0.6.3",
     "@electric-sql/pglite-postgis": "0.3.3",
-    "@hotosm/ui": "3.0.0",
+    "@hotosm/ui": "4.0.0",
     "@svelte-maplibre-gl/terradraw": "2.1.2",
     "maplibre-gl": "6.22.0",
     "straight-skeleton": "3.0.0",

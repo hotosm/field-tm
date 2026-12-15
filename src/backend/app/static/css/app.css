@@ -3,6 +3,10 @@
    wa-cluster, wa-grid, wa-split) over new classes here. */
 
 :root {
+  /* Primary buttons are black (ui-design); .cta marks the main action in HOT red. */
+  --wa-color-brand-fill-loud: #000;
+  --wa-color-brand-border-loud: #000;
+  --wa-color-brand-on-loud: #fff;
   --ftm-border: var(--wa-color-surface-border);
   --ftm-muted: var(--wa-color-text-quiet);
   --ftm-radius: var(--wa-border-radius-m);
@@ -77,10 +81,16 @@ body {
   gap: var(--wa-space-xs);
 }
 
+/* The tallest control sets the header height, so keep them all to 2rem. */
 .ftm-header-lang-menu wa-button,
 .ftm-header-controls hot-tool-menu {
+  box-sizing: border-box;
   --wa-form-control-height: 2rem;
   --wa-form-control-padding-inline: 0.375rem;
+}
+
+.ftm-header-controls hotosm-auth {
+  --login-btn-padding: 0.375rem var(--hot-spacing-medium);
 }
 
 /* --- Footer ---------------------------------------------------- */
@@ -387,10 +397,9 @@ body {
   border: none;
 }
 
-/* The main call to action on a page: HOT red instead of the black primary. */
 wa-button.cta {
-  --wa-color-brand-fill-loud: #d73f3f;
-  --wa-color-brand-border-loud: #d73f3f;
+  --wa-color-brand-fill-loud: var(--hot-color-red-600);
+  --wa-color-brand-border-loud: var(--hot-color-red-600);
   --wa-color-brand-on-loud: #fff;
 }
 

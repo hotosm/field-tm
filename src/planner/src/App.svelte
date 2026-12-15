@@ -242,7 +242,7 @@
 
 <div class="app" class:viewer={readonly}>
   {#if !readonly}
-    <hot-header title="Task Planner" logo="./field-tm-logo.svg" size="s" {tabs}>
+    <hot-header title="Task Planner" logo="./field-tm-logo.svg" size="s" tabs-center-align {tabs}>
       <div slot="auth"><hot-tool-menu></hot-tool-menu></div>
       <div slot="drawer-auth"><hot-tool-menu></hot-tool-menu></div>
     </hot-header>
