@@ -73,8 +73,16 @@ publish output_dir="site":
   set -eu
 
   cd {{justfile_directory()}}
-  just test backend-coverage
+  if [ "${GITHUB_EVENT_NAME:-}" = "release" ]; then
+    just test backend-coverage
+  fi
   just docs build "{{ output_dir }}"
+
+  # Coverage only runs on release, so keep the last published report
+  if [ ! -d "{{ output_dir }}/coverage" ]; then
+    git fetch --depth 1 origin gh-pages
+    git archive FETCH_HEAD coverage | tar -x -C "{{ output_dir }}"
+  fi
 
   {{ docs_run }} ${RUNNER_TEMP:+-v "$RUNNER_TEMP:$RUNNER_TEMP"} {{ docs_image }} \
     ghp-import --no-jekyll --push --force "{{ output_dir }}"

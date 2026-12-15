@@ -9,6 +9,11 @@ on:
     # Workflow is triggered only if src/backend changes
     paths:
       - src/backend/**
+  push:
+    branches:
+      - dev
+    paths:
+      - src/backend/**
   # Allow manual trigger (workflow_dispatch)
   workflow_dispatch:
 
