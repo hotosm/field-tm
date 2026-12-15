@@ -228,7 +228,7 @@ async def project_creating_page(
 ) -> Template | Response:
     """Full-page placeholder while async creation finalizes in the background."""
     project = await DbProject.one(db, project_id)
-    if project and project.creation_status == "ready":
+    if project and project.creation_status in ("ready", "failed"):
         return hx_redirect_response(
             f"/projects/{project_id}",
             status_code=status.HTTP_303_SEE_OTHER,
@@ -253,9 +253,12 @@ async def project_creation_status(
     auth_user: object,
     project_id: int,
 ) -> Template | Response:
-    """Polling fragment for /projects/{id}/creating; redirects when ready."""
+    """Polling fragment for /projects/{id}/creating; redirects when done.
+
+    On failure the project page shows the error, and the user retries from there.
+    """
     project = await DbProject.one(db, project_id)
-    if project and project.creation_status == "ready":
+    if project and project.creation_status in ("ready", "failed"):
         return hx_redirect_response(f"/projects/{project_id}")
     return HTMXTemplate(
         template_name="partials/new_project/creating_fragment.html",

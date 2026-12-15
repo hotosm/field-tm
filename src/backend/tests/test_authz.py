@@ -187,6 +187,25 @@ async def test_project_page_shows_failed_creation_status(client, db, project):
     assert "Boom &lt;b&gt;" in response.text
 
 
+async def test_project_page_hides_failed_creation_once_published(client, db, project):
+    """Re-finalising a failed project should clear the stale failure banner."""
+    async with db.cursor() as cur:
+        await cur.execute(
+            """
+            UPDATE projects
+            SET creation_status = 'failed', creation_error = 'Boom',
+                status = 'PUBLISHED'
+            WHERE id = %(id)s
+            """,
+            {"id": project.id},
+        )
+    await db.commit()
+
+    response = await client.get(f"/projects/{project.id}")
+
+    assert "Project creation failed." not in response.text
+
+
 async def test_delete_project_requires_login(client, project, login_as):
     """Anonymous users can't delete projects."""
     await login_as(None)

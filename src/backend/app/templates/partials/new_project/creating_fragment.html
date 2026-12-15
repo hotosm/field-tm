@@ -1,17 +1,3 @@
-{% if project and project.creation_status == 'failed' %}
-<div id="creating-fragment" class="wa-stack">
-  <wa-callout variant="danger">
-    <strong>{{ _("Project creation failed.") }}</strong>
-    <div>{{ project.creation_error or _("An unexpected error occurred.") }}</div>
-  </wa-callout>
-  <div class="wa-cluster wa-justify-content-center">
-    <wa-button class="cta" href="/new/simple" variant="brand">{{ _("Try Again") }}</wa-button>
-    <wa-button href="/projects" variant="neutral" appearance="outlined"
-      >{{ _("Back to Projects") }}</wa-button
-    >
-  </div>
-</div>
-{% else %}
 <div
   id="creating-fragment"
   class="wa-stack wa-align-items-center wa-text-center"
@@ -27,4 +13,3 @@
     minute or two - this page will redirect automatically when ready.") }}
   </p>
 </div>
-{% endif %}

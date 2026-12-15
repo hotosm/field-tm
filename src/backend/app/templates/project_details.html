@@ -44,11 +44,14 @@
   <wa-callout variant="brand">
     {{ _("This project is still being created. Refresh the page in a minute or two.") }}
   </wa-callout>
-  {% elif project.creation_status == 'failed' %}
+  {% elif project.creation_status == 'failed' and project.status == 'DRAFT' %}
   <wa-callout variant="danger">
     <strong>{{ _("Project creation failed.") }}</strong>
     <div>{{ project.creation_error or _("An unexpected error occurred.") }}</div>
-    <div>{{ _("Create the project again, or contact an admin if this keeps happening.") }}</div>
+    <div>
+      {{ _("Check the setup steps below and finalise the project again, or contact an admin if this
+      keeps happening.") }}
+    </div>
   </wa-callout>
   {% endif %} {% if can_export %}
   <wa-callout id="ftm-export-geojson-status" role="status" aria-live="polite" hidden>

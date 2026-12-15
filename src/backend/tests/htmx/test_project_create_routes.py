@@ -1118,3 +1118,35 @@ def test_parse_outline_payload_rejects_invalid_json():
     """Reject invalid outline strings with a clear validation error."""
     with pytest.raises(ValueError, match="Project area must be valid JSON"):
         _parse_outline_payload("not-valid-geojson")
+
+
+async def test_project_creation_status_redirects_to_project_when_failed(monkeypatch):
+    """A failed creation should send the user to the project page to retry."""
+    failed_project = SimpleNamespace(id=13, creation_status="failed")
+    monkeypatch.setattr(
+        "app.htmx.project_create.project_create_submit_routes.DbProject.one",
+        AsyncMock(return_value=failed_project),
+    )
+
+    response = await project_creation_status.fn(
+        request=Mock(), db=AsyncMock(), auth_user=Mock(), project_id=13
+    )
+
+    assert response.status_code == status.HTTP_200_OK
+    assert response.headers["HX-Redirect"] == "/projects/13"
+
+
+async def test_project_creating_page_redirects_when_failed(monkeypatch):
+    """Hitting /creating after a failed creation should land on the project page."""
+    failed_project = SimpleNamespace(id=14, creation_status="failed")
+    monkeypatch.setattr(
+        "app.htmx.project_create.project_create_submit_routes.DbProject.one",
+        AsyncMock(return_value=failed_project),
+    )
+
+    response = await project_creating_page.fn(
+        request=Mock(), db=AsyncMock(), auth_user=Mock(), project_id=14
+    )
+
+    assert response.headers["Location"] == "/projects/14"
+    assert response.status_code == status.HTTP_303_SEE_OTHER
