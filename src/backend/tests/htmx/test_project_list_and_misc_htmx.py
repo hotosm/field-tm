@@ -255,6 +255,9 @@ def test_layout_template_renders_locale_selector_in_header():
     assert "Field Tasking Manager" in rendered
     assert "FIELD TASKING MANAGER" not in rendered
 
+    env.globals["current_locale"] = lambda: "pt_br"
+    assert "PT-BR" in template.render(create_project_href="/new")
+
 
 async def test_project_listing_filters_by_status():
     """Project listing should pass a valid status filter through to the data layer."""

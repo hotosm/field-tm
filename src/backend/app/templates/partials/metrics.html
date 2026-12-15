@@ -1,7 +1,7 @@
 <div class="landing-metrics-grid">
   <wa-card class="landing-metric-card">
     <div class="landing-metric-inner">
-      <p class="landing-metric-value">{{ mapped_features_count }}+</p>
+      <p class="landing-metric-value">{{ "{:,}".format(mapped_features_count) }}+</p>
       <p class="landing-metric-label">{{ _("Features Surveyed (Approximate)") }}</p>
     </div>
   </wa-card>
@@ -22,7 +22,7 @@
 
   <wa-card class="landing-metric-card">
     <div class="landing-metric-inner">
-      <p class="landing-metric-value">{{ user_count }}</p>
+      <p class="landing-metric-value">{{ "{:,}".format(user_count) }}</p>
       <p class="landing-metric-label">{{ _("Users Registered") }}</p>
     </div>
   </wa-card>

@@ -1,58 +1,59 @@
 {% extends "layout.html" %} {% block title %}FieldTM | Field Tasking Manager{% endblock %} {% block
 extra_head %}
 <style>
+  .ftm-footer {
+    margin-top: 0;
+  }
+
   .landing-page {
-    --landing-shell-width: min(1150px, 92vw);
     --landing-brand-red: var(--hot-color-red-600);
-    --landing-navy: var(--hot-color-blue-900);
-    --landing-surface: var(--hot-color-neutral-50);
     --landing-text: var(--hot-color-blue-900);
     --landing-muted: var(--hot-color-blue-400);
+    /* Keeps the last section's margin inside the page background. */
+    display: flow-root;
     color: var(--landing-text);
-    background: linear-gradient(
-      180deg,
-      white 0%,
-      var(--hot-color-blue-50) 72%,
-      var(--hot-color-neutral-50) 100%
-    );
+    background: linear-gradient(180deg, white 0%, var(--hot-color-blue-50) 72%);
   }
 
   .landing-shell {
-    width: var(--landing-shell-width);
+    width: min(1150px, 92vw);
     margin: 0 auto;
   }
 
+  .landing-section {
+    margin-bottom: 56px;
+  }
+
+  .landing-section h2 {
+    margin: 0 0 16px 0;
+    font-size: clamp(1.5rem, 2.8vw, 2.25rem);
+    line-height: 1.18;
+  }
+
+  .landing-section p {
+    margin: 0;
+    color: var(--landing-muted);
+    line-height: 1.6;
+  }
+
   .landing-hero {
-    position: relative;
-    min-height: 560px;
+    display: flex;
+    align-items: center;
+    min-height: clamp(420px, 42vw, 520px);
     background:
       linear-gradient(
         95deg,
-        rgba(6, 17, 29, 0.78) 0%,
-        rgba(6, 17, 29, 0.58) 42%,
-        rgba(6, 17, 29, 0.2) 100%
+        rgba(6, 17, 29, 0.85) 0%,
+        rgba(6, 17, 29, 0.65) 42%,
+        rgba(24, 38, 66, 0.4) 100%
       ),
       url("/static/images/landing-bg.jpg") center center / cover no-repeat;
-    display: flex;
-    align-items: center;
-    overflow: hidden;
-  }
-
-  .landing-hero::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    background:
-      radial-gradient(circle at 78% 22%, rgba(214, 63, 63, 0.22), transparent 44%),
-      radial-gradient(circle at 18% 78%, rgba(255, 255, 255, 0.14), transparent 42%);
   }
 
   .landing-hero-content {
-    position: relative;
-    z-index: 1;
-    padding: 56px 0;
-    color: #ffffff;
-    animation: landing-fade-up 650ms ease-out both;
+    /* The extra bottom padding clears the metric cards. */
+    padding: 40px 0 88px;
+    color: white;
   }
 
   .landing-eyebrow {
@@ -61,22 +62,18 @@ extra_head %}
     letter-spacing: 0.14em;
     font-weight: 700;
     font-size: 0.78rem;
-    color: rgba(255, 255, 255, 0.88);
   }
 
   .landing-title {
     margin: 0;
-    font-size: clamp(2rem, 4.4vw, 4rem);
+    font-size: clamp(2.2rem, 5vw, 4.2rem);
     line-height: 1.05;
-    font-weight: 800;
-    letter-spacing: 0.02em;
     text-wrap: balance;
   }
 
   .landing-subtitle {
     margin: 22px 0 0 0;
-    max-width: 580px;
-    color: rgba(255, 255, 255, 0.92);
+    max-width: 620px;
     line-height: 1.55;
     font-size: clamp(1rem, 2vw, 1.2rem);
   }
@@ -88,28 +85,34 @@ extra_head %}
     gap: 12px;
   }
 
+  /* White, so it stands out on the photo and the red block. */
+  .landing-button-light::part(base) {
+    background-color: white;
+    color: var(--landing-text);
+  }
+
+  .landing-button-light::part(base):hover {
+    background-color: var(--hot-color-blue-50);
+  }
+
   .landing-metrics-shell {
-    margin-top: -64px;
     position: relative;
-    z-index: 2;
-    margin-bottom: 66px;
+    margin-top: -56px;
+    margin-bottom: 56px;
   }
 
   .landing-metrics-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
     gap: 12px;
   }
 
   .landing-metric-card {
-    border-radius: 16px;
-    border: 1px solid var(--hot-color-blue-100);
-    box-shadow: 0 14px 30px rgba(16, 39, 67, 0.08);
-    background-color: white;
+    --spacing: 0;
   }
 
   .landing-metric-inner {
-    padding: 16px 14px;
+    padding: 20px 12px;
     text-align: center;
   }
 
@@ -117,338 +120,135 @@ extra_head %}
     margin: 0;
     color: var(--landing-brand-red);
     font-weight: 800;
-    letter-spacing: 0.01em;
-    font-size: clamp(1.8rem, 3vw, 2.4rem);
+    font-size: clamp(1.7rem, 3vw, 2.2rem);
     line-height: 1;
   }
 
   .landing-metric-label {
-    margin: 8px 0 0 0;
-    color: var(--landing-text);
+    margin: 10px 0 0 0;
     font-size: 0.84rem;
     font-weight: 700;
   }
 
   .landing-loading {
     padding: 20px;
-    color: var(--hot-color-blue-300);
+    color: var(--landing-muted);
     text-align: center;
   }
 
-  .landing-about,
-  .landing-features,
-  .landing-users,
-  .landing-use-cases,
-  .landing-resources {
-    margin-bottom: 68px;
-    animation: landing-fade-up 550ms ease-out both;
-  }
-
-  .landing-about {
+  .landing-grid {
     display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 34px;
-    align-items: center;
-  }
-
-  .landing-section-title {
-    margin: 0 0 16px 0;
-    font-size: clamp(1.5rem, 2.8vw, 2.35rem);
-    line-height: 1.18;
-    letter-spacing: -0.01em;
-    color: var(--landing-text);
-  }
-
-  .landing-about p {
-    margin: 0 0 14px 0;
-    color: var(--landing-muted);
-    line-height: 1.7;
-  }
-
-  .landing-about img {
-    width: 100%;
-    border-radius: 20px;
-    border: 1px solid var(--hot-color-blue-100);
-    box-shadow: 0 20px 36px rgba(16, 39, 67, 0.18);
-    object-fit: cover;
-  }
-
-  .landing-features-grid {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
     gap: 18px;
   }
 
-  .landing-feature-card {
-    background: linear-gradient(165deg, var(--hot-color-red-50) 0%, white 100%);
-    border: 1px solid var(--hot-color-red-100);
-    border-radius: 18px;
-    padding: 24px 22px;
-    box-shadow: 0 10px 24px rgba(214, 63, 63, 0.11);
+  .landing-grid--wide {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr));
   }
 
-  .landing-feature-card h3 {
-    margin: 0 0 9px 0;
-    color: var(--hot-color-red-800);
-    font-size: var(--hot-font-size-medium);
+  .landing-about {
+    align-items: center;
+    gap: 40px;
   }
 
-  .landing-feature-card p {
-    margin: 0;
-    color: var(--landing-muted);
-    line-height: 1.6;
+  .landing-about p + p {
+    margin-top: 14px;
   }
 
-  .landing-users-grid {
+  .landing-section img {
+    width: 100%;
+    border-radius: var(--wa-border-radius-l);
+    object-fit: cover;
+  }
+
+  .landing-use-cases {
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 22px;
+    gap: 18px;
   }
 
-  .landing-user-card {
-    border-radius: 18px;
+  @media (min-width: 768px) {
+    .landing-use-cases {
+      grid-template-columns: 1fr 2fr;
+    }
+
+    .landing-use-cases img {
+      height: 100%;
+    }
+
+    .landing-use-cases .landing-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .landing-card {
+    padding: 22px;
     border: 1px solid var(--hot-color-blue-100);
-    background-color: white;
-    box-shadow: 0 12px 26px rgba(16, 39, 67, 0.08);
-    padding: 30px 26px;
+    border-radius: var(--wa-border-radius-l);
+    background: white;
+    box-shadow: var(--wa-shadow-s);
   }
 
-  .landing-user-role {
+  .landing-card h3 {
+    margin: 0 0 8px 0;
+    font-size: 1.25rem;
+  }
+
+  .landing-card--feature h3 {
+    color: var(--hot-color-red-800);
+  }
+
+  a.landing-card {
+    color: inherit;
+    text-decoration: none;
+    transition: box-shadow 170ms ease;
+  }
+
+  a.landing-card:hover {
+    box-shadow: var(--wa-shadow-m);
+  }
+
+  .landing-tag {
     display: inline-block;
-    margin: 0 0 10px 0;
+    margin-bottom: 12px;
     padding: 4px 12px;
     border-radius: 999px;
+    background-color: var(--hot-color-blue-50);
+    color: var(--hot-color-blue-700);
     font-size: 0.72rem;
     font-weight: 700;
     text-transform: uppercase;
     letter-spacing: 0.1em;
   }
 
-  .landing-user-role--manager {
+  .landing-tag--manager {
     background-color: var(--hot-color-red-50);
     color: var(--hot-color-red-800);
   }
 
-  .landing-user-role--mapper {
-    background-color: var(--hot-color-blue-50);
-    color: var(--hot-color-blue-700);
-  }
-
-  .landing-user-card h3 {
-    margin: 0 0 10px 0;
-    font-size: 1.22rem;
-    color: var(--landing-text);
-  }
-
-  .landing-user-card p {
-    margin: 0 0 10px 0;
-    color: var(--landing-muted);
-    line-height: 1.65;
-  }
-
-  .landing-user-card p:last-child {
-    margin-bottom: 0;
-  }
-
-  .landing-user-steps {
-    margin: 6px 0 0 0;
+  .landing-steps {
+    margin: 12px 0 0 0;
     padding: 0;
     padding-inline-start: 20px;
     color: var(--landing-muted);
-    line-height: 1.7;
-  }
-
-  .landing-user-steps li {
-    margin-bottom: 4px;
-  }
-
-  .landing-use-cases-content {
-    display: grid;
-    grid-template-columns: minmax(260px, 360px) 1fr;
-    gap: 26px;
-    align-items: start;
-  }
-
-  .landing-use-cases-image {
-    width: 100%;
-    border-radius: 18px;
-    border: 1px solid var(--hot-color-blue-100);
-    box-shadow: 0 16px 32px rgba(16, 39, 67, 0.14);
-    object-fit: cover;
-  }
-
-  .landing-use-case-item {
-    margin: 0 0 12px 0;
-    border-radius: 12px;
-    border: 1px solid var(--hot-color-blue-100);
-    background-color: white;
-    box-shadow: 0 9px 20px rgba(16, 39, 67, 0.07);
-    overflow: hidden;
-  }
-
-  .landing-use-case-item summary {
-    cursor: pointer;
-    list-style: none;
-    padding: 15px 16px;
-    font-size: 1.03rem;
-    font-weight: 700;
-    color: var(--landing-text);
-    position: relative;
-  }
-
-  .landing-use-case-item summary::-webkit-details-marker {
-    display: none;
-  }
-
-  .landing-use-case-item summary::after {
-    content: "+";
-    position: absolute;
-    inset-inline-end: 16px;
-    top: 50%;
-    transform: translateY(-50%);
-    color: var(--landing-brand-red);
-    font-size: 1.28rem;
-    font-weight: 700;
-  }
-
-  .landing-use-case-item[open] summary::after {
-    content: "−";
-  }
-
-  .landing-use-case-item p {
-    margin: 0;
-    padding: 0 16px 16px 16px;
-    color: var(--landing-muted);
-    line-height: 1.68;
-  }
-
-  .landing-resources-grid {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 18px;
-  }
-
-  .landing-resource-card {
-    display: block;
-    text-decoration: none;
-    padding: 22px;
-    border-radius: 16px;
-    border: 1px solid var(--hot-color-blue-100);
-    background: linear-gradient(145deg, white 0%, var(--landing-surface) 100%);
-    box-shadow: 0 12px 24px rgba(16, 39, 67, 0.08);
-    transition: transform 170ms ease;
-  }
-
-  .landing-resource-card:hover {
-    transform: translateY(-3px);
-  }
-
-  .landing-resource-type {
-    margin: 0;
-    color: var(--hot-color-blue-300);
-    text-transform: uppercase;
-    letter-spacing: 0.11em;
-    font-size: var(--hot-font-size-2x-small);
-    font-weight: var(--hot-font-weight-bold);
-  }
-
-  .landing-resource-title {
-    margin: 7px 0 10px 0;
-    color: var(--landing-text);
-    font-weight: 700;
-    font-size: 1.05rem;
-  }
-
-  .landing-resource-desc {
-    margin: 0;
-    color: var(--landing-muted);
-    line-height: 1.5;
+    line-height: 1.8;
   }
 
   .landing-community {
-    margin-bottom: 68px;
-    padding: 40px 36px;
-    border-radius: 20px;
-    background: linear-gradient(135deg, var(--landing-brand-red) 0%, var(--hot-color-red-800) 100%);
-    color: white;
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
     gap: 24px;
-  }
-
-  .landing-community h2 {
-    margin: 0 0 10px 0;
-    font-size: clamp(1.5rem, 2.8vw, 2.35rem);
+    box-sizing: border-box;
+    padding: 32px;
+    border-radius: var(--wa-border-radius-l);
+    background: var(--hot-color-red-700);
+    color: white;
   }
 
   .landing-community p {
-    margin: 0;
     max-width: 640px;
-    line-height: 1.6;
-    color: rgba(255, 255, 255, 0.92);
-  }
-
-  @keyframes landing-fade-up {
-    from {
-      opacity: 0;
-      transform: translateY(16px);
-    }
-    to {
-      opacity: 1;
-      transform: translateY(0);
-    }
-  }
-
-  @media (max-width: 980px) {
-    .landing-about,
-    .landing-use-cases-content,
-    .landing-resources-grid,
-    .landing-features-grid,
-    .landing-users-grid {
-      grid-template-columns: 1fr;
-    }
-
-    .landing-metrics-shell {
-      margin-top: -42px;
-      margin-bottom: 54px;
-    }
-
-    .landing-hero {
-      min-height: 500px;
-    }
-  }
-
-  @media (max-width: 640px) {
-    .landing-hero {
-      min-height: 440px;
-    }
-
-    .landing-hero-content {
-      padding: 38px 0;
-    }
-
-    .landing-about,
-    .landing-features,
-    .landing-users,
-    .landing-use-cases,
-    .landing-resources {
-      margin-bottom: 52px;
-    }
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .landing-hero-content,
-    .landing-about,
-    .landing-features,
-    .landing-users,
-    .landing-use-cases,
-    .landing-resources,
-    .landing-resource-card {
-      animation: none;
-      transition: none;
-    }
+    color: white;
   }
 </style>
 {% endblock %} {% block content %}
@@ -466,8 +266,8 @@ extra_head %}
         >
         <wa-button
           href="{{ create_project_href or '/new' }}"
+          class="landing-button-light"
           variant="neutral"
-          appearance="filled"
           size="l"
           >{{ _("Create Project") }}</wa-button
         >
@@ -485,9 +285,9 @@ extra_head %}
     </div>
   </section>
 
-  <section class="landing-shell landing-about">
+  <section class="landing-shell landing-section landing-grid landing-grid--wide landing-about">
     <div>
-      <h2 class="landing-section-title">{{ _("What is it?") }}</h2>
+      <h2>{{ _("What is it?") }}</h2>
       <p>
         {{ _("The Field Tasking Manager (Field-TM) helps teams add local knowledge to map features
         by coordinating mapping in the field.") }}
@@ -505,24 +305,24 @@ extra_head %}
     />
   </section>
 
-  <section class="landing-shell landing-features">
-    <h2 class="landing-section-title">{{ _("Main Features") }}</h2>
-    <div class="landing-features-grid">
-      <article class="landing-feature-card">
+  <section class="landing-shell landing-section">
+    <h2>{{ _("Main Features") }}</h2>
+    <div class="landing-grid">
+      <article class="landing-card landing-card--feature">
         <h3>{{ _("Flexible Data Collection") }}</h3>
         <p>
           {{ _("Support diverse survey forms, multiple data formats, and adaptable workflows that
           fit different operational needs.") }}
         </p>
       </article>
-      <article class="landing-feature-card">
+      <article class="landing-card landing-card--feature">
         <h3>{{ _("Open Source and Customizable") }}</h3>
         <p>
           {{ _("Adapt Field-TM to your own survey logic, data structures, and integration
           requirements.") }}
         </p>
       </article>
-      <article class="landing-feature-card">
+      <article class="landing-card landing-card--feature">
         <h3>{{ _("Entity-Level Tracking") }}</h3>
         <p>
           {{ _("Monitor survey progress at task and feature level so managers can make informed
@@ -532,31 +332,31 @@ extra_head %}
     </div>
   </section>
 
-  <section class="landing-shell landing-users">
-    <h2 class="landing-section-title">{{ _("Who is it for?") }}</h2>
-    <div class="landing-users-grid">
-      <article class="landing-user-card">
-        <span class="landing-user-role landing-user-role--manager">{{ _("Project Manager") }}</span>
+  <section class="landing-shell landing-section">
+    <h2>{{ _("Who is it for?") }}</h2>
+    <div class="landing-grid landing-grid--wide">
+      <article class="landing-card">
+        <span class="landing-tag landing-tag--manager">{{ _("Project Manager") }}</span>
         <h3>{{ _("Create and coordinate field campaigns") }}</h3>
         <p>
           {{ _("Project managers use Field-TM to set up mapping projects, define areas of interest,
           design survey forms, and split work into manageable tasks.") }}
         </p>
-        <ol class="landing-user-steps">
+        <ol class="landing-steps">
           <li>{{ _("Define a project area and upload or choose a survey form") }}</li>
           <li>{{ _("Split the area into tasks and generate a data extract") }}</li>
           <li>{{ _("Publish the project to ODK Central or QFieldCloud") }}</li>
           <li>{{ _("Share a QR code so mappers can start collecting data") }}</li>
         </ol>
       </article>
-      <article class="landing-user-card">
-        <span class="landing-user-role landing-user-role--mapper">{{ _("Field Mapper") }}</span>
+      <article class="landing-card">
+        <span class="landing-tag">{{ _("Field Mapper") }}</span>
         <h3>{{ _("Collect data in the field with your phone") }}</h3>
         <p>
           {{ _("Mappers do not need to log in to Field-TM. Once a project manager publishes a
           project, mappers access it directly in their mobile app of choice.") }}
         </p>
-        <ol class="landing-user-steps">
+        <ol class="landing-steps">
           <li>{{ _("Scan the QR code shared by your project manager") }}</li>
           <li>{{ _("The project loads automatically in ODK Collect or QField") }}</li>
           <li>{{ _("Navigate to your assigned task area and collect data") }}</li>
@@ -566,84 +366,72 @@ extra_head %}
     </div>
   </section>
 
-  <section class="landing-shell landing-use-cases">
-    <h2 class="landing-section-title">{{ _("Field-TM Use Cases") }}</h2>
-    <div class="landing-use-cases-content">
+  <section class="landing-shell landing-section">
+    <h2>{{ _("Field-TM Use Cases") }}</h2>
+    <div class="landing-use-cases">
       <img
-        class="landing-use-cases-image"
         src="/static/images/landing-pic-2.jpg"
         alt='{{ _("Field mapping in progress") }}'
         loading="lazy"
       />
-      <div>
-        <details class="landing-use-case-item" open>
-          <summary>{{ _("1. Community Mapping") }}</summary>
+      <div class="landing-grid">
+        <article class="landing-card">
+          <h3>{{ _("1. Community Mapping") }}</h3>
           <p>
             {{ _("Field Tasking Manager empowers communities to map informal settlements, public
             facilities, and local services for inclusive planning.") }}
           </p>
-        </details>
-        <details class="landing-use-case-item" open>
-          <summary>{{ _("2. Urban Planning and Management") }}</summary>
+        </article>
+        <article class="landing-card">
+          <h3>{{ _("2. Urban Planning and Management") }}</h3>
           <p>
             {{ _("Build smarter cities with coordinated surveys of houses, roads, and utilities
             through clear, manageable mapping tasks.") }}
           </p>
-        </details>
-        <details class="landing-use-case-item" open>
-          <summary>{{ _("3. Disaster Response and Recovery") }}</summary>
+        </article>
+        <article class="landing-card">
+          <h3>{{ _("3. Disaster Response and Recovery") }}</h3>
           <p>
             {{ _("Rapidly map damaged infrastructure after disasters, coordinate volunteers, and
             deliver reliable data for relief operations.") }}
           </p>
-        </details>
+        </article>
       </div>
     </div>
   </section>
 
-  <section class="landing-shell landing-resources">
-    <h2 class="landing-section-title">{{ _("Resources") }}</h2>
-    <div class="landing-resources-grid">
-      <a
-        class="landing-resource-card"
-        href="https://export.hotosm.org"
-        target="_blank"
-        rel="noopener"
-      >
-        <p class="landing-resource-type">{{ _("Data Prep") }}</p>
-        <p class="landing-resource-title">{{ _("HOT Export Tool") }}</p>
-        <p class="landing-resource-desc">
-          {{ _("Download task-ready geospatial data extracts for your project area.") }}
-        </p>
+  <section class="landing-shell landing-section">
+    <h2>{{ _("Resources") }}</h2>
+    <div class="landing-grid">
+      <a class="landing-card" href="https://export.hotosm.org" target="_blank" rel="noopener">
+        <span class="landing-tag">{{ _("Data Prep") }}</span>
+        <h3>{{ _("HOT Export Tool") }}</h3>
+        <p>{{ _("Download task-ready geospatial data extracts for your project area.") }}</p>
       </a>
       <a
-        class="landing-resource-card"
+        class="landing-card"
         href="https://docs.getodk.org/central-intro/"
         target="_blank"
         rel="noopener"
       >
-        <p class="landing-resource-type">{{ _("Documentation") }}</p>
-        <p class="landing-resource-title">{{ _("ODK Central Guide") }}</p>
-        <p class="landing-resource-desc">
-          {{ _("Learn how to manage forms, app users, and field submissions in ODK.") }}
-        </p>
+        <span class="landing-tag">{{ _("Documentation") }}</span>
+        <h3>{{ _("ODK Central Guide") }}</h3>
+        <p>{{ _("Learn how to manage forms, app users, and field submissions in ODK.") }}</p>
       </a>
       <a
-        class="landing-resource-card"
+        class="landing-card"
         href="https://docs.qfield.org/get-started/"
         target="_blank"
         rel="noopener"
       >
-        <p class="landing-resource-type">{{ _("Documentation") }}</p>
-        <p class="landing-resource-title">{{ _("QField Guide") }}</p>
-        <p class="landing-resource-desc">
-          {{ _("Set up QFieldCloud projects and mobile workflows for offline mapping.") }}
-        </p>
+        <span class="landing-tag">{{ _("Documentation") }}</span>
+        <h3>{{ _("QField Guide") }}</h3>
+        <p>{{ _("Set up QFieldCloud projects and mobile workflows for offline mapping.") }}</p>
       </a>
     </div>
   </section>
 
-  <section class="landing-shell landing-community">
+  <section class="landing-shell landing-section landing-community">
     <div>
       <h2>{{ _("Join the Community") }}</h2>
       <p>
@@ -655,8 +443,8 @@ extra_head %}
       href="https://slack.hotosm.org"
       target="_blank"
       rel="noopener"
+      class="landing-button-light"
       variant="neutral"
-      appearance="filled"
       size="l"
       >{{ _("Join the Community") }}</wa-button
     >
