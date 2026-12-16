@@ -58,7 +58,7 @@ from app.monitoring import (
 from app.projects.mapping_apps import get_mapping_app
 from app.projects.project_crud import fail_stale_jobs, read_and_insert_xlsforms
 from app.projects.project_routes import project_router
-from app.projects.task_plan_routes import task_plan_router
+from app.projects.task_plan_routes import planner_router, task_plan_router
 from app.qfield.qfield_routes import qfield_router
 
 log = logging.getLogger(__name__)
@@ -190,6 +190,12 @@ def _htmx_exception_handler(request: Request, exc: Exception) -> Response:
     else:
         status_code = status.HTTP_500_INTERNAL_SERVER_ERROR
 
+    # Keep headers set on the exception, such as Retry-After on a 429.
+    headers = {
+        **(exc.headers or {} if isinstance(exc, HTTPException) else {}),
+        "Vary": "HX-Request",
+    }
+
     # Log the full exception for server errors
     if status_code >= HTTP_500_INTERNAL_SERVER_ERROR:
         log.exception(f"Server error intercepted: {str(exc)}")
@@ -207,7 +213,7 @@ def _htmx_exception_handler(request: Request, exc: Exception) -> Response:
             content=error_html,
             media_type="text/html",
             status_code=status_code,
-            headers={"Vary": "HX-Request"},
+            headers=headers,
             # HTMX will swap this into the target element specified in the request
         )
 
@@ -220,7 +226,7 @@ def _htmx_exception_handler(request: Request, exc: Exception) -> Response:
         },
         status_code=status_code,
         media_type="application/json",
-        headers={"Vary": "HX-Request"},
+        headers=headers,
     )
 
 
@@ -412,6 +418,7 @@ def create_app() -> Litestar:
         central_router,
         project_router,
         task_plan_router,
+        planner_router,
         htmx_router,
     ]
     if auth_lib_router is not None:

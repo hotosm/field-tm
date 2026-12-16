@@ -33,6 +33,7 @@ from osm_fieldwork.enums import NewPointCapture
 from osm_fieldwork.update_xlsform import get_processed_form_options
 from pg_nearest_city import AsyncNearestCity
 from psycopg import AsyncConnection
+from psycopg.errors import QueryCanceled
 from qfieldcloud_sdk.interfaces import QfcRequestException
 
 from app.central import central_crud, central_deps
@@ -41,6 +42,7 @@ from app.db.enums import FieldMappingApp, ProjectStatus
 from app.db.languages_and_countries import countries
 from app.db.models import DbProject
 from app.errors import (
+    BusyError,
     ConflictError,
     DownstreamDeleteError,
     NotFoundError,
@@ -51,6 +53,7 @@ from app.helpers.geometry_utils import (
     AREA_LIMIT_KM2,
     check_crs,
     geojson_area_km2,
+    normalise_split_tasks,
     polygon_to_centroid,
     stamp_missing_task_ids,
 )
@@ -559,6 +562,160 @@ async def split_aoi(
         raise ValidationError("No task areas generated.")
     await check_crs(features)
     return features
+
+
+def _planner_algorithm_params(data: project_schemas.PlannerSplitIn) -> dict:
+    """Map the planner's split settings to area_splitter's algorithm_params.
+
+    A fixed task count replaces features per task, as in the browser engine.
+    """
+    params = {
+        key: value
+        for key, value in data.params.model_dump().items()
+        if key.startswith("include_") and value is not None
+    }
+    if data.params.num_enumerators:
+        params |= {"num_buildings": 0, "num_enumerators": data.params.num_enumerators}
+    else:
+        params |= {"num_buildings": data.params.num_buildings, "num_enumerators": 0}
+    return params
+
+
+def _featcol_features(value: Optional[dict]) -> list:
+    """Return the features of an optional FeatureCollection."""
+    if not value:
+        return []
+    features = value.get("features") if isinstance(value, dict) else None
+    if not isinstance(features, list) or not all(isinstance(f, dict) for f in features):
+        raise ValidationError(
+            _("Features and roads must be GeoJSON FeatureCollections.")
+        )
+    return features
+
+
+@dataclass(frozen=True, slots=True)
+class PlannerSplitLimits:
+    """How much work one server-side planner split may ask for."""
+
+    max_features: int
+    max_area_km2: float
+    statement_timeout_ms: int
+
+
+# The endpoint is open to everyone, as the planner works without login, so
+# anonymous requests get a smaller share of the server than logged-in users.
+ANONYMOUS_SPLIT_LIMITS = PlannerSplitLimits(10_000, 5, 45_000)
+USER_SPLIT_LIMITS = PlannerSplitLimits(20_000, 5, 90_000)
+MAX_PLANNER_SPLIT_BODY_BYTES = 8 * 1024 * 1024
+
+
+def planner_split_limits(logged_in: bool) -> PlannerSplitLimits:
+    """The split limits for a caller with or without a Field-TM session."""
+    return USER_SPLIT_LIMITS if logged_in else ANONYMOUS_SPLIT_LIMITS
+
+
+def planner_split_capabilities(logged_in: bool) -> dict:
+    """What the split endpoint offers this caller, so clients need not hard-code it."""
+    limits = planner_split_limits(logged_in)
+    return {
+        "enabled": True,
+        "tier": "user" if logged_in else "anonymous",
+        "max_features": limits.max_features,
+        "max_area_km2": limits.max_area_km2,
+        "statement_timeout_s": limits.statement_timeout_ms // 1000,
+        "max_body_bytes": MAX_PLANNER_SPLIT_BODY_BYTES,
+    }
+
+
+class _SplitSlots:
+    """Cap on splits running or queued in this process.
+
+    area_splitter runs one split at a time (database advisory lock), so extra
+    requests would only queue behind it, tying up workers and starving the
+    simple project flow.
+    """
+
+    def __init__(self, limit: int):
+        self.limit = limit
+        self.active = 0
+
+
+planner_split_slots = _SplitSlots(limit=2)
+
+
+async def split_for_planner(
+    db: AsyncConnection,
+    data: project_schemas.PlannerSplitIn,
+    *,
+    logged_in: bool = False,
+) -> dict:
+    """Split an area on native PostGIS, for areas too big for the browser engine.
+
+    Runs the same SQL as the planner's in-browser engine. Features and roads come
+    from the request, since the user may not have saved them on the project.
+    """
+    limits = planner_split_limits(logged_in)
+    aoi = data.aoi.model_dump(exclude_none=True)
+    extract_features = [
+        *_featcol_features(data.features),
+        *_featcol_features(data.roads),
+    ]
+    if not extract_features:
+        raise ValidationError(_("Add features or roads to split the area by."))
+    if len(extract_features) > limits.max_features:
+        raise ValidationError(
+            _("Too many features and roads to split on the server (limit %(max)s).")
+            % {"max": limits.max_features}
+        )
+    if await geojson_area_km2(db, aoi) > limits.max_area_km2:
+        raise ValidationError(
+            _("This area is too large to split on the server (limit %(max)s km²).")
+            % {"max": limits.max_area_km2}
+        )
+
+    # No await between this check and the increment, so it can't be raced.
+    if planner_split_slots.active >= planner_split_slots.limit:
+        raise BusyError(_("The server is busy splitting other areas. Try again soon."))
+    planner_split_slots.active += 1
+    try:
+        # Don't hold the outer transaction open during the threaded split.
+        await db.commit()
+        split = partial(
+            split_by_sql,
+            {
+                "type": "FeatureCollection",
+                "features": [{"type": "Feature", "geometry": aoi, "properties": {}}],
+            },
+            settings.FTM_DB_URL,
+            osm_extract={"type": "FeatureCollection", "features": extract_features},
+            algorithm=SplittingAlgorithm(data.algorithm),
+            algorithm_params=_planner_algorithm_params(data),
+            statement_timeout_ms=limits.statement_timeout_ms,
+        )
+        features = await to_thread.run_sync(split)
+    except QueryCanceled as e:
+        raise ValidationError(
+            _("Splitting took too long. Try larger tasks or another method.")
+        ) from e
+    except ValueError as e:
+        log.warning("Planner split failed: %s", e)
+        raise ValidationError(
+            _("The area could not be split with these settings.")
+        ) from e
+    finally:
+        planner_split_slots.active -= 1
+    if not features or not features.get("features"):
+        raise ValidationError(_("No task areas generated."))
+    # As in the browser engine, a fixed task count keeps empty tasks.
+    tasks = await normalise_split_tasks(
+        db,
+        features,
+        _featcol_features(data.features),
+        drop_empty=bool(data.params.drop_empty and not data.params.num_enumerators),
+    )
+    if not tasks:
+        raise ValidationError(_("No task areas generated."))
+    return {"type": "FeatureCollection", "features": tasks}
 
 
 async def save_task_areas(

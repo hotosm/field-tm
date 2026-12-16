@@ -4,13 +4,17 @@ import json
 from unittest.mock import AsyncMock, patch
 
 import pytest
+import pytest_asyncio
 from litestar import status_codes as status
+from psycopg.errors import QueryCanceled
 
 from app.config import settings
 from app.db.models import DbProject
 from app.errors import ValidationError
-from app.projects import task_plan
+from app.main import api as litestar_api
+from app.projects import project_services, task_plan
 from app.projects.mapping_apps import FieldMappingApp, recommend_apps
+from app.projects.task_plan_routes import SPLIT_RATE_LIMIT_STORE
 from app.projects.task_sync import (
     tasks_geometry_changed,
     tasks_geometry_hash,
@@ -597,3 +601,362 @@ async def test_type_b_project_skips_form_and_data_steps(client, db, project):
     assert "Open tasks for download and sharing" in response.text
     assert "https://every-door.app" in response.text
     assert "qrcode-container" not in response.text
+
+
+# --- Server-side split fallback --------------------------------------------
+
+SPLIT_URL = "/api/v1/planner/split"
+CAPABILITIES_URL = "/api/v1/planner/capabilities"
+Limits = project_services.PlannerSplitLimits
+BUILDING = {
+    "type": "Feature",
+    "geometry": {"type": "Polygon", "coordinates": SQUARE},
+    "properties": {"osm_id": 1, "tags": {"building": "yes"}},
+}
+ROAD = {
+    "type": "Feature",
+    "geometry": {"type": "LineString", "coordinates": SQUARE[0][:2]},
+    "properties": {"osm_id": 2, "tags": {"highway": "residential"}},
+}
+
+
+@pytest_asyncio.fixture(autouse=True)
+async def _fresh_split_state(monkeypatch):
+    """Rate limit counters and split slots are shared by the whole test run."""
+    await litestar_api.stores.get(SPLIT_RATE_LIMIT_STORE).delete_all()
+    monkeypatch.setattr(project_services.planner_split_slots, "active", 0)
+
+
+def _split_body(**overrides) -> dict:
+    body = {
+        "aoi": {"type": "Polygon", "coordinates": SQUARE},
+        "algorithm": "AVG_BUILDING_SKELETON",
+        "params": {"num_buildings": 50},
+        "features": {"type": "FeatureCollection", "features": [BUILDING]},
+        "roads": {"type": "FeatureCollection", "features": [ROAD]},
+    }
+    return body | overrides
+
+
+def _fake_split(monkeypatch, result=None, error=None) -> dict:
+    """Replace area_splitter's split_by_sql, recording how it was called."""
+    calls: dict = {}
+
+    def fake(aoi, db_url, **kwargs):
+        calls.update(aoi=aoi, db_url=db_url, **kwargs)
+        if error:
+            raise error
+        return result
+
+    monkeypatch.setattr(project_services, "split_by_sql", fake)
+    return calls
+
+
+TASKS = {"type": "FeatureCollection", "features": [BUILDING]}
+
+
+async def test_split_area_runs_sql_split_with_features_and_roads(client, monkeypatch):
+    """The endpoint passes the AOI, merged extract and mapped params to the splitter."""
+    calls = _fake_split(monkeypatch, result=TASKS)
+
+    response = await client.post(
+        SPLIT_URL,
+        json=_split_body(params={"num_buildings": 50, "include_rivers": False}),
+    )
+
+    assert response.status_code == status.HTTP_200_OK
+    assert len(response.json()["features"]) == 1
+    assert str(calls["algorithm"]) == "AVG_BUILDING_SKELETON"
+    assert calls["algorithm_params"] == {
+        "include_rivers": False,
+        "num_buildings": 50,
+        "num_enumerators": 0,
+    }
+    assert [f["properties"]["osm_id"] for f in calls["osm_extract"]["features"]] == [
+        1,
+        2,
+    ]
+    assert calls["aoi"]["features"][0]["geometry"]["type"] == "Polygon"
+
+
+async def test_split_area_returns_tasks_in_the_planner_shape(client, monkeypatch):
+    """Tasks come back numbered, with feature_count instead of building_count."""
+    _fake_split(
+        monkeypatch,
+        result={
+            "type": "FeatureCollection",
+            "features": [{**BUILDING, "properties": {"building_count": 7}}],
+        },
+    )
+
+    response = await client.post(SPLIT_URL, json=_split_body())
+
+    assert response.status_code == status.HTTP_200_OK
+    (task,) = response.json()["features"]
+    assert task["properties"] == {"task_id": 1, "feature_count": 1}
+
+
+async def test_split_area_fixed_task_count_replaces_features_per_task(
+    client, monkeypatch
+):
+    """A task count is passed as num_enumerators, like the browser engine does."""
+    calls = _fake_split(monkeypatch, result=TASKS)
+
+    response = await client.post(
+        SPLIT_URL,
+        json=_split_body(
+            algorithm="AVG_BUILDING_VORONOI", params={"num_enumerators": 12}
+        ),
+    )
+
+    assert response.status_code == status.HTTP_200_OK
+    assert calls["algorithm_params"] == {"num_buildings": 0, "num_enumerators": 12}
+
+
+@pytest.mark.parametrize(
+    "overrides",
+    [
+        {"algorithm": "DIVIDE_BY_SQUARE"},
+        {"algorithm": "SPLIT_BY_ROADS"},
+        {"params": {}},
+        {"params": {"num_buildings": 0}},
+        {"aoi": {"type": "Point", "coordinates": [85.3, 27.7]}},
+    ],
+)
+async def test_split_area_rejects_invalid_input(client, monkeypatch, overrides):
+    """Unsupported algorithms, missing task size and non-area AOIs are rejected."""
+    calls = _fake_split(monkeypatch, result={})
+
+    response = await client.post(SPLIT_URL, json=_split_body(**overrides))
+
+    assert response.status_code == status.HTTP_422_UNPROCESSABLE_ENTITY
+    assert "algorithm" not in calls
+
+
+async def test_split_area_needs_features_or_roads(client, monkeypatch):
+    """Nothing to split by is a 422, and never triggers a data extract download."""
+    calls = _fake_split(monkeypatch, result={})
+
+    response = await client.post(SPLIT_URL, json=_split_body(features=None, roads=None))
+
+    assert response.status_code == status.HTTP_422_UNPROCESSABLE_ENTITY
+    assert "algorithm" not in calls
+
+
+@pytest.mark.parametrize(
+    ("error", "message"),
+    [
+        (QueryCanceled("statement timeout"), "took too long"),
+        (ValueError("bad input"), "could not be split"),
+    ],
+)
+async def test_split_area_reports_splitter_failures(
+    client, monkeypatch, error, message
+):
+    """Timeouts and splitter errors are 422s with a user-facing message."""
+    _fake_split(monkeypatch, error=error)
+
+    response = await client.post(SPLIT_URL, json=_split_body())
+
+    assert response.status_code == status.HTTP_422_UNPROCESSABLE_ENTITY
+    assert message in response.json()["detail"]
+
+
+async def test_split_area_needs_no_login_but_has_tighter_limits(
+    client, login_as, monkeypatch
+):
+    """Anonymous users may split, within the smaller anonymous limits."""
+    calls = _fake_split(monkeypatch, result=TASKS)
+    monkeypatch.setattr(
+        project_services, "ANONYMOUS_SPLIT_LIMITS", Limits(1, 10, 1_000)
+    )
+    monkeypatch.setattr(project_services, "USER_SPLIT_LIMITS", Limits(5, 100, 2_000))
+
+    await login_as(None)
+    anonymous = await client.post(SPLIT_URL, json=_split_body())  # 2 extract features
+    assert anonymous.status_code == status.HTTP_422_UNPROCESSABLE_ENTITY
+    assert "Too many features" in anonymous.json()["detail"]
+    assert "algorithm" not in calls
+
+    await login_as("mapper")
+    logged_in = await client.post(SPLIT_URL, json=_split_body())
+    assert logged_in.status_code == status.HTTP_200_OK
+    assert calls["statement_timeout_ms"] == 2_000
+
+
+async def test_split_area_anonymous_gets_shorter_timeout(client, login_as, monkeypatch):
+    """Anonymous splits use the shorter statement timeout."""
+    calls = _fake_split(monkeypatch, result=TASKS)
+
+    await login_as(None)
+    response = await client.post(SPLIT_URL, json=_split_body())
+
+    assert response.status_code == status.HTTP_200_OK
+    assert calls["statement_timeout_ms"] == (
+        project_services.ANONYMOUS_SPLIT_LIMITS.statement_timeout_ms
+    )
+
+
+async def test_split_area_rejects_areas_over_the_limit(client, monkeypatch):
+    """Areas over the tier's size limit are not split."""
+    calls = _fake_split(monkeypatch, result=TASKS)
+    monkeypatch.setattr(
+        project_services, "USER_SPLIT_LIMITS", Limits(100, 0.0001, 2_000)
+    )
+
+    response = await client.post(SPLIT_URL, json=_split_body())
+
+    assert response.status_code == status.HTTP_422_UNPROCESSABLE_ENTITY
+    assert "too large" in response.json()["detail"]
+    assert "algorithm" not in calls
+
+
+async def test_split_area_rejects_oversized_body(client, monkeypatch):
+    """Bodies over the size cap are refused before any parsing or splitting."""
+    calls = _fake_split(monkeypatch, result=TASKS)
+    padding = "x" * (project_services.MAX_PLANNER_SPLIT_BODY_BYTES + 1)
+
+    response = await client.post(SPLIT_URL, json=_split_body(padding=padding))
+
+    assert response.status_code == status.HTTP_413_REQUEST_ENTITY_TOO_LARGE
+    assert "algorithm" not in calls
+
+
+async def test_split_area_is_busy_when_all_slots_are_taken(client, monkeypatch):
+    """Extra requests get a 429 instead of queueing behind running splits."""
+    calls = _fake_split(monkeypatch, result=TASKS)
+    slots = project_services.planner_split_slots
+    monkeypatch.setattr(slots, "active", slots.limit)
+
+    response = await client.post(SPLIT_URL, json=_split_body())
+
+    assert response.status_code == status.HTTP_429_TOO_MANY_REQUESTS
+    assert response.headers["retry-after"] == "30"
+    assert "algorithm" not in calls
+
+
+async def test_split_area_frees_its_slot_after_a_failure(client, monkeypatch):
+    """A failed split must not leak a slot."""
+    _fake_split(monkeypatch, error=ValueError("bad input"))
+
+    await client.post(SPLIT_URL, json=_split_body())
+
+    assert project_services.planner_split_slots.active == 0
+
+
+async def test_split_area_is_rate_limited_per_client(client, monkeypatch):
+    """One client gets 10 splits an hour; other clients are not affected."""
+    _fake_split(monkeypatch, result=TASKS)
+    body = _split_body()
+    one = {"x-forwarded-for": "203.0.113.1"}
+
+    for _attempt in range(10):
+        ok = await client.post(SPLIT_URL, json=body, headers=one)
+        assert ok.status_code == status.HTTP_200_OK
+    limited = await client.post(SPLIT_URL, json=body, headers=one)
+    other = await client.post(
+        SPLIT_URL, json=body, headers={"x-forwarded-for": "203.0.113.2"}
+    )
+
+    assert limited.status_code == status.HTTP_429_TOO_MANY_REQUESTS
+    assert other.status_code == status.HTTP_200_OK
+
+
+async def test_split_capabilities_show_limits_per_tier(client, login_as):
+    """The planner can ask what the server offers; it depends on the tier."""
+    await login_as(None)
+    anonymous = (await client.get(CAPABILITIES_URL)).json()
+    await login_as("mapper")
+    logged_in = (await client.get(CAPABILITIES_URL)).json()
+
+    assert anonymous["enabled"] is True
+    assert anonymous["tier"] == "anonymous"
+    assert anonymous["max_features"] == (
+        project_services.ANONYMOUS_SPLIT_LIMITS.max_features
+    )
+    assert logged_in["tier"] == "user"
+    assert logged_in["max_features"] > anonymous["max_features"]
+    assert logged_in["max_body_bytes"] == project_services.MAX_PLANNER_SPLIT_BODY_BYTES
+
+
+async def test_split_capabilities_are_not_rate_limited(client):
+    """Checking capabilities does not use up the split allowance."""
+    headers = {"x-forwarded-for": "203.0.113.9"}
+
+    for _attempt in range(15):
+        response = await client.get(CAPABILITIES_URL, headers=headers)
+        assert response.status_code == status.HTTP_200_OK
+
+
+# Own copy: other tests change the shared SQUARE in place, which would move the
+# AOI away from the buildings below.
+REAL_WEST, REAL_SOUTH, REAL_SIZE = 85.300, 27.712, 0.001
+REAL_AOI = {
+    "type": "Polygon",
+    "coordinates": [
+        [
+            [REAL_WEST, REAL_SOUTH],
+            [REAL_WEST, REAL_SOUTH + REAL_SIZE],
+            [REAL_WEST + REAL_SIZE, REAL_SOUTH + REAL_SIZE],
+            [REAL_WEST + REAL_SIZE, REAL_SOUTH],
+            [REAL_WEST, REAL_SOUTH],
+        ]
+    ],
+}
+
+
+def _grid_buildings(rows: int, cols: int) -> list[dict]:
+    """Small square buildings on a grid inside REAL_AOI."""
+    step_x, step_y, size = 0.0009 / cols, 0.0009 / rows, 0.00002
+    features = []
+    for row in range(rows):
+        for col in range(cols):
+            x = REAL_WEST + 0.00005 + col * step_x
+            y = REAL_SOUTH + 0.00005 + row * step_y
+            ring = [[x, y], [x, y + size], [x + size, y + size], [x + size, y], [x, y]]
+            features.append(
+                {
+                    "type": "Feature",
+                    "geometry": {"type": "Polygon", "coordinates": [ring]},
+                    "properties": {
+                        "osm_id": len(features) + 1,
+                        "tags": {"building": "yes"},
+                    },
+                }
+            )
+    return features
+
+
+@pytest.mark.parametrize("algorithm", ["AVG_BUILDING_VORONOI", "AVG_BUILDING_SKELETON"])
+async def test_split_area_splits_on_the_real_database(client, algorithm):
+    """No fakes: the whole path through native PostGIS gives usable tasks."""
+    buildings = _grid_buildings(10, 10)
+    response = await client.post(
+        SPLIT_URL,
+        json=_split_body(
+            aoi=REAL_AOI,
+            algorithm=algorithm,
+            params={"num_enumerators": 4},
+            features={"type": "FeatureCollection", "features": buildings},
+            roads=None,
+        ),
+        headers={"x-forwarded-for": f"198.51.100.{len(algorithm)}"},
+    )
+
+    assert response.status_code == status.HTTP_200_OK, response.text
+    tasks = response.json()["features"]
+    assert 1 < len(tasks) <= 4
+    assert {t["geometry"]["type"] for t in tasks} == {"Polygon"}
+    assert [t["properties"]["task_id"] for t in tasks] == list(range(1, len(tasks) + 1))
+    assert sum(t["properties"]["feature_count"] for t in tasks) == len(buildings)
+
+
+def test_split_limits_allow_dense_urban_areas():
+    """Real city areas have 8,000+ buildings in 2 km², so the limits must cover that."""
+    anonymous = project_services.ANONYMOUS_SPLIT_LIMITS
+    logged_in = project_services.USER_SPLIT_LIMITS
+
+    assert anonymous.max_features >= 10_000
+    assert anonymous.max_area_km2 >= 5
+    assert logged_in.max_features >= 2 * anonymous.max_features
+    assert logged_in.statement_timeout_ms > anonymous.statement_timeout_ms
