@@ -26,6 +26,28 @@ Conventions: runes only, `$state.raw` for GeoJSON, logic in plain `.ts`.
 See [Linking to the planner](../../docs/task-plan.md#linking-to-the-planner).
 `#task=<base64url GeoJSON>` shows one shared task.
 
+## Server split (API)
+
+For areas too big for the browser engine, the Field-TM API can run the same SQL
+on native PostGIS.
+
+- `GET /api/v1/planner/capabilities`: `enabled`, the caller's `tier` and limits
+- `POST /api/v1/planner/split`: body `{aoi, algorithm, params, features?, roads?}`
+  with `algorithm` one of `AVG_BUILDING_VORONOI` or `AVG_BUILDING_SKELETON`,
+  and `params.num_buildings` or `params.num_enumerators`. Returns a GeoJSON
+  FeatureCollection of Polygon tasks with `task_id` and `feature_count`, as
+  the in-browser engine does (slivers under 1 m² dropped, optional
+  `params.drop_empty`).
+
+| Limit              | No login | Field-TM session |
+| ------------------ | -------- | ---------------- |
+| Features and roads | 10,000   | 20,000           |
+| Area               | 5 km²    | 5 km²            |
+| Statement timeout  | 45 s     | 90 s             |
+
+Request body is capped at 8 MB, and each client may make 10 requests an hour.
+Over a limit gives a 422, and a busy server a 429 with `Retry-After`.
+
 ## Deploy
 
 `dist/` is static and uses relative asset paths (`base: './'`), so it works at

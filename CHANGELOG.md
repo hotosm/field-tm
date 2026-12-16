@@ -12,6 +12,7 @@
 - **odk**: task assignments (team, assignee, comment, colour) are sent to ODK task entities, with a "Re-sync tasks" button after publishing
 - **qfield**: task assignments are sent to the QField tasks layer. The plugin highlights your tasks, warns before entering someone else's task, shows team, assignee and comment, and Release now frees the task
 - **chart**: nightly database backup CronJob for the bundled Postgres (S3 or PVC) and Sentry configuration
+- **api**: `POST /api/v1/planner/split` splits big areas into similar-sized tasks on the server (native PostGIS) when the browser runs out of memory, and `GET /api/v1/planner/capabilities` tells a client if it is available and the limits for the caller. Open without login with lower limits (10,000 features, 5 km²); a Field-TM session gets 20,000 features, 5 km². Rate limited to 10 requests an hour (#3165)
 - **planner**: straight-skeleton splitting (CGAL compiled to wasm)
 - **planner**: split points and lines as well as buildings ("features to map"); tasks record `feature_count`
 - **planner**: optionally remove tasks with nothing to map after splitting
