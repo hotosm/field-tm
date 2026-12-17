@@ -39,14 +39,28 @@ on native PostGIS.
   the in-browser engine does (slivers under 1 m² dropped, optional
   `params.drop_empty`).
 
-| Limit              | No login | Field-TM session |
-| ------------------ | -------- | ---------------- |
-| Features and roads | 10,000   | 20,000           |
-| Area               | 5 km²    | 5 km²            |
-| Statement timeout  | 45 s     | 90 s             |
+| Limit                   | No login | Field-TM session |
+| ----------------------- | -------- | ---------------- |
+| Features and roads      | 10,000   | 20,000           |
+| Same, following streets | 10,000   | 20,000           |
+| Statement timeout       | 180 s    | 300 s            |
 
 Request body is capped at 8 MB, and each client may make 10 requests an hour.
-Over a limit gives a 422, and a busy server a 429 with `Retry-After`.
+Over a limit gives a 422. Only one split runs at a time per server process, and
+others get a 429 with `Retry-After` instead of queueing.
+
+The planner splits in the browser first. If it runs out of memory on "Similar-sized
+tasks, quick" or "following streets", it checks `capabilities`, then asks the user
+in a dialog whether to send the area outline, features and roads, and which method
+to use (quick or following streets). Only on yes does it call `split`. "Following
+streets" is limited to 5,000 features in the browser, so above that it is enabled
+when the server can take the data, and a yellow note under the options says Split
+will send it to the server and nothing is saved.
+On no, nothing is sent and the user is pointed at other ways to split. With no
+server, or data over its limits, it shows the usual error. Set
+`VITE_FIELD_TM_URL` at build time if the planner is hosted apart from Field-TM
+(the server then needs CORS and cookies for that origin); the default is the
+same origin.
 
 ## Deploy
 
