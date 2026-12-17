@@ -27,6 +27,18 @@ from io import BytesIO
 from typing import Optional
 
 from anyio import to_thread
+from area_splitter import SplittingAlgorithm
+from area_splitter.splitter import split_by_sql
+from geojson_aoi import parse_aoi
+from osm_fieldwork import export
+from osm_fieldwork.enums import NewPointCapture
+from osm_fieldwork.update_xlsform import get_processed_form_options
+from pg_nearest_city import AsyncNearestCity
+from psycopg import AsyncConnection
+from psycopg import Error as PsycopgError
+from psycopg.errors import QueryCanceled
+from qfieldcloud_sdk.interfaces import QfcRequestException
+
 from app.central import central_crud, central_deps
 from app.config import settings
 from app.db.enums import FieldMappingApp, ProjectStatus
@@ -53,17 +65,6 @@ from app.projects import project_deps, project_schemas
 from app.projects.task_sync import tasks_geometry_hash
 from app.qfield.qfield_crud import create_qfield_project, export_qfield_project_geojson
 from app.qfield.qfield_deps import qfield_client
-from area_splitter import SplittingAlgorithm
-from area_splitter.splitter import split_by_sql
-from geojson_aoi import parse_aoi
-from osm_fieldwork import export
-from osm_fieldwork.enums import NewPointCapture
-from osm_fieldwork.update_xlsform import get_processed_form_options
-from pg_nearest_city import AsyncNearestCity
-from psycopg import AsyncConnection
-from psycopg import Error as PsycopgError
-from psycopg.errors import QueryCanceled
-from qfieldcloud_sdk.interfaces import QfcRequestException
 
 log = logging.getLogger(__name__)
 
