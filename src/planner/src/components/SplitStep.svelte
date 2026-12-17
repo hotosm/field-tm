@@ -2,6 +2,7 @@
   import type { Planner } from '../lib/planner.svelte';
   import { isAreaTask } from '../lib/taskPlan';
   import { classify, SKELETON_MAX_FEATURES, type SplitAlgorithm } from '../lib/engine/splitter';
+  import { SERVER_ALGORITHMS } from '../lib/io/splitServer';
   import { bbox } from '../lib/geo';
   import { canFetchRoads } from '../lib/io/postpass';
   import type { TaskType } from '../lib/urlParams';
@@ -22,10 +23,18 @@
   const data = $derived(classify(planner.features, planner.currentRoads));
   // Too large for PostPass and no roads supplied: nothing to guide task edges.
   const noRoads = $derived(!data.lines.length && !!planner.aoi && !canFetchRoads(bbox(planner.aoi)));
+  // Following streets stops at this many features in the browser; the server can take more.
+  const overBrowserLimit = $derived(data.polys.length > SKELETON_MAX_FEATURES);
+  const skeletonServerMax = $derived(planner.serverCaps ? (planner.serverCaps.skeleton_max_features ?? planner.serverCaps.max_features) : 0);
+  const dataSize = $derived(data.polys.length + data.lines.length);
+  // The server decides what it accepts, so any area is offered while it is reachable.
+  $effect(() => {
+    if (overBrowserLimit) planner.loadServerCaps();
+  });
   const areaMethods = $derived<Method[]>([
     { id: 'DIVIDE_BY_SQUARE', label: 'Square grid', help: 'Equal squares. Needs no data.', ok: true },
     { id: 'SPLIT_BY_ROADS', label: 'By roads', help: 'Blocks bounded by streets, rivers and railways. Suits walking around each block.', ok: !noRoads },
-    { id: 'AVG_BUILDING_SKELETON', label: 'Similar-sized tasks, following streets', help: 'Groups nearby features; task edges run along streets and gaps between features. Takes a little longer.', ok: data.polys.length > 0 && data.polys.length <= SKELETON_MAX_FEATURES },
+    { id: 'AVG_BUILDING_SKELETON', label: 'Similar-sized tasks, following streets', help: overBrowserLimit ? `More than ${SKELETON_MAX_FEATURES} features, so this runs on the Field-TM server.` : 'Groups nearby features; task edges run along streets and gaps between features. Takes a little longer.', ok: data.polys.length > 0 && (!overBrowserLimit || !!planner.serverCaps) },
     { id: 'AVG_BUILDING_VORONOI', label: 'Similar-sized tasks, quick', help: 'Groups nearby features fast; edges can cut between features. Best for very large areas.', ok: data.polys.length > 0 },
   ]);
   const routeMethods = $derived<Method[]>([
@@ -33,7 +42,10 @@
   ]);
   function unavailable(id: SplitAlgorithm): string {
     if (id === 'SPLIT_BY_ROADS' || id === 'SPLIT_INTO_ROUTES') return 'The area is too large to fetch roads from OpenStreetMap. Upload your own in step 2.';
-    if (data.polys.length > SKELETON_MAX_FEATURES) return `Only for up to ${SKELETON_MAX_FEATURES} features.`;
+    if (overBrowserLimit) {
+      if (planner.serverCaps === undefined) return "Checking whether Field-TM's server can split this area…";
+      return `Only for up to ${SKELETON_MAX_FEATURES} features. Field-TM's server is not available here to take more.`;
+    }
     return fromProject ? 'Add features to map in the project setup.' : 'Add features to map in step 2.';
   }
 
@@ -71,12 +83,31 @@
     ...(byFeatures ? (byCount ? { num_enumerators: numTasks } : { num_buildings: numFeatures }) : {}),
     ...(data.polys.length && !byRoutes && !(byFeatures && byCount) ? { drop_empty: dropEmpty } : {}),
   });
+  // The browser can't follow streets with this many features, so Split sends them to the server.
+  const sendsToServer = $derived(algorithm === 'AVG_BUILDING_SKELETON' && overBrowserLimit);
   const estimate = $derived(planner.aoi ? estimateTasks(planner.aoi, algorithm, params, data.polys.length) : null);
 
+  // The server choice in the notice below; starts as the method the user picked.
+  let serverAlgorithm = $state<SplitAlgorithm>('AVG_BUILDING_VORONOI');
+  $effect(() => {
+    const offer = planner.serverOffer;
+    if (!offer) return;
+    const skeletonFits = offer.features + offer.roads <= offer.skeletonMax;
+    serverAlgorithm = SERVER_ALGORITHMS.includes(algorithm) && (algorithm !== 'AVG_BUILDING_SKELETON' || skeletonFits) ? algorithm : 'AVG_BUILDING_VORONOI';
+  });
+
+  const skeletonTooBig = $derived(!!planner.serverOffer && planner.serverOffer.features + planner.serverOffer.roads > planner.serverOffer.skeletonMax);
+
   async function go() {
-    if (onlySelected && selectedAreas) await planner.resplitSelected(algorithm, params);
-    else await planner.split(algorithm, params);
-    if (!planner.error) ondone?.();
+    const where = sendsToServer ? 'server' : 'browser';
+    if (onlySelected && selectedAreas) await planner.resplitSelected(algorithm, params, where);
+    else await planner.split(algorithm, params, where);
+    if (!planner.error && !planner.serverOffer) ondone?.();
+  }
+
+  async function splitOnServer() {
+    await planner.acceptServerSplit(serverAlgorithm);
+    if (!planner.error && !planner.serverOffer) ondone?.();
   }
 </script>
 
@@ -133,11 +164,52 @@
   {#if selectedAreas}
     <wa-checkbox checked={onlySelected} onchange={(e: Event) => (onlySelected = (e.currentTarget as HTMLInputElement).checked)}>Only re-split the {selectedAreas} selected area task(s)</wa-checkbox>
   {/if}
+  {#if sendsToServer}
+    <p class="warn">
+      More than {SKELETON_MAX_FEATURES} features, so Split sends the area outline, features and roads to the Field-TM server.
+      It only uses them to make the tasks; nothing is saved.
+      {#if dataSize > skeletonServerMax}
+        The server splits up to {skeletonServerMax} features and roads this way and this area has {dataSize}, so it will probably refuse. The quick method takes more.
+      {/if}
+    </p>
+  {/if}
   <div>
     <wa-button class="cta" variant="brand" onclick={go} disabled={!!planner.busy} loading={!!planner.busy}>
       {planner.tasks.length ? 'Split again' : 'Split'}
     </wa-button>
   </div>
+  <wa-dialog
+    label="Your browser ran out of memory"
+    open={!!planner.serverOffer}
+    onwa-hide={(e: Event) => {
+      if (e.target === e.currentTarget && planner.serverOffer) planner.declineServerSplit();
+    }}
+  >
+    {#if planner.serverOffer}
+      <div class="stack">
+        <p>
+          Field-TM can split this area on its server instead. If you agree, this is sent: the area outline,
+          {planner.serverOffer.features} features and {planner.serverOffer.roads} roads
+          (about {planner.serverOffer.megabytes} MB). The server only uses them to make the tasks; nothing is saved.
+        </p>
+        <fieldset class="stack">
+          <legend>Which method should the server use?</legend>
+          <label class="choice">
+            <input type="radio" name="server-algorithm" value="AVG_BUILDING_VORONOI" bind:group={serverAlgorithm} />
+            <span><strong>Similar-sized tasks, quick</strong><br /><small>Groups nearby features fast; edges can cut between features.</small></span>
+          </label>
+          <label class="choice">
+            <input type="radio" name="server-algorithm" value="AVG_BUILDING_SKELETON" bind:group={serverAlgorithm} disabled={skeletonTooBig} />
+            <span><strong>Similar-sized tasks, following streets</strong><br /><small>{skeletonTooBig ? `Only for up to ${planner.serverOffer.skeletonMax} features and roads on the server.` : `Edges run along streets and gaps between features. Takes longer; the server stops after ${planner.serverOffer.seconds} seconds.`}</small></span>
+          </label>
+        </fieldset>
+      </div>
+      <div slot="footer" class="row">
+        <wa-button appearance="outlined" onclick={() => planner.declineServerSplit()}>No, don't send it</wa-button>
+        <wa-button variant="brand" onclick={splitOnServer}>Split on the server</wa-button>
+      </div>
+    {/if}
+  </wa-dialog>
   {#if planner.tasks.length && !onlySelected}<p class="hint">Splitting again replaces all tasks. You can undo.</p>{/if}
   {#if planner.osmRoadsArea}
     <p class="hint">

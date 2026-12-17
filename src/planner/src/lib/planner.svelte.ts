@@ -1,6 +1,7 @@
 import type { FeatureCollection, LineString, MultiLineString, Polygon } from "geojson";
 import { featurePoints, withFeatureCounts } from "./counts";
 import { engine } from "./engine/client";
+import { AREA_TOO_LARGE, isAreaTooLarge } from "./engine/errors";
 import type { SplitAlgorithm, SplitParams } from "./engine/splitter";
 import { saveDraft, type Draft } from "./draft";
 import { bbox, type Area } from "./geo";
@@ -9,6 +10,14 @@ import { canFetchRoads, fetchRoads } from "./io/postpass";
 import { withSlopes } from "./io/terrain";
 import { divideAmongTeams } from "./teams";
 import { assign, removeTasks, replaceTasks, sumFeatures, type Assignment } from "./planEdit";
+import {
+  checkServerSplit,
+  getSplitCapabilities,
+  SERVER_ALGORITHMS,
+  splitOnServer,
+  type ServerOffer,
+  type SplitCapabilities,
+} from "./io/splitServer";
 import { isAreaTask, makePlan, renumber, type Task, type TaskPlan } from "./taskPlan";
 
 interface Snapshot {
@@ -33,6 +42,10 @@ export class Planner {
   selected = $state<number[]>([]);
   busy = $state<string | null>(null);
   error = $state<string | null>(null);
+  /** Set when the browser ran out of memory and the user is asked to split on the server. */
+  serverOffer = $state.raw<ServerOffer | null>(null);
+  /** What the Field-TM server offers; undefined until checked, null when there is none. */
+  serverCaps = $state.raw<SplitCapabilities | null | undefined>(undefined);
   canUndo = $state(false);
   canRedo = $state(false);
   /** Changes since the last download or save. */
@@ -42,6 +55,8 @@ export class Planner {
   fitKey = $state(0);
 
   #history: History<Snapshot>;
+  #pendingSplit: { algorithm: SplitAlgorithm; params: SplitParams; selected: boolean } | null =
+    null;
   #saveTimer: ReturnType<typeof setTimeout> | undefined;
 
   constructor(public scope: string) {
@@ -172,11 +187,15 @@ export class Planner {
     this.osmRoadsArea = aoi;
   }
 
-  /** Fetch roads if the method uses them, then split `area` in the engine. */
-  #splitArea(area: Area, algorithm: SplitAlgorithm, params: SplitParams) {
-    return this.run("Splitting", async (p) => {
+  /** Fetch roads if the method uses them, then split `area` in the browser or on the server. */
+  #splitArea(
+    area: Area,
+    algorithm: SplitAlgorithm,
+    params: SplitParams,
+    where: "browser" | "server",
+  ) {
+    return this.run(where === "server" ? "Splitting on the server" : "Splitting", async (p) => {
       await this.#loadRoads(algorithm, p);
-      p("Splitting");
       const input = {
         aoi: area,
         algorithm,
@@ -184,25 +203,52 @@ export class Planner {
         features: this.features,
         roads: this.currentRoads,
       };
-      return engine.split(input, p);
+      if (where === "server") return splitOnServer(input);
+      p("Splitting");
+      try {
+        return await engine.split(input, p);
+      } catch (e) {
+        if (!isAreaTooLarge(e) || !SERVER_ALGORITHMS.includes(algorithm)) throw e;
+        const check = await checkServerSplit(input);
+        if ("reason" in check) throw new Error(`${AREA_TOO_LARGE} ${check.reason}`);
+        // Nothing is sent until the user agrees; see acceptServerSplit.
+        this.serverOffer = check.offer;
+      }
     });
   }
 
-  async split(algorithm: SplitAlgorithm, params: SplitParams) {
+  /** Learn once whether the Field-TM server can split big areas here. */
+  async loadServerCaps() {
+    if (this.serverCaps === undefined) this.serverCaps = await getSplitCapabilities();
+  }
+
+  async split(
+    algorithm: SplitAlgorithm,
+    params: SplitParams,
+    where: "browser" | "server" = "browser",
+  ) {
     if (!this.aoi) return;
-    const tasks = await this.#splitArea(this.aoi, algorithm, params);
+    this.serverOffer = null;
+    this.#pendingSplit = { algorithm, params, selected: false };
+    const tasks = await this.#splitArea(this.aoi, algorithm, params, where);
     if (tasks) this.commit({ tasks, algorithm, params: { ...params } }, []);
   }
 
   /** Re-split only the selected tasks, keeping the rest. */
-  async resplitSelected(algorithm: SplitAlgorithm, params: SplitParams) {
+  async resplitSelected(
+    algorithm: SplitAlgorithm,
+    params: SplitParams,
+    where: "browser" | "server" = "browser",
+  ) {
     const sel = this.selectedTasks.filter(isAreaTask);
     if (!sel.length) return;
     const aoi: Area =
       sel.length === 1
         ? sel[0].geometry
         : { type: "MultiPolygon", coordinates: sel.map((t) => t.geometry.coordinates) };
-    const parts = await this.#splitArea(aoi, algorithm, params);
+    this.serverOffer = null;
+    this.#pendingSplit = { algorithm, params, selected: true };
+    const parts = await this.#splitArea(aoi, algorithm, params, where);
     if (!parts) return;
     const ids = sel.map((t) => t.properties.task_id);
     const first = Math.min(...ids);
@@ -216,6 +262,26 @@ export class Planner {
       { tasks, algorithm: "MANUAL" },
       parts.map((_, i) => first + i),
     );
+  }
+
+  /** The user agreed to send their data, with the method they chose, to the server. */
+  async acceptServerSplit(algorithm?: SplitAlgorithm) {
+    const pending = this.#pendingSplit;
+    if (!pending || !this.serverOffer) return;
+    const chosen = algorithm ?? pending.algorithm;
+    if (!SERVER_ALGORITHMS.includes(chosen)) return;
+    if (pending.selected) await this.resplitSelected(chosen, pending.params, "server");
+    else await this.split(chosen, pending.params, "server");
+  }
+
+  /** The user said no: nothing is sent, and they are pointed at other ways to split. */
+  declineServerSplit() {
+    const pending = this.#pendingSplit;
+    this.serverOffer = null;
+    this.#pendingSplit = null;
+    const quick =
+      pending?.algorithm === "AVG_BUILDING_SKELETON" ? "the quick similar-sized tasks, " : "";
+    this.error = `${AREA_TOO_LARGE} Nothing was sent. You could try ${quick}larger tasks, a smaller area or the square grid.`;
   }
 
   async mergeSelected() {
