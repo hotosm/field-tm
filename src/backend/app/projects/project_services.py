@@ -17,7 +17,9 @@
 #
 """Shared project operations for HTMX and backend workflows."""
 
+import json
 import logging
+import math
 from asyncio import get_running_loop
 from dataclasses import dataclass
 from functools import partial
@@ -25,17 +27,6 @@ from io import BytesIO
 from typing import Optional
 
 from anyio import to_thread
-from area_splitter import SplittingAlgorithm
-from area_splitter.splitter import split_by_sql
-from geojson_aoi import parse_aoi
-from osm_fieldwork import export
-from osm_fieldwork.enums import NewPointCapture
-from osm_fieldwork.update_xlsform import get_processed_form_options
-from pg_nearest_city import AsyncNearestCity
-from psycopg import AsyncConnection
-from psycopg.errors import QueryCanceled
-from qfieldcloud_sdk.interfaces import QfcRequestException
-
 from app.central import central_crud, central_deps
 from app.config import settings
 from app.db.enums import FieldMappingApp, ProjectStatus
@@ -62,6 +53,17 @@ from app.projects import project_deps, project_schemas
 from app.projects.task_sync import tasks_geometry_hash
 from app.qfield.qfield_crud import create_qfield_project, export_qfield_project_geojson
 from app.qfield.qfield_deps import qfield_client
+from area_splitter import SplittingAlgorithm
+from area_splitter.splitter import split_by_sql
+from geojson_aoi import parse_aoi
+from osm_fieldwork import export
+from osm_fieldwork.enums import NewPointCapture
+from osm_fieldwork.update_xlsform import get_processed_form_options
+from pg_nearest_city import AsyncNearestCity
+from psycopg import AsyncConnection
+from psycopg import Error as PsycopgError
+from psycopg.errors import QueryCanceled
+from qfieldcloud_sdk.interfaces import QfcRequestException
 
 log = logging.getLogger(__name__)
 
@@ -598,14 +600,15 @@ class PlannerSplitLimits:
     """How much work one server-side planner split may ask for."""
 
     max_features: int
-    max_area_km2: float
     statement_timeout_ms: int
+    # The straight skeleton is much slower and hungrier than the other method.
+    skeleton_max_features: int
 
 
 # The endpoint is open to everyone, as the planner works without login, so
 # anonymous requests get a smaller share of the server than logged-in users.
-ANONYMOUS_SPLIT_LIMITS = PlannerSplitLimits(10_000, 5, 45_000)
-USER_SPLIT_LIMITS = PlannerSplitLimits(20_000, 5, 90_000)
+ANONYMOUS_SPLIT_LIMITS = PlannerSplitLimits(10_000, 180_000, 10_000)
+USER_SPLIT_LIMITS = PlannerSplitLimits(20_000, 300_000, 20_000)
 MAX_PLANNER_SPLIT_BODY_BYTES = 8 * 1024 * 1024
 
 
@@ -621,10 +624,53 @@ def planner_split_capabilities(logged_in: bool) -> dict:
         "enabled": True,
         "tier": "user" if logged_in else "anonymous",
         "max_features": limits.max_features,
-        "max_area_km2": limits.max_area_km2,
+        "skeleton_max_features": limits.skeleton_max_features,
         "statement_timeout_s": limits.statement_timeout_ms // 1000,
         "max_body_bytes": MAX_PLANNER_SPLIT_BODY_BYTES,
     }
+
+
+# the skeleton is too slow for beyond this.
+SKELETON_MAX_TASKS = 250
+
+
+def _is_building(feature: dict) -> bool:
+    """Whether area_splitter will map this feature: a polygon with a building tag."""
+    properties = feature.get("properties") or {}
+    tags = properties.get("tags", properties)
+    if isinstance(tags, str):
+        try:
+            tags = json.loads(tags)
+        except ValueError:
+            return False
+    geometry = feature.get("geometry") or {}
+    return (
+        isinstance(tags, dict)
+        and bool(tags.get("building"))
+        and geometry.get("type") in ("Polygon", "MultiPolygon")
+    )
+
+
+def _check_task_count(data: project_schemas.PlannerSplitIn, features: list) -> None:
+    """Refuse settings that cannot work, with the browser engine's messages."""
+    buildings = sum(_is_building(f) for f in features)
+    if not buildings:
+        raise ValidationError(_("Add features to map to split the area by."))
+    wanted = data.params.num_enumerators
+    if wanted and wanted > buildings:
+        raise ValidationError(
+            _("Number of tasks can be at most the number of features (%(max)s).")
+            % {"max": buildings}
+        )
+    tasks = wanted or math.ceil(buildings / data.params.num_buildings)
+    if data.algorithm == "AVG_BUILDING_SKELETON" and tasks > SKELETON_MAX_TASKS:
+        raise ValidationError(
+            _(
+                "Following streets is limited to about %(max)s tasks (this would "
+                "make %(tasks)s). Use fewer, larger tasks, or the quick method."
+            )
+            % {"max": SKELETON_MAX_TASKS, "tasks": tasks}
+        )
 
 
 class _SplitSlots:
@@ -632,7 +678,7 @@ class _SplitSlots:
 
     area_splitter runs one split at a time (database advisory lock), so extra
     requests would only queue behind it, tying up workers and starving the
-    simple project flow.
+    simple project flow. They get a 429 instead.
     """
 
     def __init__(self, limit: int):
@@ -640,7 +686,7 @@ class _SplitSlots:
         self.active = 0
 
 
-planner_split_slots = _SplitSlots(limit=2)
+planner_split_slots = _SplitSlots(limit=1)
 
 
 async def split_for_planner(
@@ -667,11 +713,18 @@ async def split_for_planner(
             _("Too many features and roads to split on the server (limit %(max)s).")
             % {"max": limits.max_features}
         )
-    if await geojson_area_km2(db, aoi) > limits.max_area_km2:
+    if (
+        data.algorithm == SplittingAlgorithm.AVG_BUILDING_SKELETON.value
+        and len(extract_features) > limits.skeleton_max_features
+    ):
         raise ValidationError(
-            _("This area is too large to split on the server (limit %(max)s km²).")
-            % {"max": limits.max_area_km2}
+            _(
+                "Too many features and roads to split following streets on the "
+                "server (limit %(max)s). Use the quick method instead."
+            )
+            % {"max": limits.skeleton_max_features}
         )
+    _check_task_count(data, extract_features)
 
     # No await between this check and the increment, so it can't be raced.
     if planner_split_slots.active >= planner_split_slots.limit:
@@ -697,7 +750,8 @@ async def split_for_planner(
         raise ValidationError(
             _("Splitting took too long. Try larger tasks or another method.")
         ) from e
-    except ValueError as e:
+    except (ValueError, PsycopgError) as e:
+        # Database messages are not for users, but the log keeps them.
         log.warning("Planner split failed: %s", e)
         raise ValidationError(
             _("The area could not be split with these settings.")

@@ -6,7 +6,7 @@ from unittest.mock import AsyncMock, patch
 import pytest
 import pytest_asyncio
 from litestar import status_codes as status
-from psycopg.errors import QueryCanceled
+from psycopg.errors import InternalError_, QueryCanceled
 
 from app.config import settings
 from app.db.models import DbProject
@@ -627,6 +627,10 @@ async def _fresh_split_state(monkeypatch):
     monkeypatch.setattr(project_services.planner_split_slots, "active", 0)
 
 
+def _many_buildings(n: int) -> dict:
+    return {"type": "FeatureCollection", "features": [BUILDING] * n}
+
+
 def _split_body(**overrides) -> dict:
     body = {
         "aoi": {"type": "Polygon", "coordinates": SQUARE},
@@ -705,7 +709,9 @@ async def test_split_area_fixed_task_count_replaces_features_per_task(
     response = await client.post(
         SPLIT_URL,
         json=_split_body(
-            algorithm="AVG_BUILDING_VORONOI", params={"num_enumerators": 12}
+            algorithm="AVG_BUILDING_VORONOI",
+            params={"num_enumerators": 12},
+            features=_many_buildings(20),
         ),
     )
 
@@ -748,6 +754,10 @@ async def test_split_area_needs_features_or_roads(client, monkeypatch):
     [
         (QueryCanceled("statement timeout"), "took too long"),
         (ValueError("bad input"), "could not be split"),
+        (
+            InternalError_("raw database message"),
+            "could not be split",
+        ),
     ],
 )
 async def test_split_area_reports_splitter_failures(
@@ -767,10 +777,8 @@ async def test_split_area_needs_no_login_but_has_tighter_limits(
 ):
     """Anonymous users may split, within the smaller anonymous limits."""
     calls = _fake_split(monkeypatch, result=TASKS)
-    monkeypatch.setattr(
-        project_services, "ANONYMOUS_SPLIT_LIMITS", Limits(1, 10, 1_000)
-    )
-    monkeypatch.setattr(project_services, "USER_SPLIT_LIMITS", Limits(5, 100, 2_000))
+    monkeypatch.setattr(project_services, "ANONYMOUS_SPLIT_LIMITS", Limits(1, 1_000, 1))
+    monkeypatch.setattr(project_services, "USER_SPLIT_LIMITS", Limits(5, 2_000, 5))
 
     await login_as(None)
     anonymous = await client.post(SPLIT_URL, json=_split_body())  # 2 extract features
@@ -784,6 +792,73 @@ async def test_split_area_needs_no_login_but_has_tighter_limits(
     assert calls["statement_timeout_ms"] == 2_000
 
 
+async def test_split_area_caps_following_streets_below_the_quick_method(
+    client, login_as, monkeypatch
+):
+    """The straight skeleton is slower, so it stops at fewer features."""
+    calls = _fake_split(monkeypatch, result=TASKS)
+    await login_as(None)
+    monkeypatch.setattr(
+        project_services, "ANONYMOUS_SPLIT_LIMITS", Limits(10, 1_000, 1)
+    )
+
+    skeleton = await client.post(SPLIT_URL, json=_split_body())  # 2 extract features
+    assert skeleton.status_code == status.HTTP_422_UNPROCESSABLE_ENTITY
+    assert "following streets" in skeleton.json()["detail"]
+    assert "algorithm" not in calls
+
+    quick = await client.post(
+        SPLIT_URL, json=_split_body(algorithm="AVG_BUILDING_VORONOI")
+    )
+    assert quick.status_code == status.HTTP_200_OK
+
+
+@pytest.mark.parametrize(
+    ("body", "message"),
+    [
+        (
+            _split_body(features={"type": "FeatureCollection", "features": []}),
+            "Add features to map",
+        ),
+        (
+            _split_body(params={"num_enumerators": 5}),
+            "at most the number of features (1)",
+        ),
+        (
+            _split_body(params={"num_buildings": 1}, features=_many_buildings(300)),
+            "limited to about 250 tasks",
+        ),
+    ],
+)
+async def test_split_area_refuses_settings_that_cannot_work(
+    client, monkeypatch, body, message
+):
+    """The server gives the same plain messages as the browser engine."""
+    calls = _fake_split(monkeypatch, result=TASKS)
+
+    response = await client.post(SPLIT_URL, json=body)
+
+    assert response.status_code == status.HTTP_422_UNPROCESSABLE_ENTITY
+    assert message in response.json()["detail"]
+    assert "algorithm" not in calls
+
+
+async def test_split_area_allows_many_tasks_with_the_quick_method(client, monkeypatch):
+    """Only following streets is limited to 250 tasks."""
+    _fake_split(monkeypatch, result=TASKS)
+
+    response = await client.post(
+        SPLIT_URL,
+        json=_split_body(
+            algorithm="AVG_BUILDING_VORONOI",
+            params={"num_buildings": 1},
+            features=_many_buildings(300),
+        ),
+    )
+
+    assert response.status_code == status.HTTP_200_OK
+
+
 async def test_split_area_anonymous_gets_shorter_timeout(client, login_as, monkeypatch):
     """Anonymous splits use the shorter statement timeout."""
     calls = _fake_split(monkeypatch, result=TASKS)
@@ -795,20 +870,6 @@ async def test_split_area_anonymous_gets_shorter_timeout(client, login_as, monke
     assert calls["statement_timeout_ms"] == (
         project_services.ANONYMOUS_SPLIT_LIMITS.statement_timeout_ms
     )
-
-
-async def test_split_area_rejects_areas_over_the_limit(client, monkeypatch):
-    """Areas over the tier's size limit are not split."""
-    calls = _fake_split(monkeypatch, result=TASKS)
-    monkeypatch.setattr(
-        project_services, "USER_SPLIT_LIMITS", Limits(100, 0.0001, 2_000)
-    )
-
-    response = await client.post(SPLIT_URL, json=_split_body())
-
-    assert response.status_code == status.HTTP_422_UNPROCESSABLE_ENTITY
-    assert "too large" in response.json()["detail"]
-    assert "algorithm" not in calls
 
 
 async def test_split_area_rejects_oversized_body(client, monkeypatch):
@@ -874,6 +935,7 @@ async def test_split_capabilities_show_limits_per_tier(client, login_as):
     assert anonymous["max_features"] == (
         project_services.ANONYMOUS_SPLIT_LIMITS.max_features
     )
+    assert anonymous["skeleton_max_features"] <= anonymous["max_features"]
     assert logged_in["tier"] == "user"
     assert logged_in["max_features"] > anonymous["max_features"]
     assert logged_in["max_body_bytes"] == project_services.MAX_PLANNER_SPLIT_BODY_BYTES
@@ -957,6 +1019,5 @@ def test_split_limits_allow_dense_urban_areas():
     logged_in = project_services.USER_SPLIT_LIMITS
 
     assert anonymous.max_features >= 10_000
-    assert anonymous.max_area_km2 >= 5
     assert logged_in.max_features >= 2 * anonymous.max_features
     assert logged_in.statement_timeout_ms > anonymous.statement_timeout_ms
