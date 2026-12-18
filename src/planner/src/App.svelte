@@ -37,9 +37,10 @@
     if (i > 0 && !planner.aoi) return 'Set the area first';
   }
   const stepDone = $derived([!!planner.aoi, !!planner.features, planner.tasks.length > 0]);
-  // Split moves on by itself once it succeeds, and the last step has nowhere to go.
+  // A successful split advances automatically, but users can also keep the current split.
   const nextLabel = $derived.by(() => {
-    if (step === 2 || step === STEPS.length - 1 || stepLock(step + 1)) return undefined;
+    if (step === STEPS.length - 1 || stepLock(step + 1)) return undefined;
+    if (step === 2 && planner.busy) return undefined;
     if (step === 1 && !planner.features) return `Skip to ${STEPS[2]}`;
     return `Next: ${STEPS[step + 1]}`;
   });
