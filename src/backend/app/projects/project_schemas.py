@@ -17,7 +17,7 @@
 #
 """DTOs and schemas for project workflows."""
 
-from typing import Annotated, Optional, Self, Union
+from typing import Annotated, Literal, Optional, Self, Union
 
 from area_splitter import SplittingAlgorithm
 from geojson_aoi import parse_aoi
@@ -234,3 +234,37 @@ class ProjectUpdate(ProjectInBase, ODKCentral):
     creation_status: Optional[str] = None
     creation_error: Optional[str] = None
     creation_updated_at: Optional[AwareDatetime] = None
+
+
+class PlannerSplitParams(BaseModel):
+    """Split settings sent by the task planner (same names as its SplitParams)."""
+
+    num_buildings: Optional[int] = Field(default=None, gt=0, le=10_000)
+    num_enumerators: Optional[int] = Field(default=None, gt=0, le=10_000)
+    include_roads: Optional[bool] = None
+    include_minor_roads: Optional[bool] = None
+    include_rivers: Optional[bool] = None
+    include_railways: Optional[bool] = None
+    include_aeroways: Optional[bool] = None
+    drop_empty: Optional[bool] = None
+
+
+class PlannerSplitIn(BaseModel):
+    """Input for splitting an area on the server, when the browser runs out of memory.
+
+    Features and roads are sent by the planner because they may be uploaded by
+    the user and not saved on the project.
+    """
+
+    aoi: MultiPolygon | Polygon
+    algorithm: Literal["AVG_BUILDING_VORONOI", "AVG_BUILDING_SKELETON"]
+    params: PlannerSplitParams = Field(default_factory=PlannerSplitParams)
+    features: Optional[dict] = None
+    roads: Optional[dict] = None
+
+    @model_validator(mode="after")
+    def check_task_size(self) -> Self:
+        """Both splits need a features-per-task or a task count."""
+        if not (self.params.num_buildings or self.params.num_enumerators):
+            raise ValueError("Set num_buildings or num_enumerators for this algorithm.")
+        return self

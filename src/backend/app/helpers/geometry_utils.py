@@ -20,6 +20,7 @@
 import json
 import logging
 import types
+from pathlib import Path
 from typing import Optional
 
 from osm_fieldwork.export import javarosa_to_geojson
@@ -124,6 +125,50 @@ async def geojson_area_km2(db: AsyncConnection, geojson_geom: dict) -> float:
         )
         row = await cur.fetchone()
     return float(row[0]) if row and row[0] is not None else 0.0
+
+
+# Pieces smaller than this are leftovers of the split, not tasks (same as the planner).
+MIN_TASK_AREA_M2 = 1
+
+_NORMALISE_TASKS_SQL = (
+    Path(__file__).parent / "sql" / "normalise_split_tasks.sql"
+).read_text()
+
+
+async def normalise_split_tasks(
+    db: AsyncConnection,
+    tasks: dict,
+    features: list,
+    *,
+    drop_empty: bool = False,
+) -> list[dict]:
+    """Tidy split results into the task planner's shape, as its browser engine does.
+
+    Each task becomes one Polygon with only `task_id` (1, 2, 3...) and
+    `feature_count`. MultiPolygons are split up and slivers under 1 m² dropped.
+    A feature counts for the task that holds its middle point, so one on a border
+    is counted once. With `drop_empty`, tasks without features are removed.
+    """
+    async with db.cursor() as cur:
+        await cur.execute(
+            _NORMALISE_TASKS_SQL,
+            {
+                "tasks": json.dumps(tasks.get("features", [])),
+                "features": json.dumps(features),
+                "min_area": MIN_TASK_AREA_M2,
+            },
+        )
+        rows = await cur.fetchall()
+    if drop_empty:
+        rows = [row for row in rows if row[1] > 0]
+    return [
+        {
+            "type": "Feature",
+            "geometry": geometry,
+            "properties": {"task_id": i, "feature_count": count},
+        }
+        for i, (geometry, count) in enumerate(rows, start=1)
+    ]
 
 
 def _vertex_mean(coords: list) -> types.SimpleNamespace:

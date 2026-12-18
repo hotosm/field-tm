@@ -57,6 +57,16 @@ class UnprocessableError(ServiceError):
         super().__init__(message, code="unprocessable")
 
 
+class BusyError(ServiceError):
+    """The server is at capacity for this kind of work; try again shortly."""
+
+    status_code = status.HTTP_429_TOO_MANY_REQUESTS
+
+    def __init__(self, message: str):
+        """Initialize with message."""
+        super().__init__(message, code="busy")
+
+
 class NotFoundError(ServiceError):
     """Resource not found."""
 

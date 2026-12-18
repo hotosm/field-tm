@@ -966,3 +966,60 @@ def test_sql_literal_only_allows_numbers_and_booleans():
     assert _sql_literal("false") == "FALSE"
     with pytest.raises(ValueError):
         _sql_literal("1; DROP TABLE projects")
+
+
+def test_split_by_sql_closes_its_own_connection_when_the_split_fails(
+    monkeypatch, aoi_json
+):
+    """A failed split must not leave a connection open on the server."""
+    opened = []
+    real_create = AreaSplitter.splitBySQL.__globals__["create_connection"]
+
+    def recording_create(db):
+        conn = real_create(db)
+        opened.append(conn)
+        return conn
+
+    def boom(conn):
+        raise RuntimeError("split failed")
+
+    monkeypatch.setitem(
+        AreaSplitter.splitBySQL.__globals__, "create_connection", recording_create
+    )
+    monkeypatch.setitem(AreaSplitter.splitBySQL.__globals__, "create_tables", boom)
+
+    with pytest.raises(RuntimeError, match="split failed"):
+        split_by_sql(
+            aoi_json,
+            DB_URL,
+            osm_extract={"type": "FeatureCollection", "features": []},
+            algorithm=SplittingAlgorithm.AVG_BUILDING_VORONOI,
+            algorithm_params={"num_enumerators": 2, "num_buildings": 0},
+        )
+
+    assert len(opened) == 1
+    assert opened[0].closed
+
+
+def test_split_by_sql_keeps_a_connection_it_was_given_open_on_failure(
+    monkeypatch, aoi_json
+):
+    """A caller's own connection is not closed by the splitter."""
+    monkeypatch.setitem(
+        AreaSplitter.splitBySQL.__globals__,
+        "create_tables",
+        lambda conn: (_ for _ in ()).throw(RuntimeError("split failed")),
+    )
+    conn = psycopg.connect(DB_URL)
+    try:
+        with pytest.raises(RuntimeError, match="split failed"):
+            split_by_sql(
+                aoi_json,
+                conn,
+                osm_extract={"type": "FeatureCollection", "features": []},
+                algorithm=SplittingAlgorithm.AVG_BUILDING_VORONOI,
+                algorithm_params={"num_enumerators": 2, "num_buildings": 0},
+            )
+        assert not conn.closed
+    finally:
+        conn.close()
