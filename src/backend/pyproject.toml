@@ -30,7 +30,7 @@ dependencies = [
     "pydantic==2.13.5",
     "pydantic-settings==2.16.4",
     "geojson-pydantic==1.2.0",
-    "python-multipart==0.0.34",
+    "python-multipart==0.0.36",
     "psycopg[c,pool]==3.3.10",
     "cryptography==46.0.7",
     "pyxform==4.5.0",
@@ -65,7 +65,7 @@ debug = [
 ]
 docs = [
     "mkdocs==1.6.1",
-    "mkdocs-material==9.8.2",
+    "mkdocs-material==9.8.3",
     "mkdocstrings-python==2.0.11",
     "mkdocs-exclude==1.0.2",
     "python-dotenv==1.2.4",
