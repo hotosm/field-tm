@@ -18,7 +18,7 @@
     "@svelte-maplibre-gl/terradraw": "2.1.2",
     "maplibre-gl": "6.22.0",
     "straight-skeleton": "3.0.0",
-    "svelte-maplibre-gl": "2.4.0",
+    "svelte-maplibre-gl": "2.4.1",
     "terra-draw": "1.40.0",
     "terra-draw-maplibre-gl-adapter": "1.5.0"
   },
@@ -27,10 +27,10 @@
     "@tsconfig/svelte": "5.0.9",
     "@types/geojson": "7946.0.16",
     "@types/node": "24.19.5",
-    "svelte": "5.61.0",
-    "svelte-check": "4.8.0",
+    "svelte": "5.61.1",
+    "svelte-check": "4.8.1",
     "typescript": "6.0.3",
-    "vite": "8.4.2",
+    "vite": "8.4.4",
     "vitest": "5.1.2"
   },
   "packageManager": "pnpm@12.11.2"
