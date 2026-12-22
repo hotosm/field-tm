@@ -1,6 +1,7 @@
 import type { Feature, FeatureCollection, LineString, Polygon, Position } from "geojson";
 import { featurePoint, type Area } from "../geo";
 import { renumber, type Algorithm, type Task, type TaskGeometry } from "../taskPlan";
+import { AREA_TOO_LARGE } from "./errors";
 import { groupRoutes, type Segment } from "./routes";
 import { straightSkeleton } from "./skeleton";
 import {
@@ -284,8 +285,7 @@ async function routeSplit(db: Db, routeLength: number): Promise<Task[]> {
   return rows.map((r, i) => ({ type: "Feature", geometry: r.g, properties: { task_id: i + 1 } }));
 }
 
-export const AREA_TOO_LARGE =
-  "This area is too big and has too many features to create tasks for. Please explore other options.";
+export { AREA_TOO_LARGE };
 
 /** PGlite panics with these when a dense area exhausts its memory or error stack. */
 export const isEngineOverload = (e: unknown) =>

@@ -720,7 +720,26 @@ class AreaSplitter:
 
         # Get existing db engine, or create new one
         conn = create_connection(db)
+        try:
+            return self._split_sql_on_connection(
+                conn, algorithm, params, osm_extract, statement_timeout_ms
+            )
+        except BaseException:
+            # A failed or timed out split must not leave the connection open
+            # (idle in transaction) on the server. Only close what we opened.
+            if conn is not db:
+                conn.close()
+            raise
 
+    def _split_sql_on_connection(
+        self,
+        conn: Connection,
+        algorithm: SplittingAlgorithm,
+        params: dict,
+        osm_extract: Optional[dict],
+        statement_timeout_ms: Optional[int],
+    ) -> dict:
+        """Run the SQL split on an open connection (see splitBySQL)."""
         # Advisory lock acquired BEFORE lock_timeout so queueing isn't
         # capped by the short lock_timeout window; lock_timeout then
         # applies to the subsequent DDL.
