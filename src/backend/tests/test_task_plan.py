@@ -597,3 +597,45 @@ async def test_type_b_project_skips_form_and_data_steps(client, db, project):
     assert "Open tasks for download and sharing" in response.text
     assert "https://every-door.app" in response.text
     assert "qrcode-container" not in response.text
+
+
+async def test_download_task_plan_for_guest(client, db, project, login_as):
+    """Anyone can download a public project's plan, named after the project."""
+    await _set_project(
+        db, project.id, task_areas_geojson=json.dumps(_plan({"task_id": 1}))
+    )
+    await login_as(None)
+
+    response = await client.get(f"/projects/{project.id}/task-plan/download")
+
+    assert response.status_code == status.HTTP_200_OK
+    assert response.headers["content-type"].startswith("application/geo+json")
+    assert response.headers["content-disposition"].endswith('_tasks_plan.geojson"')
+    assert response.json()["features"][0]["properties"]["task_id"] == 1
+
+
+async def test_download_task_plan_without_tasks(client, db, project):
+    """A project with no tasks has nothing to download."""
+    await _set_project(db, project.id, task_areas_geojson=json.dumps({}))
+
+    response = await client.get(f"/projects/{project.id}/task-plan/download")
+
+    assert response.status_code == status.HTTP_404_NOT_FOUND
+
+
+async def test_download_task_plan_private_project_needs_role(
+    client, db, project, login_as
+):
+    """Private projects need login (401) and a project role (403)."""
+    await _set_project(
+        db,
+        project.id,
+        visibility="PRIVATE",
+        task_areas_geojson=json.dumps(_plan({"task_id": 1})),
+    )
+    url = f"/projects/{project.id}/task-plan/download"
+
+    await login_as(None)
+    assert (await client.get(url)).status_code == status.HTTP_401_UNAUTHORIZED
+    await login_as("mapper")
+    assert (await client.get(url)).status_code == status.HTTP_403_FORBIDDEN
