@@ -37,6 +37,18 @@ project.status == 'PUBLISHED' %}
     <a href="{{ planner_url('none') }}" target="_blank"
       >{{ _("Open tasks for download and sharing (GPX, GeoJSON, QR codes)") }} →</a
     >
+    {% endif %} {% if task_features %}
+    <div>
+      <wa-button
+        href="/projects/{{ project.id }}/task-plan/download"
+        variant="neutral"
+        appearance="outlined"
+        title="{{ _('Download all tasks and their assignments as a single GeoJSON file.') }}"
+      >
+        <wa-icon slot="start" name="download"></wa-icon>
+        {{ _("Download task plan") }}
+      </wa-button>
+    </div>
     {% endif %} {% if is_manager %}
     <div class="wa-cluster wa-gap-s">
       <wa-button

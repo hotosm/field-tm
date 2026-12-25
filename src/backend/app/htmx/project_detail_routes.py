@@ -390,14 +390,14 @@ async def project_qrcode_htmx(
         )
 
 
-def _safe_export_filename(project: DbProject) -> str:
-    """Build a safe filename stem for the exported GeoJSON download."""
+def _safe_export_filename(project: DbProject, kind: str = "export") -> str:
+    """Build a safe filename for a GeoJSON download, e.g. name_export.geojson."""
     raw_name = (project.project_name or f"project-{project.id}").strip()
     cleaned = "".join(
         c if c.isalnum() or c in ("-", "_", ".") else "_" for c in raw_name
     )
     cleaned = cleaned.strip("._-") or f"project-{project.id}"
-    return f"{cleaned}_export.geojson"
+    return f"{cleaned}_{kind}.geojson"
 
 
 @get(

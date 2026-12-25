@@ -103,6 +103,9 @@ Example (an app assigning teams to its tasks):
 
 - `GET /api/v1/projects/{id}/aoi` and `/task-plan`: anyone who can view the
   project.
+- `GET /projects/{id}/task-plan/download`: the same plan as a file named
+  `<project name>_tasks_plan.geojson`. The project page's "Download task plan"
+  button links here.
 - `GET /api/v1/projects/{id}/data-extract`: project managers only.
 - `PUT /api/v1/projects/{id}/task-plan`: project managers only. Accepts
   `Polygon`, `MultiPolygon`, `LineString` or `MultiLineString` tasks (at most 5000;

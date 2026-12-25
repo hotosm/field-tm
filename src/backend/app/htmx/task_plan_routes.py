@@ -13,11 +13,12 @@ from litestar.plugins.htmx import HTMXTemplate
 from litestar.response import Response
 from psycopg import AsyncConnection
 
-from app.auth.auth_deps import login_required
+from app.auth.auth_deps import get_optional_auth_user, login_required
 from app.auth.auth_schemas import ProjectUserDict
-from app.auth.roles import project_manager
+from app.auth.roles import project_manager, viewable_project
 from app.db.database import db_conn
 from app.db.enums import FieldMappingApp, ProjectStatus
+from app.db.models import DbProject
 from app.errors import ServiceError
 from app.i18n import _
 from app.projects.project_services import save_task_areas
@@ -28,6 +29,7 @@ from app.projects.task_sync import (
 )
 
 from .htmx_helpers import callout
+from .project_detail_routes import _safe_export_filename
 from .setup_steps.setup_step_responses import (
     html_error_response,
     hx_redirect_response,
@@ -40,6 +42,13 @@ _MANAGER = {
     "db": Provide(db_conn),
     "auth_user": Provide(login_required),
     "current_user": Provide(project_manager),
+}
+
+# Anyone who can view the project (everyone, for public projects).
+_VIEWER = {
+    "db": Provide(db_conn),
+    "auth_user": Provide(get_optional_auth_user),
+    "project": Provide(viewable_project),
 }
 
 
@@ -142,9 +151,27 @@ async def sync_task_plan(
     )
 
 
+@get(path="/projects/{project_id:int}/task-plan/download", dependencies=_VIEWER)
+async def download_task_plan(project_id: int, project: DbProject) -> Response:
+    """Download the task plan, with assignments, as <project>_tasks_plan.geojson."""
+    task_plan = project.task_areas_geojson
+    if not (task_plan or {}).get("features"):
+        return html_error_response(
+            _("This project has no tasks to download."), status.HTTP_404_NOT_FOUND
+        )
+    filename = _safe_export_filename(project, "tasks_plan")
+    return Response(
+        content=json.dumps(task_plan),
+        media_type="application/geo+json",
+        status_code=status.HTTP_200_OK,
+        headers={"Content-Disposition": f'attachment; filename="{filename}"'},
+    )
+
+
 ROUTE_HANDLERS = [
     upload_task_plan,
     use_whole_area,
     confirm_sync_task_plan,
     sync_task_plan,
+    download_task_plan,
 ]
