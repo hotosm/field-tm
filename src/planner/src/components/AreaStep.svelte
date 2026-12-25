@@ -3,8 +3,7 @@
   import type { Planner } from '../lib/planner.svelte';
   import type { Tool } from './MapView.svelte';
   import { areaM2, squareAround, toArea, type Area } from '../lib/geo';
-  import { aoiGeoJSON } from '../lib/exports';
-  import { download, readJsonFile } from '../lib/io/files';
+  import { readJsonFile } from '../lib/io/files';
   import { isTaskPlan, parse } from '../lib/taskPlan';
 
   let { planner, map, tool = $bindable(), onplan }: { planner: Planner; map?: Map; tool: Tool; onplan?: () => void } = $props();
@@ -50,7 +49,6 @@
   <p><strong>Area:</strong> {km2 < 1 ? `${Math.round(km2 * 100) / 100}` : Math.round(km2 * 10) / 10} km²</p>
   <div class="row">
     <wa-button size="s" appearance="outlined" disabled={planner.aoi.type !== 'Polygon'} onclick={() => (tool = 'edit')}>Edit shape</wa-button>
-    <wa-button size="s" appearance="outlined" onclick={() => planner.aoi && download('area.geojson', aoiGeoJSON(planner.aoi))}>Download area</wa-button>
     <wa-button size="s" variant="danger" appearance="outlined" onclick={() => planner.commit({ aoi: null, tasks: [] }, [])}>Clear</wa-button>
     <wa-button size="s" appearance="plain" onclick={() => (areaBeingReplaced = creating ? null : planner.aoi)}>{creating ? 'Keep this area' : 'Replace area'}</wa-button>
   </div>

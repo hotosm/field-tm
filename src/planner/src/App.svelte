@@ -16,7 +16,8 @@
   import { clearDraft, loadDraft, type Draft } from './lib/draft';
   import { aoiPopupOpen, nextAoiClick, type AoiClick } from './lib/aoiPopup';
   import { featurePoint, toArea, toFeatureCollection, type Area } from './lib/geo';
-  import { ApiError, credentialsFor, fetchJson } from './lib/io/files';
+  import { ApiError, credentialsFor, download, fetchJson } from './lib/io/files';
+  import { aoiGeoJSON } from './lib/exports';
   import { isAreaTask, parse, type Task } from './lib/taskPlan';
 
   const mode = parseMode(location.search, location.hash);
@@ -346,6 +347,21 @@
             ? { key: -aoiClick.n, at: aoiClick.at, content: aoiPopup }
             : null}
       />
+      {#if planner.aoi}
+        <wa-button
+          id="map-download-aoi"
+          class="map-download"
+          size="s"
+          appearance="outlined"
+          aria-label="Download AOI"
+          onclick={() => planner.aoi && download('area.geojson', aoiGeoJSON(planner.aoi))}
+        >
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 3v12m0 0-4-4m4 4 4-4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2" />
+          </svg>
+        </wa-button>
+        <wa-tooltip for="map-download-aoi" placement="right">Download the AOI as a GeoJSON file, for QGIS, JOSM or other tools</wa-tooltip>
+      {/if}
       {#if tool === 'edit'}
         <div class="floating row">
           <span>Drag points to reshape. Click a point to delete it.</span>

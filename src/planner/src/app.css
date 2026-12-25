@@ -113,6 +113,14 @@ main {
   transform: translateX(-50%);
   max-width: calc(100% - 1.5rem);
 }
+.map-download {
+  position: absolute;
+  top: var(--wa-space-s);
+  left: var(--wa-space-s);
+  background: var(--wa-color-surface-raised);
+  border-radius: var(--wa-border-radius-m);
+  box-shadow: var(--wa-shadow-m);
+}
 .overlay {
   left: var(--wa-space-xs);
   bottom: 2.5rem;
