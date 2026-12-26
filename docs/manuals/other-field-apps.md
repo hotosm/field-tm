@@ -102,7 +102,7 @@ covers their strengths; follow the official docs for details.
   mapping, evacuation routes, local knowledge). Only printing and uploading
   need internet.
 - **Output:** GeoJSON (the drawn areas) and GeoTIFF (the georeferenced
-  map), ready for QGIS or [uMap](https://umap.openstreetmap.fr).
+  map), ready for QGIS or [uMap](https://umap.hotosm.org).
 - **Docs:**
   [sketch-map-tool.heigit.org](https://sketch-map-tool.heigit.org), made
   by HeiGIT (Heidelberg University).
