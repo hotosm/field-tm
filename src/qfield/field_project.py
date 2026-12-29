@@ -311,7 +311,7 @@ def _add_plugin_event_layers(project, final_output_dir: Path, log: logging.Logge
     ``tasks_status`` / ``survey_status`` layers expose the latest status,
     joined as ``tasks_status_value`` / ``survey_status_value``.
     """
-    from qgis.core import QgsVectorLayer, QgsVectorLayerJoinInfo
+    from qgis.core import QgsMapLayer, QgsVectorLayer, QgsVectorLayerJoinInfo
     from qgis.PyQt.QtCore import QMetaType, QUrl, QUrlQuery
 
     # (events layer, id field, id type, status layer, target layer, target field)
@@ -342,6 +342,7 @@ def _add_plugin_event_layers(project, final_output_dir: Path, log: logging.Logge
         events_path = final_output_dir / f"{events_name}.gpkg"
         _create_events_gpkg(events_path, id_field, id_type)
         events_layer = QgsVectorLayer(str(events_path), events_name, "ogr")
+        events_layer.setFlags(QgsMapLayer.LayerFlag.Private)
         _add_layer_to_tree_end(project, events_layer)
 
         # The virtual layer resolves events_name from the project, so the
@@ -354,6 +355,7 @@ def _add_plugin_event_layers(project, final_output_dir: Path, log: logging.Logge
             status_name,
             "virtual",
         )
+        status_layer.setFlags(QgsMapLayer.LayerFlag.Private)
         _add_layer_to_tree_end(project, status_layer)
 
         join_info = QgsVectorLayerJoinInfo()
