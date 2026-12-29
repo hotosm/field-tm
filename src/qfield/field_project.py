@@ -395,6 +395,7 @@ def _add_task_layer_to_project(
         log.warning("Tasks GeoPackage is not a valid QGIS layer")
         return
 
+    task_layer.setReadOnly(True)
     # addToLegend=False then insertLayer is required in headless QGIS: the
     # addToLegend=True path silently fails to write a <layer-tree-layer> node
     # when the project was loaded from a QGZ without a live QgsMapCanvas.
@@ -438,6 +439,7 @@ def _add_project_area_layer(
         log.warning("Generated project-area GPKG is not a valid QGIS layer")
         return
 
+    layer.setReadOnly(True)
     registered = project.addMapLayer(layer, addToLegend=False)
     if not registered:
         log.warning("Failed to register project-area layer in project")
