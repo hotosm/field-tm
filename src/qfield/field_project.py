@@ -433,7 +433,7 @@ def _add_project_area_layer(
         log.warning("Failed to dissolve tasks into project-area: %s", exc)
         return
 
-    layer = QgsVectorLayer(str(project_area_gpkg), "project-area", "ogr")
+    layer = QgsVectorLayer(str(project_area_gpkg), "project area", "ogr")
     if not layer.isValid():
         log.warning("Generated project-area GPKG is not a valid QGIS layer")
         return
