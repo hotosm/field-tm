@@ -247,7 +247,8 @@ def _build_tasks_geojson(project: DbProject) -> dict:
                 "geometry": feature.get("geometry"),
                 "properties": {
                     "task_id": properties.get("task_id", task_id),
-                    "group": properties.get("assigned_group") or None,
+                    "assigned_group": properties.get("assigned_group") or None,
+                    "colour": properties.get("colour") or None,
                 },
             }
         )

@@ -5,7 +5,7 @@
       <rule key="{38dbf581-886f-4cc0-a938-d6e4dc522c4a}" symbol="0" filter="(&quot;tasks_status_value&quot; is null or &quot;tasks_status_value&quot; = 'available') and &quot;task_id&quot; != coalesce(@current_task_id, -1)" label="Available"/>
       <rule key="{9fe5bc8b-2918-4b61-9d3b-56b7f04f4844}" symbol="1" filter="&quot;tasks_status_value&quot; = 'in_progress' and &quot;task_id&quot; != coalesce(@current_task_id, -1)" label="In Progress"/>
       <rule key="{223921ca-5bea-41d2-9955-ee3c295a8d5c}" symbol="2" filter="&quot;tasks_status_value&quot; = 'completed' and &quot;task_id&quot; != coalesce(@current_task_id, -1)" label="Completed"/>
-      <rule key="{4d28ce70-0a98-4b2f-b5be-faa00c07bab2}" symbol="3" filter="&quot;group&quot; = @current_group and @current_group is not null and @current_group != ''" label="My Group"/>
+      <rule key="{4d28ce70-0a98-4b2f-b5be-faa00c07bab2}" symbol="3" filter="&quot;assigned_group&quot; = @current_group and @current_group is not null and @current_group != ''" label="My Group"/>
     </rules>
     <symbols>
       <symbol clip_to_extent="1" force_rhr="0" name="0" type="fill" is_animated="0" frame_rate="10" alpha="1">
