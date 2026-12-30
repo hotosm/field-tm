@@ -558,7 +558,7 @@ def _load_bundled_basemaps(project, styles_dir: Path, log: logging.Logger) -> No
 
 
 def _set_basemap_map_themes(project, log: logging.Logger) -> None:
-    """Define ``OpenStreetMap`` and ``Satellite`` map themes for basemap cycling.
+    """Define map themes for basemap cycling.
 
     Each theme records the currently-visible non-basemap layers plus exactly
     one of the two ``Background`` group children. The next-theme QField plugin
@@ -568,48 +568,40 @@ def _set_basemap_map_themes(project, log: logging.Logger) -> None:
     call this again after attaching the OpenAerialMap MBTiles, ensuring the
     orthophoto stays visible across both themes.
     """
-    from qgis.core import QgsMapThemeCollection
+    from qgis.core import QgsLayerTreeGroup, QgsLayerTreeModel, QgsMapThemeCollection
 
-    layers_by_name = {layer.name(): layer for layer in project.mapLayers().values()}
-    google_sat = layers_by_name.get("Google Satellite")
-    osm = layers_by_name.get("OpenStreetMap")
-    if google_sat is None or osm is None:
+    layer_tree_model = QgsLayerTreeModel(project.layerTreeRoot())
+    background_group = project.layerTreeRoot().findGroup("Background")
+    if not background_group:
         log.warning(
-            "Cannot create basemap map themes; Background group layers not found "
-            "(Google Satellite=%s, OpenStreetMap=%s)",
-            google_sat is not None,
-            osm is not None,
+            "Cannot create basemap map themes: Background group not found"
         )
         return
 
-    excluded_ids = {google_sat.id(), osm.id()}
-    base_records = []
-    for tree_layer in project.layerTreeRoot().findLayers():
-        layer = tree_layer.layer()
-        if layer is None or layer.id() in excluded_ids:
-            continue
-        if not tree_layer.isVisible():
-            continue
-        layer_record = QgsMapThemeCollection.MapThemeLayerRecord(layer)
-        layer_record.isVisible = True
-        base_records.append(layer_record)
+    background_layers = background_group.findLayers()
+    if not background_layers:
+        log.warning(
+            "Cannot create basemap map themes: Background group is empty"
+        )
+        return
 
-    themes = project.mapThemeCollection()
-    for theme_name, active_basemap_layer in (
-        ("OpenStreetMap", osm),
-        ("Satellite", google_sat),
-    ):
-        record = QgsMapThemeCollection.MapThemeRecord()
-        for r in base_records:
-            record.addLayerRecord(r)
-        active_record = QgsMapThemeCollection.MapThemeLayerRecord(active_basemap_layer)
-        active_record.isVisible = True
-        record.addLayerRecord(active_record)
-        if themes.hasMapTheme(theme_name):
-            themes.update(theme_name, record)
-        else:
-            themes.insert(theme_name, record)
-    log.info("Defined OpenStreetMap and Satellite map themes")
+    themes_collection = project.mapThemeCollection()
+    themes_collection.clear()
+    for theme_idx in range(0, len(background_layers)):
+        for layer_idx in range(0, len(background_layers)):
+            background_layers[layer_idx].setItemVisibilityChecked(layer_idx == theme_idx)
+
+        theme_name = background_layers[theme_idx].name()
+        theme_record = themes_collection.createThemeFromCurrentState(project.layerTreeRoot(), layer_tree_model)
+        themes_collection.insert(theme_name, theme_record)
+
+        log.info(
+            f"Created basemap map theme '{theme_name}'"
+        )
+
+    # Default to OpenStreetMap
+    if themes_collection.hasMapTheme("OpenStreetMap"):
+        themes_collection.applyTheme("OpenStreetMap", project.layerTreeRoot(), layer_tree_model)
 
 
 def _read_job_inputs(
