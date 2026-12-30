@@ -436,7 +436,6 @@ with your field mappers first:
    check may depend on the type of project.
 4. Connect the odk central to powerBI or any other data visualisation tool via Odata
    link to customise the charts and graphs as per your need.  
-   ![odk_image](image.png)
 
 To get more info about project management in odk collect  
 follow the guide [Here][5].
