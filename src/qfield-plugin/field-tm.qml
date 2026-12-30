@@ -22,7 +22,7 @@ Item {
 
   property var qfieldSettings: iface.findItemByObjectName("qfieldSettings")
   property ProjectInfo projectInfo: iface.findItemByObjectName("projectInfo")
-  
+
   property QFieldCloudConnection cloudConnection: iface.findItemByObjectName("cloudConnection")
   property QFieldCloudProjectsModel cloudProjectsModel: iface.findItemByObjectName("cloudProjectsModel")
 
@@ -36,7 +36,7 @@ Item {
 
   property var tasksLayer: qgisProject.mapLayersByName("tasks")[0];
   property var tasksEventsLayer: qgisProject.mapLayersByName("tasks_events")[0];
-  
+
   property var surveyLayer: qgisProject.mapLayersByName("survey")[0];
   property var surveyEventsLayer: qgisProject.mapLayersByName("survey_events")[0];
 
@@ -78,6 +78,13 @@ Item {
         topMargin: 20
       }
 
+      MouseArea {
+        anchors.fill: parent
+        onClicked: {
+          // Avoid tap falling through
+        }
+      }
+
       height: fieldTM.currentTask === undefined ? informationLayout.childrenRect.height + 48 : 0
       Behavior on height {
         id: informationBehavior
@@ -90,8 +97,8 @@ Item {
       }
 
       gradient: Gradient {
-        GradientStop { position: 0.0; color: Theme.darkTheme ? "#452727" : "#fdebef" }
-        GradientStop { position: 1.0; color: Theme.controlBackgroundColor }
+        GradientStop { position: 0.0; color: Theme.darkTheme ? "#BB452727" : "#BBfdebef" }
+        GradientStop { position: 1.0; color: Qt.rgba(Theme.controlBackgroundColor.r, Theme.controlBackgroundColor.g, Theme.controlBackgroundColor.b, 0.85) }
       }
 
       border.width: 1
@@ -125,9 +132,75 @@ Item {
           Layout.fillWidth: true
           visible: count > 1
 
-          onCurrentTextChanged: {
-            if (fieldTM.currentGroup !== currentText) {
-              fieldTM.currentGroup = currentText;
+          model: ListModel {
+            id: groupsModel
+            ListElement {
+              GroupName: ""
+              GroupColour: ""
+            }
+          }
+
+          popup.font: QfTheme.defaultFont
+          popup.topMargin: mainWindow.sceneTopMargin
+          popup.bottomMargin: mainWindow.sceneTopMargin
+
+          textRole: "GroupName"
+          valueRole: "GroupColour"
+
+          delegate: ItemDelegate {
+            width: groupComboBox.width
+            height: 36
+            leftPadding: 36
+            text: GroupName
+            font: QfTheme.defaultFont
+            highlighted: groupComboBox.highlightedIndex === index
+
+            Rectangle {
+              visible: GroupColour !== ""
+              anchors.left: parent.left
+              anchors.leftMargin: 10
+              anchors.verticalCenter: parent.verticalCenter
+              width: 18
+              height: 18
+              radius: 9
+
+              color: GroupColour
+            }
+          }
+
+          contentItem: MenuItem {
+            width: groupComboBox.width
+            height: 36
+            leftPadding: 36
+
+            text: groupComboBox.currentText
+            font: QfTheme.defaultFont
+
+            Rectangle {
+              visible: groupComboBox.currentValue !== ""
+              anchors.left: parent.left
+              anchors.leftMargin: 10
+              anchors.verticalCenter: parent.verticalCenter
+              width: 18
+              height: 18
+              radius: 9
+
+              color: groupComboBox.currentValue
+            }
+
+            onClicked: groupComboBox.popup.open()
+          }
+
+          onCurrentIndexChanged: {
+            let group = model.get(currentIndex).GroupName;
+            if (fieldTM.currentGroup !== group) {
+              fieldTM.currentGroup = group;
+              if (group !== "") {
+                taskIdComboBox.model = model.get(currentIndex).GroupTaskIds;
+              } else {
+                taskIdComboBox.model = taskIdsModel;
+              }
+              zoomToButton.click();
             }
           }
         }
@@ -140,9 +213,46 @@ Item {
 
           text: {
             if (fieldTM.reader) {
-              return qsTranslate("FieldTM", "Tap on an available task area on the map to view surveys.");
+              return qsTranslate("FieldTM", "Pick a task item or tap on its area to view surveys.");
             }
-            return qsTranslate("FieldTM", "Tap on an available task area on the map to start surveying.");
+            return qsTranslate("FieldTM", "Pick a task item or tap on its area to start surveying.");
+          }
+        }
+
+        QfComboBox {
+          id: taskIdComboBox
+
+          ListModel {
+            id: taskIdsModel
+            ListElement {
+              TaskId: 0
+              TaskName: ""
+            }
+          }
+
+          model: taskIdsModel
+
+          Layout.fillWidth: true
+          visible: count > 1
+
+          popup.font: QfTheme.defaultFont
+          popup.topMargin: mainWindow.sceneTopMargin
+          popup.bottomMargin: mainWindow.sceneTopMargin
+          font: QfTheme.defaultFont
+
+          textRole: "TaskName"
+          valueRole: "TaskId"
+
+          onCurrentValueChanged: {
+            if (currentValue != 0) {
+              let it = LayerUtils.createFeatureIteratorFromExpression(fieldTM.tasksLayer, '"task_id" = \'' + currentValue + '\'');
+              if (it.hasNext()) {
+                fieldTM.currentTask = it.next();
+                mainWindow.displayToast(qsTranslate("FieldTM", "Assigned task #%1").arg(fieldTM.currentTask.attribute("task_id")));
+                zoomToButton.click();
+              }
+              delete it;
+            }
           }
         }
 
@@ -312,12 +422,46 @@ Item {
           Layout.alignment: Qt.AlignVCenter
 
           onClicked: {
+            let extent = undefined;
             if (fieldTM.currentTask !== undefined) {
-              const rectangle = GeometryUtils.reprojectRectangle(GeometryUtils.boundingBox(fieldTM.currentTask.geometry), fieldTM.tasksLayer.crs, mapCanvas.mapSettings.destinationCrs);
-              mapCanvas.mapSettings.setExtent(rectangle, true);
-            } else {
-              mapCanvas.mapSettings.setCenterToLayer(fieldTM.tasksLayer, true);
+              extent = GeometryUtils.reprojectRectangle(GeometryUtils.boundingBox(fieldTM.currentTask.geometry), fieldTM.tasksLayer.crs, mapCanvas.mapSettings.destinationCrs);
+            } else if (fieldTM.currentGroup !== "") {
+              let it = LayerUtils.createFeatureIteratorFromExpression(fieldTM.tasksLayer, '"assigned_group" = \'' + fieldTM.currentGroup + '\'');
+              if (it.hasNext()) {
+                let xMin = Number.MAX_VALUE;
+                let xMax = -Number.MAX_VALUE;
+                let yMin = Number.MAX_VALUE;
+                let yMax = -Number.MAX_VALUE;
+                while (it.hasNext()) {
+                  const feature = it.next();
+                  if (feature.geometry.isNull) {
+                    continue;
+                  }
+                  const featureExtent = GeometryUtils.reprojectRectangle(GeometryUtils.boundingBox(feature.geometry), fieldTM.tasksLayer.crs, mapCanvas.mapSettings.destinationCrs);
+                  if (featureExtent.xMinimum < xMin) {
+                    xMin = featureExtent.xMinimum;
+                  }
+                  if (featureExtent.xMaximum > xMax) {
+                    xMax = featureExtent.xMaximum;
+                  }
+                  if (featureExtent.yMinimum < yMin) {
+                    yMin = featureExtent.yMinimum;
+                  }
+                  if (featureExtent.yMaximum > yMax) {
+                    yMax = featureExtent.yMaximum;
+                  }
+                }
+                const pMin = GeometryUtils.point(xMin, yMin);
+                const pMax = GeometryUtils.point(xMax, yMax);
+                extent = GeometryUtils.createRectangleFromPoints(pMin, pMax);
+                console.log(extent.asWktPolygon());
+              }
             }
+            if (extent === undefined) {
+              extent = GeometryUtils.reprojectRectangle(fieldTM.tasksLayer.extent(), fieldTM.tasksLayer.crs, mapCanvas.mapSettings.destinationCrs);
+            }
+            const scale = mapCanvas.mapSettings.computeScaleForExtent(extent, true);
+            mapCanvas.jumpTo(extent.center, scale, -1, true);
           }
         }
       }
@@ -386,7 +530,7 @@ Item {
       fieldTM.outdated = false;
     }
   }
-  
+
   function touchCurrentTask() {
     if (fieldTM.currentTask !== undefined && !fieldTM.reader) {
       let status = fieldTM.currentTask.attribute("tasks_status_value");
@@ -524,6 +668,7 @@ Item {
       projectInfo.saveVariable("current_task_id", -1);
       fieldTM.featureListForm.model.clear();
       tasksLayer.flags = tasksLayer.flags | 1;
+      taskIdComboBox.currentIndex = 0;
     }
 
     tasksLayer.triggerRepaint();
@@ -541,7 +686,7 @@ Item {
     const projectVariables = ExpressionContextUtils.projectVariables(qgisProject);
 
     // Single-task projects open straight into their only task.
-    let allTasksIt = LayerUtils.createFeatureIteratorFromExpression(fieldTM.tasksLayer, "1=1");
+    let allTasksIt = LayerUtils.createFeatureIterator(fieldTM.tasksLayer);
     let firstTask = allTasksIt.hasNext() ? allTasksIt.next() : null;
     let hasSecondTask = allTasksIt.hasNext();
     delete allTasksIt;
@@ -554,17 +699,59 @@ Item {
       if (it.hasNext()) {
         fieldTM.currentTask = it.next();
       }
+      delete it;
     }
     informationBehavior.enabled = true;
 
-    let groupNames = LayerUtils.uniqueValuesForVectorLayerFieldIndex(fieldTM.tasksLayer, fieldTM.tasksLayer.fields.indexOf("group"));
-    groupNames = groupNames.filter(name => name != "");
-    groupNames = [""].concat(groupNames);
-    groupNames.sort();
-    groupComboBox.model = groupNames;
-    if ("current_group" in projectVariables && groupNames.indexOf(projectVariables["current_group"]) > -1) {
+    let it = LayerUtils.createFeatureIterator(fieldTM.tasksLayer);
+    let taskIds = [];
+    let assignedGroupNames = [];
+    let assignedGroupColours = {}
+    let assignedGroupTaskIds = {}
+    while (it.hasNext()) {
+      let taskFeature = it.next();
+      const taskId = Number(taskFeature.attribute("task_id"));
+      taskIds.push(taskId);
+      const assignedGroupName = taskFeature.attribute("assigned_group");
+      if (assignedGroupName !== "") {
+        if (assignedGroupNames.indexOf(assignedGroupName) == -1) {
+          assignedGroupNames.push(assignedGroupName)
+          assignedGroupTaskIds[assignedGroupName] = [{"TaskId": 0, "TaskName": ""}];
+          assignedGroupColours[assignedGroupName] = taskFeature.attribute("colour");
+        }
+        assignedGroupTaskIds[assignedGroupName].push({"TaskId": taskId, "TaskName": qsTr("Task #%1").arg(taskId)});
+      }
+    }
+    delete it;
+
+    taskIds.sort((a, b) => { return a - b; });
+    for(const taskId of taskIds) {
+      taskIdsModel.append({"TaskId": taskId, "TaskName": qsTr("Task #%1").arg(taskId)});
+    }
+    assignedGroupNames.sort();
+    for(const assignedGroupName of assignedGroupNames) {
+      assignedGroupTaskIds[assignedGroupName].sort((a, b) => { return a.TaskId - b.TaskId; });
+      groupsModel.append({
+                           "GroupName":assignedGroupName,
+                           "GroupTaskIds": assignedGroupTaskIds[assignedGroupName],
+                           "GroupColour":assignedGroupColours[assignedGroupName]
+                         });
+    }
+
+    if ("current_group" in projectVariables && assignedGroupNames.indexOf(projectVariables["current_group"]) > -1) {
       fieldTM.currentGroup = projectVariables["current_group"];
-      groupComboBox.currentIndex = groupNames.indexOf(projectVariables["current_group"]);
+      groupComboBox.currentIndex = assignedGroupNames.indexOf(projectVariables["current_group"]) + 1;
+      taskIdComboBox.model = assignedGroupTaskIds[fieldTM.currentGroup];
+    } else {
+      taskIdComboBox.model = taskIdsModel;
+    }
+
+    if (fieldTM.currentTask !== undefined) {
+      const taskId = Number(fieldTM.currentTask.attribute("task_id"));
+      const taskIdx = taskIdComboBox.indexOfValue(taskId);
+      if (taskIdx > 0) {
+        taskIdComboBox.currentIndex = taskIdx;
+      }
     }
 
     const pointHandler = iface.findItemByObjectName("pointHandler");
@@ -596,6 +783,7 @@ Item {
                                    if (it.hasNext()) {
                                      fieldTM.currentTask = it.next();
                                      mainWindow.displayToast(qsTranslate("FieldTM", "Assigned task #%1").arg(fieldTM.currentTask.attribute("task_id")));
+                                     zoomToButton.click();
                                    }
                                    return true;
                                  });
