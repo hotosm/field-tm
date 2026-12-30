@@ -244,7 +244,7 @@ Item {
 
           onCurrentValueChanged: {
             if (currentValue != 0) {
-              let it = LayerUtils.createFeatureIteratorFromExpression(fieldTM.tasksLayer, '"task_id" = \'' + currentValue + '\'');
+              let it = QfLayerUtils.createFeatureIteratorFromExpression(fieldTM.tasksLayer, '"task_id" = \'' + currentValue + '\'');
               if (it.hasNext()) {
                 fieldTM.currentTask = it.next();
                 mainWindow.displayToast(qsTranslate("FieldTM", "Assigned task #%1").arg(fieldTM.currentTask.attribute("task_id")));
@@ -361,13 +361,13 @@ Item {
 
           onClicked: {
             if (fieldTM.currentTask !== undefined) {
-              let eventFeature = FeatureUtils.createFeature(fieldTM.tasksEventsLayer);
+              let eventFeature = QfFeatureUtils.createFeature(fieldTM.tasksEventsLayer);
               eventFeature.setAttribute("task_id", fieldTM.currentTask.attribute("task_id"));
               eventFeature.setAttribute("event_type", "status");
               eventFeature.setAttribute("event_value", "completed");
               eventFeature.setAttribute("user", fieldTM.currentUser);
               fieldTM.tasksEventsLayer.startEditing();
-              LayerUtils.addFeature(fieldTM.tasksEventsLayer, eventFeature);
+              QfLayerUtils.addFeature(fieldTM.tasksEventsLayer, eventFeature);
               fieldTM.tasksEventsLayer.commitChanges();
               pushToCloud();
 
@@ -423,9 +423,9 @@ Item {
           onClicked: {
             let extent = undefined;
             if (fieldTM.currentTask !== undefined) {
-              extent = GeometryUtils.reprojectRectangle(GeometryUtils.boundingBox(fieldTM.currentTask.geometry), fieldTM.tasksLayer.crs, mapCanvas.mapSettings.destinationCrs);
+              extent = QfGeometryUtils.reprojectRectangle(QfGeometryUtils.boundingBox(fieldTM.currentTask.geometry), fieldTM.tasksLayer.crs, mapCanvas.mapSettings.destinationCrs);
             } else if (fieldTM.currentGroup !== "") {
-              let it = LayerUtils.createFeatureIteratorFromExpression(fieldTM.tasksLayer, '"assigned_group" = \'' + fieldTM.currentGroup + '\'');
+              let it = QfLayerUtils.createFeatureIteratorFromExpression(fieldTM.tasksLayer, '"assigned_group" = \'' + fieldTM.currentGroup + '\'');
               if (it.hasNext()) {
                 let xMin = Number.MAX_VALUE;
                 let xMax = -Number.MAX_VALUE;
@@ -436,7 +436,7 @@ Item {
                   if (feature.geometry.isNull) {
                     continue;
                   }
-                  const featureExtent = GeometryUtils.reprojectRectangle(GeometryUtils.boundingBox(feature.geometry), fieldTM.tasksLayer.crs, mapCanvas.mapSettings.destinationCrs);
+                  const featureExtent = QfGeometryUtils.reprojectRectangle(QfGeometryUtils.boundingBox(feature.geometry), fieldTM.tasksLayer.crs, mapCanvas.mapSettings.destinationCrs);
                   if (featureExtent.xMinimum < xMin) {
                     xMin = featureExtent.xMinimum;
                   }
@@ -450,14 +450,14 @@ Item {
                     yMax = featureExtent.yMaximum;
                   }
                 }
-                const pMin = GeometryUtils.point(xMin, yMin);
-                const pMax = GeometryUtils.point(xMax, yMax);
-                extent = GeometryUtils.createRectangleFromPoints(pMin, pMax);
+                const pMin = QfGeometryUtils.point(xMin, yMin);
+                const pMax = QfGeometryUtils.point(xMax, yMax);
+                extent = QfGeometryUtils.createRectangleFromPoints(pMin, pMax);
                 console.log(extent.asWktPolygon());
               }
             }
             if (extent === undefined) {
-              extent = GeometryUtils.reprojectRectangle(fieldTM.tasksLayer.extent(), fieldTM.tasksLayer.crs, mapCanvas.mapSettings.destinationCrs);
+              extent = QfGeometryUtils.reprojectRectangle(fieldTM.tasksLayer.extent(), fieldTM.tasksLayer.crs, mapCanvas.mapSettings.destinationCrs);
             }
             const scale = mapCanvas.mapSettings.computeScaleForExtent(extent, true);
             mapCanvas.jumpTo(extent.center, scale, -1, true);
@@ -534,13 +534,13 @@ Item {
     if (fieldTM.currentTask !== undefined && !fieldTM.reader) {
       let status = fieldTM.currentTask.attribute("tasks_status_value");
       if (status === undefined || status === "") {
-        let eventFeature = FeatureUtils.createFeature(fieldTM.tasksEventsLayer);
+        let eventFeature = QfFeatureUtils.createFeature(fieldTM.tasksEventsLayer);
         eventFeature.setAttribute("task_id", fieldTM.currentTask.attribute("task_id"));
         eventFeature.setAttribute("event_type", "status");
         eventFeature.setAttribute("event_value", "in_progress");
         eventFeature.setAttribute("user", fieldTM.currentUser);
         fieldTM.tasksEventsLayer.startEditing();
-        LayerUtils.addFeature(fieldTM.tasksEventsLayer, eventFeature);
+        QfLayerUtils.addFeature(fieldTM.tasksEventsLayer, eventFeature);
         fieldTM.tasksEventsLayer.commitChanges();
         pushToCloud();
 
@@ -551,13 +551,13 @@ Item {
 
   function touchSurveyFeature(surveyFeature) {
     if (surveyFeature !== undefined && !fieldTM.reader) {
-      let eventFeature = FeatureUtils.createFeature(fieldTM.surveyEventsLayer);
+      let eventFeature = QfFeatureUtils.createFeature(fieldTM.surveyEventsLayer);
       eventFeature.setAttribute("survey_uuid", surveyFeature.attribute("uuid"));
       eventFeature.setAttribute("event_type", "status");
       eventFeature.setAttribute("event_value", "mapped");
       eventFeature.setAttribute("user", fieldTM.currentUser);
       fieldTM.surveyEventsLayer.startEditing();
-      LayerUtils.addFeature(fieldTM.surveyEventsLayer, eventFeature);
+      QfLayerUtils.addFeature(fieldTM.surveyEventsLayer, eventFeature);
       fieldTM.surveyEventsLayer.commitChanges();
     }
   }
@@ -649,7 +649,7 @@ Item {
   }
 
   onCurrentGroupChanged: {
-    ExpressionContextUtils.setProjectVariable(qgisProject ,"current_group", currentGroup);
+    QfExpressionContextUtils.setProjectVariable(qgisProject ,"current_group", currentGroup);
     projectInfo.saveVariable("current_group", currentGroup);
 
     tasksLayer.triggerRepaint();
@@ -657,13 +657,13 @@ Item {
 
   onCurrentTaskChanged: {
     if (currentTask != undefined) {
-      ExpressionContextUtils.setProjectVariable(qgisProject ,"current_task_id", currentTask.attribute("task_id"));
+      QfExpressionContextUtils.setProjectVariable(qgisProject ,"current_task_id", currentTask.attribute("task_id"));
       projectInfo.saveVariable("current_task_id", currentTask.attribute("task_id"));
       // Hide tasks from identify while inside a task so taps land on buildings
       // without a disambiguation popup. Bit 0 = QgsMapLayer::Identifiable.
       tasksLayer.flags = tasksLayer.flags & ~1;
     } else {
-      ExpressionContextUtils.setProjectVariable(qgisProject ,"current_task_id", -1);
+      QfExpressionContextUtils.setProjectVariable(qgisProject ,"current_task_id", -1);
       projectInfo.saveVariable("current_task_id", -1);
       fieldTM.featureListForm.model.clear();
       tasksLayer.flags = tasksLayer.flags | 1;
@@ -682,10 +682,10 @@ Item {
     fieldTM.reader = cloudProjectsModel.currentProject && cloudProjectsModel.currentProject.userRole === "reader";
     fieldTM.currentTask = undefined;
 
-    const projectVariables = ExpressionContextUtils.projectVariables(qgisProject);
+    const projectVariables = QfExpressionContextUtils.projectVariables(qgisProject);
 
     // Single-task projects open straight into their only task.
-    let allTasksIt = LayerUtils.createFeatureIterator(fieldTM.tasksLayer);
+    let allTasksIt = QfLayerUtils.createFeatureIterator(fieldTM.tasksLayer);
     let firstTask = allTasksIt.hasNext() ? allTasksIt.next() : null;
     let hasSecondTask = allTasksIt.hasNext();
     delete allTasksIt;
@@ -694,7 +694,7 @@ Item {
     if (fieldTM.singleTaskMode) {
       fieldTM.currentTask = firstTask;
     } else if ("current_task_id" in projectVariables && projectVariables["current_task_id"] !== -1) {
-      let it = LayerUtils.createFeatureIteratorFromExpression(fieldTM.tasksLayer, '"task_id" = ' + projectVariables["current_task_id"]);
+      let it = QfLayerUtils.createFeatureIteratorFromExpression(fieldTM.tasksLayer, '"task_id" = ' + projectVariables["current_task_id"]);
       if (it.hasNext()) {
         fieldTM.currentTask = it.next();
       }
@@ -702,7 +702,7 @@ Item {
     }
     informationBehavior.enabled = true;
 
-    let it = LayerUtils.createFeatureIterator(fieldTM.tasksLayer);
+    let it = QfLayerUtils.createFeatureIterator(fieldTM.tasksLayer);
     let taskIds = [];
     let assignedGroupNames = [];
     let assignedGroupColours = {}
@@ -759,11 +759,11 @@ Item {
                                      if (interactionType === "clicked") {
                                        const tl = fieldTM.mapCanvas.mapSettings.screenToCoordinate(Qt.point(point.x - 4, point.y - 4));
                                        const br = fieldTM.mapCanvas.mapSettings.screenToCoordinate(Qt.point(point.x + 4, point.y + 4));
-                                       const rectangle = GeometryUtils.reprojectRectangle(GeometryUtils.createRectangleFromPoints(tl, br), fieldTM.mapCanvas.mapSettings.destinationCrs, fieldTM.surveyLayer.crs);
-                                       let it = LayerUtils.createFeatureIteratorFromRectangle(fieldTM.surveyLayer, rectangle);
+                                       const rectangle = QfGeometryUtils.reprojectRectangle(QfGeometryUtils.createRectangleFromPoints(tl, br), fieldTM.mapCanvas.mapSettings.destinationCrs, fieldTM.surveyLayer.crs);
+                                       let it = QfLayerUtils.createFeatureIteratorFromRectangle(fieldTM.surveyLayer, rectangle);
                                        while (it.hasNext()) {
                                          const feature = it.next();
-                                         if (GeometryUtils.geometryWithin(feature.geometry, fieldTM.currentTask.geometry) || GeometryUtils.geometryOverlaps(feature.geometry, fieldTM.currentTask.geometry)) {
+                                         if (QfGeometryUtils.geometryWithin(feature.geometry, fieldTM.currentTask.geometry) || QfGeometryUtils.geometryOverlaps(feature.geometry, fieldTM.currentTask.geometry)) {
                                            delete it;
                                            return false;
                                          }
@@ -776,9 +776,9 @@ Item {
 
                                    const tl = mapCanvas.mapSettings.screenToCoordinate(Qt.point(point.x - 4, point.y - 4));
                                    const br = mapCanvas.mapSettings.screenToCoordinate(Qt.point(point.x + 4, point.y + 4));
-                                   const rectangle = GeometryUtils.reprojectRectangle(GeometryUtils.createRectangleFromPoints(tl, br), mapCanvas.mapSettings.destinationCrs, fieldTM.tasksLayer.crs);
+                                   const rectangle = QfGeometryUtils.reprojectRectangle(QfGeometryUtils.createRectangleFromPoints(tl, br), mapCanvas.mapSettings.destinationCrs, fieldTM.tasksLayer.crs);
 
-                                   let it = LayerUtils.createFeatureIteratorFromRectangle(fieldTM.tasksLayer, rectangle);
+                                   let it = QfLayerUtils.createFeatureIteratorFromRectangle(fieldTM.tasksLayer, rectangle);
                                    if (it.hasNext()) {
                                      fieldTM.currentTask = it.next();
                                      mainWindow.displayToast(qsTranslate("FieldTM", "Assigned task #%1").arg(fieldTM.currentTask.attribute("task_id")));
