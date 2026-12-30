@@ -56,7 +56,7 @@ For backend-only local development, also install `uv`.
 ## Kubernetes
 
 Deployment via Kubernetes is also supported using the Helm chart.
-See [`chart/README.md`](chart/README.md) for details.
+See [`chart/README.md`](https://github.com/hotosm/field-tm/blob/dev/chart/README.md) for details.
 
 ## Important notes
 
