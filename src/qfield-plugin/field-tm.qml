@@ -8,7 +8,6 @@ import QtQuick.Shapes
 
 import org.qfield
 import org.qgis
-import Theme
 
 Item {
   id: fieldTM
@@ -97,12 +96,12 @@ Item {
       }
 
       gradient: Gradient {
-        GradientStop { position: 0.0; color: Theme.darkTheme ? "#BB452727" : "#BBfdebef" }
-        GradientStop { position: 1.0; color: Qt.rgba(Theme.controlBackgroundColor.r, Theme.controlBackgroundColor.g, Theme.controlBackgroundColor.b, 0.85) }
+        GradientStop { position: 0.0; color: QfTheme.darkTheme ? "#BB452727" : "#BBfdebef" }
+        GradientStop { position: 1.0; color: Qt.rgba(QfTheme.controlBackgroundColor.r, QfTheme.controlBackgroundColor.g, QfTheme.controlBackgroundColor.b, 0.85) }
       }
 
       border.width: 1
-      border.color: Theme.darkTheme ? "#452727" : "#fdebef"
+      border.color: QfTheme.darkTheme ? "#452727" : "#fdebef"
       radius: 12
       clip: true
 
@@ -120,8 +119,8 @@ Item {
         Text {
           Layout.fillWidth: true
           Layout.preferredHeight: text !== "" ? contentHeight : 0
-          font: Theme.tipFont
-          color: Theme.mainTextColor
+          font: QfTheme.tipFont
+          color: QfTheme.mainTextColor
           wrapMode: Text.WordWrap
 
           text: groupComboBox.count > 0 ? qsTranslate("FieldTM", "Pick your group to focus on a subset of tasks.") : ""
@@ -207,8 +206,8 @@ Item {
 
         Text {
           Layout.fillWidth: true
-          font: Theme.tipFont
-          color: Theme.mainTextColor
+          font: QfTheme.tipFont
+          color: QfTheme.mainTextColor
           wrapMode: Text.WordWrap
 
           text: {
@@ -259,8 +258,8 @@ Item {
         Text {
           Layout.fillWidth: true
           Layout.preferredHeight: text !== "" ? contentHeight : 0
-          font: Theme.tipFont
-          color: Theme.warningColor
+          font: QfTheme.tipFont
+          color: QfTheme.warningColor
           wrapMode: Text.WordWrap
 
           text: {
@@ -281,7 +280,7 @@ Item {
       }
       height: 48
       radius: 24
-      color: Theme.toolButtonBackgroundColor
+      color: QfTheme.toolButtonBackgroundColor
 
       Item {
         anchors.centerIn: parent
@@ -322,7 +321,7 @@ Item {
           id: releaseButton
           round: true
 
-          iconSource: fieldTM.currentTask !== undefined ? Theme.getThemeVectorIcon("ic_arrow_left_white_24dp") : Theme.getThemeVectorIcon("refresh_24dp")
+          iconSource: fieldTM.currentTask !== undefined ? QfTheme.getThemeVectorIcon("ic_arrow_left_white_24dp") : QfTheme.getThemeVectorIcon("refresh_24dp")
           iconColor: "#000000"
           bgcolor: "#ffffff"
           padding: 0
@@ -350,7 +349,7 @@ Item {
           id: completeButton
           round: true
 
-          iconSource: Theme.getThemeVectorIcon("ic_check_white_24dp")
+          iconSource: QfTheme.getThemeVectorIcon("ic_check_white_24dp")
           iconColor: "#000000"
           bgcolor: "#ffffff"
           padding: 0
@@ -390,7 +389,7 @@ Item {
           id: openFeaturesButton
           round: true
 
-          iconSource: Theme.getThemeVectorIcon("ic_list_black_24dp")
+          iconSource: QfTheme.getThemeVectorIcon("ic_list_black_24dp")
           iconColor: "#000000"
           bgcolor: "#ffffff"
           padding: 0
@@ -411,7 +410,7 @@ Item {
           id: zoomToButton
           round: true
 
-          iconSource: Theme.getThemeVectorIcon("zoom_out_map_24dp")
+          iconSource: QfTheme.getThemeVectorIcon("zoom_out_map_24dp")
           iconColor: "#000000"
           bgcolor: "#ffffff"
           padding: 0
