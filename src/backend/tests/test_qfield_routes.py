@@ -134,8 +134,8 @@ def test_build_tasks_geojson_maps_assigned_group_to_group():
 
     first, second = (f["properties"] for f in _build_tasks_geojson(project)["features"])
 
-    assert first == {"task_id": 3, "group": "team-a"}
-    assert second == {"task_id": 1, "group": None}
+    assert first == {"task_id": 3, "assigned_group": "team-a", "colour": "#d63f3f"}
+    assert second == {"task_id": 1, "assigned_group": None, "colour": None}
 
 
 def test_build_tasks_geojson_restamps_duplicate_and_invalid_ids():
