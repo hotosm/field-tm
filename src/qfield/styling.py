@@ -77,15 +77,36 @@ def apply_styles_from_dir(project, styles_dir: Path, log: logging.Logger) -> set
 
     Returns the set of layer names that were successfully styled.
     """
+    from qgis.core import Qgis
+
     styled: set[str] = set()
     if not styles_dir.is_dir():
         return styled
 
     for qml_path in sorted(styles_dir.glob("*.qml")):
-        layer_name = qml_path.stem
+        qml_stem = qml_path.stem.replace('_', ' ')
+        layer_name = ""
+        layer_geometry_type = None
+        if qml_stem.endswith("-point"):
+            layer_geometry_type = Qgis.GeometryType.Point
+            layer_name = qml_stem[:-6]
+        elif qml_stem.endswith("-line"):
+            layer_geometry_type = Qgis.GeometryType.Line
+            layer_name = qml_stem[:-5]
+        elif qml_stem.endswith("-polygon"):
+            layer_geometry_type = Qgis.GeometryType.Polygon
+            layer_name = qml_stem[:-8]
+        else:
+            layer_name = qml_stem
         layers = project.mapLayersByName(layer_name)
         if not layers:
             log.debug("No layer named %s in project, skipping style %s", layer_name, qml_path.name)
+            continue
+        if (
+            layer_geometry_type
+            and layers[0].geometryType() != layer_geometry_type
+        ):
+            log.debug("Layer named %s in project does not match geometry type, skipping style %s", layer_name, qml_path.name)
             continue
         if apply_named_style(layers[0], qml_path, log):
             styled.add(layer_name)
