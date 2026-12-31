@@ -123,7 +123,7 @@ Item {
           color: QfTheme.mainTextColor
           wrapMode: Text.WordWrap
 
-          text: groupComboBox.count > 0 ? qsTranslate("FieldTM", "Pick your group to focus on a subset of tasks.") : ""
+          text: groupComboBox.count > 1 ? qsTranslate("FieldTM", "Pick your group to focus on a subset of tasks.") : ""
         }
 
         QfComboBox {
@@ -712,7 +712,7 @@ Item {
       const taskId = Number(taskFeature.attribute("task_id"));
       taskIds.push(taskId);
       const assignedGroupName = taskFeature.attribute("assigned_group");
-      if (assignedGroupName !== "") {
+      if (assignedGroupName != undefined && assignedGroupName != "") {
         if (assignedGroupNames.indexOf(assignedGroupName) == -1) {
           assignedGroupNames.push(assignedGroupName)
           assignedGroupTaskIds[assignedGroupName] = [{"TaskId": 0, "TaskName": ""}];
