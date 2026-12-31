@@ -756,11 +756,12 @@ Item {
     const pointHandler = iface.findItemByObjectName("pointHandler");
     pointHandler.registerHandler("fieldTM", (point, type, interactionType) => {
                                    if (fieldTM.currentTask != undefined) {
-                                     if (interactionType === "clicked") {
+                                     if (interactionType === "clicked" || interactionType === "pressedAndHold") {
                                        const tl = fieldTM.mapCanvas.mapSettings.screenToCoordinate(Qt.point(point.x - 4, point.y - 4));
                                        const br = fieldTM.mapCanvas.mapSettings.screenToCoordinate(Qt.point(point.x + 4, point.y + 4));
                                        const rectangle = QfGeometryUtils.reprojectRectangle(QfGeometryUtils.createRectangleFromPoints(tl, br), fieldTM.mapCanvas.mapSettings.destinationCrs, fieldTM.surveyLayer.crs);
                                        let it = QfLayerUtils.createFeatureIteratorFromRectangle(fieldTM.surveyLayer, rectangle);
+                                       const hasFeature = it.hasNext();
                                        while (it.hasNext()) {
                                          const feature = it.next();
                                          if (QfGeometryUtils.geometryWithin(feature.geometry, fieldTM.currentTask.geometry) || QfGeometryUtils.geometryOverlaps(feature.geometry, fieldTM.currentTask.geometry)) {
@@ -769,7 +770,10 @@ Item {
                                          }
                                        }
                                        delete it;
-                                       return true;
+                                       if (hasFeature) {
+                                         mainWindow.displayToast(qsTranslate("FieldTM", "Feature(s) are outside of the current task"));
+                                         return true;
+                                       }
                                      }
                                      return false;
                                    }
