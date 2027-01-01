@@ -638,7 +638,7 @@ services:
 
   s3-init:
     profiles: ["qfield"]
-    image: docker.io/amazon/aws-cli:2.43.7
+    image: docker.io/amazon/aws-cli:2.44.9
     depends_on:
       s3:
         condition: service_healthy
