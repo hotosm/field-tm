@@ -311,7 +311,7 @@ def _add_plugin_event_layers(project, final_output_dir: Path, log: logging.Logge
     ``tasks_status`` / ``survey_status`` layers expose the latest status,
     joined as ``tasks_status_value`` / ``survey_status_value``.
     """
-    from qgis.core import QgsVectorLayer, QgsVectorLayerJoinInfo
+    from qgis.core import QgsMapLayer, QgsVectorLayer, QgsVectorLayerJoinInfo
     from qgis.PyQt.QtCore import QMetaType, QUrl, QUrlQuery
 
     # (events layer, id field, id type, status layer, target layer, target field)
@@ -342,6 +342,7 @@ def _add_plugin_event_layers(project, final_output_dir: Path, log: logging.Logge
         events_path = final_output_dir / f"{events_name}.gpkg"
         _create_events_gpkg(events_path, id_field, id_type)
         events_layer = QgsVectorLayer(str(events_path), events_name, "ogr")
+        events_layer.setFlags(QgsMapLayer.LayerFlag.Private)
         _add_layer_to_tree_end(project, events_layer)
 
         # The virtual layer resolves events_name from the project, so the
@@ -354,6 +355,7 @@ def _add_plugin_event_layers(project, final_output_dir: Path, log: logging.Logge
             status_name,
             "virtual",
         )
+        status_layer.setFlags(QgsMapLayer.LayerFlag.Private)
         _add_layer_to_tree_end(project, status_layer)
 
         join_info = QgsVectorLayerJoinInfo()
@@ -393,6 +395,7 @@ def _add_task_layer_to_project(
         log.warning("Tasks GeoPackage is not a valid QGIS layer")
         return
 
+    task_layer.setReadOnly(True)
     # addToLegend=False then insertLayer is required in headless QGIS: the
     # addToLegend=True path silently fails to write a <layer-tree-layer> node
     # when the project was loaded from a QGZ without a live QgsMapCanvas.
@@ -431,11 +434,12 @@ def _add_project_area_layer(
         log.warning("Failed to dissolve tasks into project-area: %s", exc)
         return
 
-    layer = QgsVectorLayer(str(project_area_gpkg), "project-area", "ogr")
+    layer = QgsVectorLayer(str(project_area_gpkg), "project area", "ogr")
     if not layer.isValid():
         log.warning("Generated project-area GPKG is not a valid QGIS layer")
         return
 
+    layer.setReadOnly(True)
     registered = project.addMapLayer(layer, addToLegend=False)
     if not registered:
         log.warning("Failed to register project-area layer in project")

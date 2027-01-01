@@ -82,7 +82,7 @@ def apply_styles_from_dir(project, styles_dir: Path, log: logging.Logger) -> set
         return styled
 
     for qml_path in sorted(styles_dir.glob("*.qml")):
-        layer_name = qml_path.stem
+        layer_name = qml_path.stem.replace('_', ' ')
         layers = project.mapLayersByName(layer_name)
         if not layers:
             log.debug("No layer named %s in project, skipping style %s", layer_name, qml_path.name)

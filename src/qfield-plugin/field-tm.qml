@@ -557,7 +557,7 @@ Item {
     }
     informationBehavior.enabled = true;
 
-    let groupNames = LayerUtils.uniqueValuesForVectorLayerFieldIndex(fieldTM.tasksLayer, fieldTM.tasksLayer.fields.indexOf("group"));
+    let groupNames = LayerUtils.uniqueValuesForVectorLayerFieldIndex(fieldTM.tasksLayer, fieldTM.tasksLayer.fields.indexOf("assigned_group"));
     groupNames = groupNames.filter(name => name != "");
     groupNames = [""].concat(groupNames);
     groupNames.sort();
