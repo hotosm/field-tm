@@ -26,10 +26,11 @@ Item {
   // ── Toolbar button ──
   QfToolButton {
     id: nextThemeBtn
+    visible: qgisProject.mapThemeCollection.mapThemes.length > 1
     round: true
     iconSource: Qt.resolvedUrl("basemap.svg")
-    iconColor: "#4CAF50"
-    bgcolor: "#FFFFFF"
+    iconColor: QfTheme.toolButtonColor
+    bgcolor: QfTheme.toolButtonBackgroundColor
     onClicked: plugin.cycleTheme()
   }
 
