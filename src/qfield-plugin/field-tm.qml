@@ -8,7 +8,6 @@ import QtQuick.Shapes
 
 import org.qfield
 import org.qgis
-import Theme
 
 Item {
   id: fieldTM
@@ -22,7 +21,7 @@ Item {
 
   property var qfieldSettings: iface.findItemByObjectName("qfieldSettings")
   property ProjectInfo projectInfo: iface.findItemByObjectName("projectInfo")
-  
+
   property QFieldCloudConnection cloudConnection: iface.findItemByObjectName("cloudConnection")
   property QFieldCloudProjectsModel cloudProjectsModel: iface.findItemByObjectName("cloudProjectsModel")
 
@@ -36,7 +35,7 @@ Item {
 
   property var tasksLayer: qgisProject.mapLayersByName("tasks")[0];
   property var tasksEventsLayer: qgisProject.mapLayersByName("tasks_events")[0];
-  
+
   property var surveyLayer: qgisProject.mapLayersByName("survey")[0];
   property var surveyEventsLayer: qgisProject.mapLayersByName("survey_events")[0];
 
@@ -78,6 +77,13 @@ Item {
         topMargin: 20
       }
 
+      MouseArea {
+        anchors.fill: parent
+        onClicked: {
+          // Avoid tap falling through
+        }
+      }
+
       height: fieldTM.currentTask === undefined ? informationLayout.childrenRect.height + 48 : 0
       Behavior on height {
         id: informationBehavior
@@ -90,12 +96,12 @@ Item {
       }
 
       gradient: Gradient {
-        GradientStop { position: 0.0; color: Theme.darkTheme ? "#452727" : "#fdebef" }
-        GradientStop { position: 1.0; color: Theme.controlBackgroundColor }
+        GradientStop { position: 0.0; color: QfTheme.darkTheme ? "#BB452727" : "#BBfdebef" }
+        GradientStop { position: 1.0; color: Qt.rgba(QfTheme.controlBackgroundColor.r, QfTheme.controlBackgroundColor.g, QfTheme.controlBackgroundColor.b, 0.85) }
       }
 
       border.width: 1
-      border.color: Theme.darkTheme ? "#452727" : "#fdebef"
+      border.color: QfTheme.darkTheme ? "#452727" : "#fdebef"
       radius: 12
       clip: true
 
@@ -113,11 +119,11 @@ Item {
         Text {
           Layout.fillWidth: true
           Layout.preferredHeight: text !== "" ? contentHeight : 0
-          font: Theme.tipFont
-          color: Theme.mainTextColor
+          font: QfTheme.tipFont
+          color: QfTheme.mainTextColor
           wrapMode: Text.WordWrap
 
-          text: groupComboBox.count > 0 ? qsTranslate("FieldTM", "Pick your group to focus on a subset of tasks.") : ""
+          text: groupComboBox.count > 1 ? qsTranslate("FieldTM", "Pick your group to focus on a subset of tasks.") : ""
         }
 
         QfComboBox {
@@ -125,32 +131,135 @@ Item {
           Layout.fillWidth: true
           visible: count > 1
 
-          onCurrentTextChanged: {
-            if (fieldTM.currentGroup !== currentText) {
-              fieldTM.currentGroup = currentText;
+          model: ListModel {
+            id: groupsModel
+            ListElement {
+              GroupName: ""
+              GroupColour: ""
+            }
+          }
+
+          popup.font: QfTheme.defaultFont
+          popup.topMargin: mainWindow.sceneTopMargin
+          popup.bottomMargin: mainWindow.sceneTopMargin
+
+          textRole: "GroupName"
+          valueRole: "GroupColour"
+
+          delegate: ItemDelegate {
+            width: groupComboBox.width
+            height: 36
+            leftPadding: 36
+            text: GroupName
+            font: QfTheme.defaultFont
+            highlighted: groupComboBox.highlightedIndex === index
+
+            Rectangle {
+              visible: GroupColour !== ""
+              anchors.left: parent.left
+              anchors.leftMargin: 10
+              anchors.verticalCenter: parent.verticalCenter
+              width: 18
+              height: 18
+              radius: 9
+
+              color: GroupColour
+            }
+          }
+
+          contentItem: MenuItem {
+            width: groupComboBox.width
+            height: 36
+            leftPadding: 36
+
+            text: groupComboBox.currentText
+            font: QfTheme.defaultFont
+
+            Rectangle {
+              visible: groupComboBox.currentValue !== ""
+              anchors.left: parent.left
+              anchors.leftMargin: 10
+              anchors.verticalCenter: parent.verticalCenter
+              width: 18
+              height: 18
+              radius: 9
+
+              color: groupComboBox.currentValue
+            }
+
+            onClicked: groupComboBox.popup.open()
+          }
+
+          onCurrentIndexChanged: {
+            let group = model.get(currentIndex).GroupName;
+            if (fieldTM.currentGroup !== group) {
+              fieldTM.currentGroup = group;
+              if (group !== "") {
+                taskIdComboBox.model = model.get(currentIndex).GroupTaskIds;
+              } else {
+                taskIdComboBox.model = taskIdsModel;
+              }
+              zoomToButton.click();
             }
           }
         }
 
         Text {
           Layout.fillWidth: true
-          font: Theme.tipFont
-          color: Theme.mainTextColor
+          font: QfTheme.tipFont
+          color: QfTheme.mainTextColor
           wrapMode: Text.WordWrap
 
           text: {
             if (fieldTM.reader) {
-              return qsTranslate("FieldTM", "Tap on an available task area on the map to view surveys.");
+              return qsTranslate("FieldTM", "Pick a task item or tap on its area to view surveys.");
             }
-            return qsTranslate("FieldTM", "Tap on an available task area on the map to start surveying.");
+            return qsTranslate("FieldTM", "Pick a task item or tap on its area to start surveying.");
+          }
+        }
+
+        QfComboBox {
+          id: taskIdComboBox
+
+          ListModel {
+            id: taskIdsModel
+            ListElement {
+              TaskId: 0
+              TaskName: ""
+            }
+          }
+
+          model: taskIdsModel
+
+          Layout.fillWidth: true
+          visible: count > 1
+
+          popup.font: QfTheme.defaultFont
+          popup.topMargin: mainWindow.sceneTopMargin
+          popup.bottomMargin: mainWindow.sceneTopMargin
+          font: QfTheme.defaultFont
+
+          textRole: "TaskName"
+          valueRole: "TaskId"
+
+          onCurrentValueChanged: {
+            if (currentValue != 0) {
+              let it = QfLayerUtils.createFeatureIteratorFromExpression(fieldTM.tasksLayer, '"task_id" = \'' + currentValue + '\'');
+              if (it.hasNext()) {
+                fieldTM.currentTask = it.next();
+                mainWindow.displayToast(qsTranslate("FieldTM", "Assigned task #%1").arg(fieldTM.currentTask.attribute("task_id")));
+                zoomToButton.click();
+              }
+              delete it;
+            }
           }
         }
 
         Text {
           Layout.fillWidth: true
           Layout.preferredHeight: text !== "" ? contentHeight : 0
-          font: Theme.tipFont
-          color: Theme.warningColor
+          font: QfTheme.tipFont
+          color: QfTheme.warningColor
           wrapMode: Text.WordWrap
 
           text: {
@@ -171,7 +280,7 @@ Item {
       }
       height: 48
       radius: 24
-      color: Theme.toolButtonBackgroundColor
+      color: QfTheme.toolButtonBackgroundColor
 
       Item {
         anchors.centerIn: parent
@@ -212,7 +321,7 @@ Item {
           id: releaseButton
           round: true
 
-          iconSource: fieldTM.currentTask !== undefined ? Theme.getThemeVectorIcon("ic_arrow_left_white_24dp") : Theme.getThemeVectorIcon("refresh_24dp")
+          iconSource: fieldTM.currentTask !== undefined ? QfTheme.getThemeVectorIcon("ic_arrow_left_white_24dp") : QfTheme.getThemeVectorIcon("refresh_24dp")
           iconColor: "#000000"
           bgcolor: "#ffffff"
           padding: 0
@@ -240,7 +349,7 @@ Item {
           id: completeButton
           round: true
 
-          iconSource: Theme.getThemeVectorIcon("ic_check_white_24dp")
+          iconSource: QfTheme.getThemeVectorIcon("ic_check_white_24dp")
           iconColor: "#000000"
           bgcolor: "#ffffff"
           padding: 0
@@ -252,13 +361,13 @@ Item {
 
           onClicked: {
             if (fieldTM.currentTask !== undefined) {
-              let eventFeature = FeatureUtils.createFeature(fieldTM.tasksEventsLayer);
+              let eventFeature = QfFeatureUtils.createFeature(fieldTM.tasksEventsLayer);
               eventFeature.setAttribute("task_id", fieldTM.currentTask.attribute("task_id"));
               eventFeature.setAttribute("event_type", "status");
               eventFeature.setAttribute("event_value", "completed");
               eventFeature.setAttribute("user", fieldTM.currentUser);
               fieldTM.tasksEventsLayer.startEditing();
-              LayerUtils.addFeature(fieldTM.tasksEventsLayer, eventFeature);
+              QfLayerUtils.addFeature(fieldTM.tasksEventsLayer, eventFeature);
               fieldTM.tasksEventsLayer.commitChanges();
               pushToCloud();
 
@@ -280,7 +389,7 @@ Item {
           id: openFeaturesButton
           round: true
 
-          iconSource: Theme.getThemeVectorIcon("ic_list_black_24dp")
+          iconSource: QfTheme.getThemeVectorIcon("ic_list_black_24dp")
           iconColor: "#000000"
           bgcolor: "#ffffff"
           padding: 0
@@ -301,7 +410,7 @@ Item {
           id: zoomToButton
           round: true
 
-          iconSource: Theme.getThemeVectorIcon("zoom_out_map_24dp")
+          iconSource: QfTheme.getThemeVectorIcon("zoom_out_map_24dp")
           iconColor: "#000000"
           bgcolor: "#ffffff"
           padding: 0
@@ -312,12 +421,46 @@ Item {
           Layout.alignment: Qt.AlignVCenter
 
           onClicked: {
+            let extent = undefined;
             if (fieldTM.currentTask !== undefined) {
-              const rectangle = GeometryUtils.reprojectRectangle(GeometryUtils.boundingBox(fieldTM.currentTask.geometry), fieldTM.tasksLayer.crs, mapCanvas.mapSettings.destinationCrs);
-              mapCanvas.mapSettings.setExtent(rectangle, true);
-            } else {
-              mapCanvas.mapSettings.setCenterToLayer(fieldTM.tasksLayer, true);
+              extent = QfGeometryUtils.reprojectRectangle(QfGeometryUtils.boundingBox(fieldTM.currentTask.geometry), fieldTM.tasksLayer.crs, mapCanvas.mapSettings.destinationCrs);
+            } else if (fieldTM.currentGroup !== "") {
+              let it = QfLayerUtils.createFeatureIteratorFromExpression(fieldTM.tasksLayer, '"assigned_group" = \'' + fieldTM.currentGroup + '\'');
+              if (it.hasNext()) {
+                let xMin = Number.MAX_VALUE;
+                let xMax = -Number.MAX_VALUE;
+                let yMin = Number.MAX_VALUE;
+                let yMax = -Number.MAX_VALUE;
+                while (it.hasNext()) {
+                  const feature = it.next();
+                  if (feature.geometry.isNull) {
+                    continue;
+                  }
+                  const featureExtent = QfGeometryUtils.reprojectRectangle(QfGeometryUtils.boundingBox(feature.geometry), fieldTM.tasksLayer.crs, mapCanvas.mapSettings.destinationCrs);
+                  if (featureExtent.xMinimum < xMin) {
+                    xMin = featureExtent.xMinimum;
+                  }
+                  if (featureExtent.xMaximum > xMax) {
+                    xMax = featureExtent.xMaximum;
+                  }
+                  if (featureExtent.yMinimum < yMin) {
+                    yMin = featureExtent.yMinimum;
+                  }
+                  if (featureExtent.yMaximum > yMax) {
+                    yMax = featureExtent.yMaximum;
+                  }
+                }
+                const pMin = QfGeometryUtils.point(xMin, yMin);
+                const pMax = QfGeometryUtils.point(xMax, yMax);
+                extent = QfGeometryUtils.createRectangleFromPoints(pMin, pMax);
+                console.log(extent.asWktPolygon());
+              }
             }
+            if (extent === undefined) {
+              extent = QfGeometryUtils.reprojectRectangle(fieldTM.tasksLayer.extent(), fieldTM.tasksLayer.crs, mapCanvas.mapSettings.destinationCrs);
+            }
+            const scale = mapCanvas.mapSettings.computeScaleForExtent(extent, true);
+            mapCanvas.jumpTo(extent.center, scale, -1, true);
           }
         }
       }
@@ -386,18 +529,18 @@ Item {
       fieldTM.outdated = false;
     }
   }
-  
+
   function touchCurrentTask() {
     if (fieldTM.currentTask !== undefined && !fieldTM.reader) {
       let status = fieldTM.currentTask.attribute("tasks_status_value");
       if (status === undefined || status === "") {
-        let eventFeature = FeatureUtils.createFeature(fieldTM.tasksEventsLayer);
+        let eventFeature = QfFeatureUtils.createFeature(fieldTM.tasksEventsLayer);
         eventFeature.setAttribute("task_id", fieldTM.currentTask.attribute("task_id"));
         eventFeature.setAttribute("event_type", "status");
         eventFeature.setAttribute("event_value", "in_progress");
         eventFeature.setAttribute("user", fieldTM.currentUser);
         fieldTM.tasksEventsLayer.startEditing();
-        LayerUtils.addFeature(fieldTM.tasksEventsLayer, eventFeature);
+        QfLayerUtils.addFeature(fieldTM.tasksEventsLayer, eventFeature);
         fieldTM.tasksEventsLayer.commitChanges();
         pushToCloud();
 
@@ -408,13 +551,13 @@ Item {
 
   function touchSurveyFeature(surveyFeature) {
     if (surveyFeature !== undefined && !fieldTM.reader) {
-      let eventFeature = FeatureUtils.createFeature(fieldTM.surveyEventsLayer);
+      let eventFeature = QfFeatureUtils.createFeature(fieldTM.surveyEventsLayer);
       eventFeature.setAttribute("survey_uuid", surveyFeature.attribute("uuid"));
       eventFeature.setAttribute("event_type", "status");
       eventFeature.setAttribute("event_value", "mapped");
       eventFeature.setAttribute("user", fieldTM.currentUser);
       fieldTM.surveyEventsLayer.startEditing();
-      LayerUtils.addFeature(fieldTM.surveyEventsLayer, eventFeature);
+      QfLayerUtils.addFeature(fieldTM.surveyEventsLayer, eventFeature);
       fieldTM.surveyEventsLayer.commitChanges();
     }
   }
@@ -506,7 +649,7 @@ Item {
   }
 
   onCurrentGroupChanged: {
-    ExpressionContextUtils.setProjectVariable(qgisProject ,"current_group", currentGroup);
+    QfExpressionContextUtils.setProjectVariable(qgisProject ,"current_group", currentGroup);
     projectInfo.saveVariable("current_group", currentGroup);
 
     tasksLayer.triggerRepaint();
@@ -514,16 +657,17 @@ Item {
 
   onCurrentTaskChanged: {
     if (currentTask != undefined) {
-      ExpressionContextUtils.setProjectVariable(qgisProject ,"current_task_id", currentTask.attribute("task_id"));
+      QfExpressionContextUtils.setProjectVariable(qgisProject ,"current_task_id", currentTask.attribute("task_id"));
       projectInfo.saveVariable("current_task_id", currentTask.attribute("task_id"));
       // Hide tasks from identify while inside a task so taps land on buildings
       // without a disambiguation popup. Bit 0 = QgsMapLayer::Identifiable.
       tasksLayer.flags = tasksLayer.flags & ~1;
     } else {
-      ExpressionContextUtils.setProjectVariable(qgisProject ,"current_task_id", -1);
+      QfExpressionContextUtils.setProjectVariable(qgisProject ,"current_task_id", -1);
       projectInfo.saveVariable("current_task_id", -1);
       fieldTM.featureListForm.model.clear();
       tasksLayer.flags = tasksLayer.flags | 1;
+      taskIdComboBox.currentIndex = 0;
     }
 
     tasksLayer.triggerRepaint();
@@ -538,10 +682,10 @@ Item {
     fieldTM.reader = cloudProjectsModel.currentProject && cloudProjectsModel.currentProject.userRole === "reader";
     fieldTM.currentTask = undefined;
 
-    const projectVariables = ExpressionContextUtils.projectVariables(qgisProject);
+    const projectVariables = QfExpressionContextUtils.projectVariables(qgisProject);
 
     // Single-task projects open straight into their only task.
-    let allTasksIt = LayerUtils.createFeatureIteratorFromExpression(fieldTM.tasksLayer, "1=1");
+    let allTasksIt = QfLayerUtils.createFeatureIterator(fieldTM.tasksLayer);
     let firstTask = allTasksIt.hasNext() ? allTasksIt.next() : null;
     let hasSecondTask = allTasksIt.hasNext();
     delete allTasksIt;
@@ -550,52 +694,99 @@ Item {
     if (fieldTM.singleTaskMode) {
       fieldTM.currentTask = firstTask;
     } else if ("current_task_id" in projectVariables && projectVariables["current_task_id"] !== -1) {
-      let it = LayerUtils.createFeatureIteratorFromExpression(fieldTM.tasksLayer, '"task_id" = ' + projectVariables["current_task_id"]);
+      let it = QfLayerUtils.createFeatureIteratorFromExpression(fieldTM.tasksLayer, '"task_id" = ' + projectVariables["current_task_id"]);
       if (it.hasNext()) {
         fieldTM.currentTask = it.next();
       }
+      delete it;
     }
     informationBehavior.enabled = true;
 
-    let groupNames = LayerUtils.uniqueValuesForVectorLayerFieldIndex(fieldTM.tasksLayer, fieldTM.tasksLayer.fields.indexOf("group"));
-    groupNames = groupNames.filter(name => name != "");
-    groupNames = [""].concat(groupNames);
-    groupNames.sort();
-    groupComboBox.model = groupNames;
-    if ("current_group" in projectVariables && groupNames.indexOf(projectVariables["current_group"]) > -1) {
+    let it = QfLayerUtils.createFeatureIterator(fieldTM.tasksLayer);
+    let taskIds = [];
+    let assignedGroupNames = [];
+    let assignedGroupColours = {}
+    let assignedGroupTaskIds = {}
+    while (it.hasNext()) {
+      let taskFeature = it.next();
+      const taskId = Number(taskFeature.attribute("task_id"));
+      taskIds.push(taskId);
+      const assignedGroupName = taskFeature.attribute("assigned_group");
+      if (assignedGroupName != undefined && assignedGroupName != "") {
+        if (assignedGroupNames.indexOf(assignedGroupName) == -1) {
+          assignedGroupNames.push(assignedGroupName)
+          assignedGroupTaskIds[assignedGroupName] = [{"TaskId": 0, "TaskName": ""}];
+          assignedGroupColours[assignedGroupName] = taskFeature.attribute("colour");
+        }
+        assignedGroupTaskIds[assignedGroupName].push({"TaskId": taskId, "TaskName": qsTr("Task #%1").arg(taskId)});
+      }
+    }
+    delete it;
+
+    taskIds.sort((a, b) => { return a - b; });
+    for(const taskId of taskIds) {
+      taskIdsModel.append({"TaskId": taskId, "TaskName": qsTr("Task #%1").arg(taskId)});
+    }
+    assignedGroupNames.sort();
+    for(const assignedGroupName of assignedGroupNames) {
+      assignedGroupTaskIds[assignedGroupName].sort((a, b) => { return a.TaskId - b.TaskId; });
+      groupsModel.append({
+                           "GroupName":assignedGroupName,
+                           "GroupTaskIds": assignedGroupTaskIds[assignedGroupName],
+                           "GroupColour":assignedGroupColours[assignedGroupName]
+                         });
+    }
+
+    if ("current_group" in projectVariables && assignedGroupNames.indexOf(projectVariables["current_group"]) > -1) {
       fieldTM.currentGroup = projectVariables["current_group"];
-      groupComboBox.currentIndex = groupNames.indexOf(projectVariables["current_group"]);
+      groupComboBox.currentIndex = assignedGroupNames.indexOf(projectVariables["current_group"]) + 1;
+      taskIdComboBox.model = assignedGroupTaskIds[fieldTM.currentGroup];
+    } else {
+      taskIdComboBox.model = taskIdsModel;
+    }
+
+    if (fieldTM.currentTask !== undefined) {
+      const taskId = Number(fieldTM.currentTask.attribute("task_id"));
+      const taskIdx = taskIdComboBox.indexOfValue(taskId);
+      if (taskIdx > 0) {
+        taskIdComboBox.currentIndex = taskIdx;
+      }
     }
 
     const pointHandler = iface.findItemByObjectName("pointHandler");
     pointHandler.registerHandler("fieldTM", (point, type, interactionType) => {
                                    if (fieldTM.currentTask != undefined) {
-                                     if (interactionType === "clicked") {
-                                       const tl = fieldTM.mapCanvas.mapSettings.screenToCoordinate(Qt.point(point.x - 4, point.y - 4));
-                                       const br = fieldTM.mapCanvas.mapSettings.screenToCoordinate(Qt.point(point.x + 4, point.y + 4));
-                                       const rectangle = GeometryUtils.reprojectRectangle(GeometryUtils.createRectangleFromPoints(tl, br), fieldTM.mapCanvas.mapSettings.destinationCrs, fieldTM.surveyLayer.crs);
-                                       let it = LayerUtils.createFeatureIteratorFromRectangle(fieldTM.surveyLayer, rectangle);
+                                     if (interactionType === "clicked" || interactionType === "pressedAndHold") {
+                                       const tl = fieldTM.mapCanvas.mapSettings.screenToCoordinate(Qt.point(point.x - 6, point.y - 6));
+                                       const br = fieldTM.mapCanvas.mapSettings.screenToCoordinate(Qt.point(point.x + 6, point.y + 6));
+                                       const rectangle = QfGeometryUtils.reprojectRectangle(QfGeometryUtils.createRectangleFromPoints(tl, br), fieldTM.mapCanvas.mapSettings.destinationCrs, fieldTM.surveyLayer.crs);
+                                       let it = QfLayerUtils.createFeatureIteratorFromRectangle(fieldTM.surveyLayer, rectangle);
+                                       const hasFeature = it.hasNext();
                                        while (it.hasNext()) {
                                          const feature = it.next();
-                                         if (GeometryUtils.geometryWithin(feature.geometry, fieldTM.currentTask.geometry) || GeometryUtils.geometryOverlaps(feature.geometry, fieldTM.currentTask.geometry)) {
+                                         if (QfGeometryUtils.geometryWithin(feature.geometry, fieldTM.currentTask.geometry) || QfGeometryUtils.geometryOverlaps(feature.geometry, fieldTM.currentTask.geometry) || (QfGeometryUtils.geometryIntersects !== undefined && QfGeometryUtils.geometryIntersects(feature.geometry, fieldTM.currentTask.geometry))) {
                                            delete it;
                                            return false;
                                          }
                                        }
                                        delete it;
-                                       return true;
+                                       if (hasFeature) {
+                                         mainWindow.displayToast(qsTranslate("FieldTM", "Feature(s) are outside of the current task"));
+                                         return true;
+                                       }
                                      }
                                      return false;
                                    }
 
                                    const tl = mapCanvas.mapSettings.screenToCoordinate(Qt.point(point.x - 4, point.y - 4));
                                    const br = mapCanvas.mapSettings.screenToCoordinate(Qt.point(point.x + 4, point.y + 4));
-                                   const rectangle = GeometryUtils.reprojectRectangle(GeometryUtils.createRectangleFromPoints(tl, br), mapCanvas.mapSettings.destinationCrs, fieldTM.tasksLayer.crs);
+                                   const rectangle = QfGeometryUtils.reprojectRectangle(QfGeometryUtils.createRectangleFromPoints(tl, br), mapCanvas.mapSettings.destinationCrs, fieldTM.tasksLayer.crs);
 
-                                   let it = LayerUtils.createFeatureIteratorFromRectangle(fieldTM.tasksLayer, rectangle);
+                                   let it = QfLayerUtils.createFeatureIteratorFromRectangle(fieldTM.tasksLayer, rectangle);
                                    if (it.hasNext()) {
                                      fieldTM.currentTask = it.next();
                                      mainWindow.displayToast(qsTranslate("FieldTM", "Assigned task #%1").arg(fieldTM.currentTask.attribute("task_id")));
+                                     zoomToButton.click();
                                    }
                                    return true;
                                  });
