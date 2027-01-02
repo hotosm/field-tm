@@ -85,7 +85,7 @@ Item {
     id: consentDialog
     title: qsTr("Share live location?")
     focus: true
-    font: Theme.defaultFont
+    font: QfTheme.defaultFont
     parent: mainWindow.contentItem
     standardButtons: Dialog.Ok | Dialog.Cancel
 
@@ -95,8 +95,8 @@ Item {
 
     Label {
       width: parent.width
-      font: Theme.defaultFont
-      color: Theme.mainTextColor
+      font: QfTheme.defaultFont
+      color: QfTheme.mainTextColor
       wrapMode: Text.WordWrap
       text: qsTr("LiveField sends your QFieldCloud username, GPS position, speed and heading about once per second to %1. Everyone else sharing in this project can see you on their map while you share. You can stop at any time from this button.").arg(plugin.serverUrl)
     }
@@ -153,7 +153,7 @@ Item {
     id: detailsDialog
     title: qsTr("Details")
     focus: true
-    font: Theme.defaultFont
+    font: QfTheme.defaultFont
     parent: mainWindow.contentItem
     standardButtons: Dialog.Ok | Dialog.Close
 
@@ -163,32 +163,46 @@ Item {
 
     Column {
       width: parent.width
-      height: childrenRect.height
-      spacing: 10
+      spacing: 5
+
+      Label {
+        width: parent.width
+        font: QfTheme.strongFont
+        color: QfTheme.mainTextColor
+        text: qsTr("Group")
+      }
 
       Row {
         width: parent.width
-        spacing: 10
+        spacing: 5
 
         Label {
           anchors.verticalCenter: parent.verticalCenter
           width: parent.width - 58
-          font: Theme.defaultFont
-          color: Theme.mainTextColor
-          wrapMode: Text.WordWrap
-          text: "Group: <b>" + ws.groupKey + "</b>"
+          font: QfTheme.defaultFont
+          color: QfTheme.mainTextColor
+          wrapMode: Text.Wrap
+          text: ws.groupKey
         }
 
         QfToolButton {
+          anchors.verticalCenter: parent.verticalCenter
           round: true
-          iconSource: Theme.getThemeVectorIcon("ic_copy_black_24dp")
-          iconColor: Theme.mainTextColor
+          iconSource: QfTheme.getThemeVectorIcon("ic_copy_black_24dp")
+          iconColor: QfTheme.mainTextColor
           bgcolor: "transparent"
 
           onClicked: {
             platformUtilities.copyTextToClipboard(ws.groupKey);
           }
         }
+      }
+
+      Label {
+        width: parent.width
+        font: QfTheme.strongFont
+        color: QfTheme.mainTextColor
+        text: qsTr("Users")
       }
 
       ScrollView {
@@ -232,8 +246,8 @@ Item {
               Label {
                 anchors.verticalCenter: parent.verticalCenter
                 width: parent.width - 92
-                font: Theme.defaultFont
-                color: Theme.mainTextColor
+                font: QfTheme.defaultFont
+                color: QfTheme.mainTextColor
                 wrapMode: Text.WordWrap
                 text: userName
               }
@@ -242,8 +256,8 @@ Item {
                 width: 48
                 height: 48
                 enabled: lon != "NaN" && lat != "NaN"
-                iconSource: Theme.getThemeVectorIcon("ic_view_black_24dp")
-                iconColor: enabled ? Theme.mainTextColor : Theme.mainTextDisabledColor
+                iconSource: QfTheme.getThemeVectorIcon("ic_view_black_24dp")
+                iconColor: enabled ? QfTheme.mainTextColor : QfTheme.mainTextDisabledColor
 
                 onClicked: {
                   const point = QfGeometryUtils.reprojectPoint(QfGeometryUtils.point(lon, lat), QfCoordinateReferenceSystemUtils.wgs84Crs(), mapCanvas.mapSettings.destinationCrs);
@@ -263,14 +277,14 @@ Item {
           id: messageInput
           anchors.verticalCenter: parent.verticalCenter
           width: parent.width - 58
-          font: Theme.defaultFont
+          font: QfTheme.defaultFont
           placeholderText: "Broadcast message content"
         }
 
         QfToolButton {
           round: true
           iconSource: "send.svg"
-          iconColor: Theme.mainTextColor
+          iconColor: QfTheme.mainTextColor
           bgcolor: "transparent"
 
           onClicked: {
@@ -399,8 +413,8 @@ Item {
   QfToolButton {
     id: pluginButton
     iconSource: 'icon.svg'
-    iconColor: ws.status == WebSocket.Open ? Theme.mainColor : "white"
-    bgcolor: Theme.darkGray
+    iconColor: ws.status == WebSocket.Open ? QfTheme.mainColor : "white"
+    bgcolor: QfTheme.darkGray
     round: true
 
     onClicked: {
