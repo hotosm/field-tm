@@ -345,7 +345,7 @@ Item {
 
     onErrorStringChanged: (errorString) => {
       if (errorString !== '' && plugin.sharingEnabled) {
-        mainWindow.displayToast('WebSocket error: ' + errorString);
+        iface.logMessage('LiveField WebSocket error: ' + errorString);
       }
     }
 
@@ -355,7 +355,9 @@ Item {
                          sendTextMessage("{\"type\": \"join\", \"user\": \"" + plugin.userName + "\", \"group\": \"" + plugin.groupToken + "\"}");
                          sendPosition();
                        } else if ((status === WebSocket.Close && ws.errorString !== "") || status === WebSocket.Error) {
-                         wsReconnectTimer.start();
+                         if (wsReconnectTimer.reconnectAttemptCount < 10) {
+                           wsReconnectTimer.start();
+                         }
                        }
                      }
 
