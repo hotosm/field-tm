@@ -3,15 +3,14 @@ import QtQuick
 import QtQuick.Controls
 import QtWebSockets
 
-import org.qfield
+import org.qfield.core
+import org.qfield.gui
 import org.qgis
-import Theme
-
-import "qrc:/qml" as QFieldItems
 
 // Opt-in live location sharing. Nothing is sent until the user explicitly
 // enables sharing (persisted in Settings). A project variable
 // `fieldtm_livefield_enabled` = false hides the plugin entirely.
+
 Item {
   id: plugin
 
@@ -19,6 +18,7 @@ Item {
   property var mapCanvas: iface.mapCanvas()
   property var positionSource: iface.findItemByObjectName('positionSource')
   property ProjectInfo projectInfo: iface.findItemByObjectName("projectInfo")
+
   property QFieldCloudProjectsModel cloudProjectsModel: iface.findItemByObjectName("cloudProjectsModel")
 
   readonly property string serverUrl: "wss://live.field.hotosm.org"
@@ -36,7 +36,7 @@ Item {
 
   function readProjectVariable() {
     try {
-      const vars = ExpressionContextUtils.projectVariables(qgisProject);
+      const vars = QfExpressionContextUtils.projectVariables(qgisProject);
       const value = vars ? vars["fieldtm_livefield_enabled"] : undefined;
       if (value !== undefined && value !== null && value !== "") {
         plugin.allowedByProject = !(value === false || String(value).toLowerCase() === "false" || String(value) === "0");
@@ -48,16 +48,20 @@ Item {
 
   function tryAutoConnect() {
     if (!sharingEnabled) {
-      return
-    }
-    if (ws.active || ws.status === WebSocket.Open) {
-      return
+      ws.active = false;
+      return;
     }
     if (!userName || !groupToken) {
-      return
+      ws.active = false;
+      return;
     }
-    ws.url = serverUrl
-    ws.active = true
+    if (ws.active || ws.status === WebSocket.Open) {
+      ws.active = false;
+    }
+    if (ws.url != serverUrl) {
+      ws.url = serverUrl;
+    }
+    ws.active = true;
   }
 
   function stopSharing() {
@@ -75,9 +79,10 @@ Item {
       iface.addItemToPluginsToolbar(pluginButton)
     }
     tryAutoConnect()
+    iface.addItemToPluginsToolbar(pluginButton)
   }
 
-  Dialog {
+  QfDialog {
     id: consentDialog
     title: qsTr("Share live location?")
     focus: true
@@ -131,20 +136,20 @@ Item {
 
     model: devicesModel
 
-    QFieldItems.LocationMarker {
+    QfLocationMarker {
       visible: deviceKey != ws.deviceKey && lon != "NaN" && lat != "NaN"
 
       mapSettings: mapCanvas.mapSettings
 
       color: userColor
 
-      location: GeometryUtils.reprojectPoint(GeometryUtils.point(lon, lat), CoordinateReferenceSystemUtils.wgs84Crs(), mapCanvas.mapSettings.destinationCrs)
+      location: QfGeometryUtils.reprojectPoint(QfGeometryUtils.point(lon, lat), QfCoordinateReferenceSystemUtils.wgs84Crs(), mapCanvas.mapSettings.destinationCrs)
       direction: deviceDirection !== "NaN" ? deviceDirection : -1
       speed: deviceSpeed !== "NaN" ? deviceSpeed : -1
     }
   }
 
-  Dialog {
+  QfDialog {
     id: detailsDialog
     title: qsTr("Details")
     focus: true
@@ -239,7 +244,7 @@ Item {
                 iconColor: enabled ? Theme.mainTextColor : Theme.mainTextDisabledColor
 
                 onClicked: {
-                  let point = GeometryUtils.reprojectPoint(GeometryUtils.point(lon, lat), CoordinateReferenceSystemUtils.wgs84Crs(), mapCanvas.mapSettings.destinationCrs)
+                  let point = QfGeometryUtils.reprojectPoint(QfGeometryUtils.point(lon, lat), QfCoordinateReferenceSystemUtils.wgs84Crs(), mapCanvas.mapSettings.destinationCrs)
                   mapCanvas.mapSettings.center = point
                 }
               }
@@ -287,6 +292,22 @@ Item {
     }
   }
 
+  Timer {
+    id: wsReconnectTimer
+
+    property int reconnectAttemptCount: 0
+
+    interval: 500
+    repeat: false
+
+    onTriggered: {
+      reconnectAttemptCount++;
+
+      ws.active = false;
+      ws.active = true;
+    }
+  }
+
   WebSocket {
     id: ws
     active: false
@@ -305,7 +326,7 @@ Item {
       ws.sendTextMessage(message)
     }
 
-    onErrorStringChanged: {
+    onErrorStringChanged: (errorString) => {
       if (errorString !== '' && plugin.sharingEnabled) {
         mainWindow.displayToast('WebSocket error: ' + errorString)
       }
@@ -313,8 +334,11 @@ Item {
 
     onStatusChanged: (status) => {
                        if (status === WebSocket.Open) {
+                         wsReconnectTimer.reconnectAttemptCount = 0;
                          sendTextMessage("{\"type\": \"join\", \"user\": \"" + plugin.userName + "\", \"group\": \"" + plugin.groupToken + "\"}")
                          sendPosition()
+                       } else if ((status === WebSocket.Close && ws.errorString !== "") || status === WebSocket.Error) {
+                         wsReconnectTimer.start()
                        }
                      }
 
