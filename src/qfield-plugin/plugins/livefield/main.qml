@@ -111,6 +111,7 @@ Item {
     }
 
     Component.onCompleted: {
+      header.font = QfTheme.strongFont
       standardButton(Dialog.Ok).text = qsTr("Start sharing");
     }
   }
@@ -151,7 +152,7 @@ Item {
 
   Dialog {
     id: detailsDialog
-    title: qsTr("Details")
+    title: qsTr("Online Users")
     focus: true
     font: QfTheme.defaultFont
     parent: mainWindow.contentItem
@@ -160,50 +161,11 @@ Item {
     width: Math.min(mainWindow.width - 60, 480)
     x: (mainWindow.width - width) / 2
     y: (mainWindow.height - height) / 2
-
+    
     Column {
+      id: detailsLayout
       width: parent.width
-      spacing: 5
-
-      Label {
-        width: parent.width
-        font: QfTheme.strongFont
-        color: QfTheme.mainTextColor
-        text: qsTr("Group")
-      }
-
-      Row {
-        width: parent.width
-        spacing: 5
-
-        Label {
-          anchors.verticalCenter: parent.verticalCenter
-          width: parent.width - 58
-          font: QfTheme.defaultFont
-          color: QfTheme.mainTextColor
-          wrapMode: Text.Wrap
-          text: ws.groupKey
-        }
-
-        QfToolButton {
-          anchors.verticalCenter: parent.verticalCenter
-          round: true
-          iconSource: QfTheme.getThemeVectorIcon("ic_copy_black_24dp")
-          iconColor: QfTheme.mainTextColor
-          bgcolor: "transparent"
-
-          onClicked: {
-            platformUtilities.copyTextToClipboard(ws.groupKey);
-          }
-        }
-      }
-
-      Label {
-        width: parent.width
-        font: QfTheme.strongFont
-        color: QfTheme.mainTextColor
-        text: qsTr("Users")
-      }
+      spacing: 10
 
       ScrollView {
         leftPadding: 0
@@ -213,15 +175,15 @@ Item {
         ScrollBar.horizontal.policy: ScrollBar.AlwaysOff
         ScrollBar.vertical: QfScrollBar {
         }
-        width: parent.width
+        width: detailsLayout.width
         height: Math.min(devicesContainer.height, (mainWindow.height - 200) / 2)
-        contentWidth: parent.width
+        contentWidth: devicesContainer.width
         contentHeight: devicesContainer.height
         clip: true
 
         Column {
           id: devicesContainer
-          width: parent.width
+          width: detailsLayout.width
           height: childrenRect.height
           spacing: 5
 
@@ -233,7 +195,7 @@ Item {
 
             Row {
               width: parent.width
-              spacing: 10
+              spacing: 5
 
               Rectangle {
                 anchors.verticalCenter: parent.verticalCenter
@@ -245,7 +207,7 @@ Item {
 
               Label {
                 anchors.verticalCenter: parent.verticalCenter
-                width: parent.width - 92
+                width: parent.width - 82
                 font: QfTheme.defaultFont
                 color: QfTheme.mainTextColor
                 wrapMode: Text.WordWrap
@@ -305,6 +267,7 @@ Item {
     }
 
     Component.onCompleted: {
+      header.font = QfTheme.strongFont
       standardButton(Dialog.Ok).text = qsTr("Stop sharing");
     }
   }
