@@ -81,26 +81,26 @@ Item {
     iface.addItemToPluginsToolbar(pluginButton);
   }
 
-  QfDialog {
+  Dialog {
     id: consentDialog
     title: qsTr("Share live location?")
     focus: true
     font: Theme.defaultFont
     parent: mainWindow.contentItem
-    modal: true
+    standardButtons: Dialog.Ok | Dialog.Cancel
 
+    width: Math.min(mainWindow.width - 60, 480)
     x: (mainWindow.width - width) / 2
-    y: (mainWindow.height - height - 80) / 2
+    y: (mainWindow.height - height) / 2
 
     Label {
-      width: Math.min(mainWindow.width - 60, 400)
+      width: parent.width
       font: Theme.defaultFont
       color: Theme.mainTextColor
       wrapMode: Text.WordWrap
       text: qsTr("LiveField sends your QFieldCloud username, GPS position, speed and heading about once per second to %1. Everyone else sharing in this project can see you on their map while you share. You can stop at any time from this button.").arg(plugin.serverUrl)
     }
 
-    standardButtons: Dialog.Ok | Dialog.Cancel
     onAccepted: {
       liveFieldSettings.sharingEnabled = true;
       if (!plugin.userName || !plugin.groupToken) {
@@ -149,18 +149,20 @@ Item {
     }
   }
 
-  QfDialog {
+  Dialog {
     id: detailsDialog
     title: qsTr("Details")
     focus: true
     font: Theme.defaultFont
     parent: mainWindow.contentItem
+    standardButtons: Dialog.Ok | Dialog.Close
 
+    width: Math.min(mainWindow.width - 60, 480)
     x: (mainWindow.width - width) / 2
-    y: (mainWindow.height - height - 80) / 2
+    y: (mainWindow.height - height) / 2
 
     Column {
-      width: Math.min(mainWindow.width - 60, 400)
+      width: parent.width
       height: childrenRect.height
       spacing: 10
 
@@ -284,7 +286,6 @@ Item {
       }
     }
 
-    standardButtons: Dialog.Ok | Dialog.Close
     onAccepted: {
       plugin.stopSharing();
     }
