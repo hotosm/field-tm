@@ -3,15 +3,14 @@ import QtQuick
 import QtQuick.Controls
 import QtWebSockets
 
-import org.qfield
+import org.qfield.core
+import org.qfield.gui
 import org.qgis
-import Theme
-
-import "qrc:/qml" as QFieldItems
 
 // Opt-in live location sharing. Nothing is sent until the user explicitly
 // enables sharing (persisted in Settings). A project variable
 // `fieldtm_livefield_enabled` = false hides the plugin entirely.
+
 Item {
   id: plugin
 
@@ -19,6 +18,7 @@ Item {
   property var mapCanvas: iface.mapCanvas()
   property var positionSource: iface.findItemByObjectName('positionSource')
   property ProjectInfo projectInfo: iface.findItemByObjectName("projectInfo")
+
   property QFieldCloudProjectsModel cloudProjectsModel: iface.findItemByObjectName("cloudProjectsModel")
 
   readonly property string serverUrl: "wss://live.field.hotosm.org"
@@ -36,7 +36,7 @@ Item {
 
   function readProjectVariable() {
     try {
-      const vars = ExpressionContextUtils.projectVariables(qgisProject);
+      const vars = QfExpressionContextUtils.projectVariables(qgisProject);
       const value = vars ? vars["fieldtm_livefield_enabled"] : undefined;
       if (value !== undefined && value !== null && value !== "") {
         plugin.allowedByProject = !(value === false || String(value).toLowerCase() === "false" || String(value) === "0");
@@ -48,65 +48,71 @@ Item {
 
   function tryAutoConnect() {
     if (!sharingEnabled) {
-      return
-    }
-    if (ws.active || ws.status === WebSocket.Open) {
-      return
+      ws.active = false;
+      return;
     }
     if (!userName || !groupToken) {
-      return
+      ws.active = false;
+      return;
     }
-    ws.url = serverUrl
-    ws.active = true
+    if (ws.active || ws.status === WebSocket.Open) {
+      ws.active = false;
+    }
+    if (ws.url != serverUrl) {
+      ws.url = serverUrl;
+    }
+    ws.active = true;
   }
 
   function stopSharing() {
-    liveFieldSettings.sharingEnabled = false
-    ws.active = false
-    devicesModel.clear()
+    liveFieldSettings.sharingEnabled = false;
+    ws.active = false;
+    devicesModel.clear();
   }
 
   onUserNameChanged: tryAutoConnect()
   onGroupTokenChanged: tryAutoConnect()
 
   Component.onCompleted: {
-    readProjectVariable()
+    readProjectVariable();
     if (allowedByProject) {
-      iface.addItemToPluginsToolbar(pluginButton)
+      tryAutoConnect();
     }
-    tryAutoConnect()
+    iface.addItemToPluginsToolbar(pluginButton);
   }
 
   Dialog {
     id: consentDialog
     title: qsTr("Share live location?")
     focus: true
-    font: Theme.defaultFont
+    font: QfTheme.defaultFont
     parent: mainWindow.contentItem
-    modal: true
+    standardButtons: Dialog.Ok | Dialog.Cancel
 
+    width: Math.min(mainWindow.width - 60, 480)
     x: (mainWindow.width - width) / 2
-    y: (mainWindow.height - height - 80) / 2
+    y: (mainWindow.height - height) / 2
 
     Label {
-      width: Math.min(mainWindow.width - 60, 400)
-      font: Theme.defaultFont
-      color: Theme.mainTextColor
+      width: parent.width
+      font: QfTheme.defaultFont
+      color: QfTheme.mainTextColor
       wrapMode: Text.WordWrap
       text: qsTr("LiveField sends your QFieldCloud username, GPS position, speed and heading about once per second to %1. Everyone else sharing in this project can see you on their map while you share. You can stop at any time from this button.").arg(plugin.serverUrl)
     }
 
-    standardButtons: Dialog.Ok | Dialog.Cancel
     onAccepted: {
-      liveFieldSettings.sharingEnabled = true
-      plugin.tryAutoConnect()
+      liveFieldSettings.sharingEnabled = true;
       if (!plugin.userName || !plugin.groupToken) {
-        mainWindow.displayToast(qsTr("LiveField: waiting for QFieldCloud project to load"))
+        mainWindow.displayToast(qsTr("LiveField: waiting for QFieldCloud project to load"));
+      } else {
+        plugin.tryAutoConnect();
       }
     }
 
     Component.onCompleted: {
-      standardButton(Dialog.Ok).text = qsTr("Start sharing")
+      header.font = QfTheme.strongFont
+      standardButton(Dialog.Ok).text = qsTr("Start sharing");
     }
   }
 
@@ -116,8 +122,8 @@ Item {
     property real lastPush: 0
     function onPositionInformationChanged() {
       if (plugin.sharingEnabled && ws.status == WebSocket.Open && Date.now() - lastPush > 1000) {
-        ws.sendPosition()
-        lastPush = Date.now()
+        ws.sendPosition();
+        lastPush = Date.now();
       }
     }
   }
@@ -131,14 +137,14 @@ Item {
 
     model: devicesModel
 
-    QFieldItems.LocationMarker {
+    QfLocationMarker {
       visible: deviceKey != ws.deviceKey && lon != "NaN" && lat != "NaN"
 
       mapSettings: mapCanvas.mapSettings
 
       color: userColor
 
-      location: GeometryUtils.reprojectPoint(GeometryUtils.point(lon, lat), CoordinateReferenceSystemUtils.wgs84Crs(), mapCanvas.mapSettings.destinationCrs)
+      location: QfGeometryUtils.reprojectPoint(QfGeometryUtils.point(lon, lat), QfCoordinateReferenceSystemUtils.wgs84Crs(), mapCanvas.mapSettings.destinationCrs)
       direction: deviceDirection !== "NaN" ? deviceDirection : -1
       speed: deviceSpeed !== "NaN" ? deviceSpeed : -1
     }
@@ -146,43 +152,20 @@ Item {
 
   Dialog {
     id: detailsDialog
-    title: qsTr("Details")
+    title: qsTr("Online Users")
     focus: true
-    font: Theme.defaultFont
+    font: QfTheme.defaultFont
     parent: mainWindow.contentItem
+    standardButtons: Dialog.Ok | Dialog.Close
 
+    width: Math.min(mainWindow.width - 60, 480)
     x: (mainWindow.width - width) / 2
-    y: (mainWindow.height - height - 80) / 2
-
+    y: (mainWindow.height - height) / 2
+    
     Column {
-      width: Math.min(mainWindow.width - 60, 400)
-      height: childrenRect.height
+      id: detailsLayout
+      width: parent.width
       spacing: 10
-
-      Row {
-        width: parent.width
-        spacing: 10
-
-        Label {
-          anchors.verticalCenter: parent.verticalCenter
-          width: parent.width - 58
-          font: Theme.defaultFont
-          color: Theme.mainTextColor
-          wrapMode: Text.WordWrap
-          text: "Group: <b>" + ws.groupKey + "</b>"
-        }
-
-        QfToolButton {
-          round: true
-          iconSource: Theme.getThemeVectorIcon("ic_copy_black_24dp")
-          iconColor: Theme.mainTextColor
-          bgcolor: "transparent"
-
-          onClicked: {
-            platformUtilities.copyTextToClipboard(ws.groupKey)
-          }
-        }
-      }
 
       ScrollView {
         leftPadding: 0
@@ -192,15 +175,15 @@ Item {
         ScrollBar.horizontal.policy: ScrollBar.AlwaysOff
         ScrollBar.vertical: QfScrollBar {
         }
-        width: parent.width
+        width: detailsLayout.width
         height: Math.min(devicesContainer.height, (mainWindow.height - 200) / 2)
-        contentWidth: parent.width
+        contentWidth: devicesContainer.width
         contentHeight: devicesContainer.height
         clip: true
 
         Column {
           id: devicesContainer
-          width: parent.width
+          width: detailsLayout.width
           height: childrenRect.height
           spacing: 5
 
@@ -212,7 +195,7 @@ Item {
 
             Row {
               width: parent.width
-              spacing: 10
+              spacing: 5
 
               Rectangle {
                 anchors.verticalCenter: parent.verticalCenter
@@ -224,9 +207,9 @@ Item {
 
               Label {
                 anchors.verticalCenter: parent.verticalCenter
-                width: parent.width - 92
-                font: Theme.defaultFont
-                color: Theme.mainTextColor
+                width: parent.width - 82
+                font: QfTheme.defaultFont
+                color: QfTheme.mainTextColor
                 wrapMode: Text.WordWrap
                 text: userName
               }
@@ -235,12 +218,12 @@ Item {
                 width: 48
                 height: 48
                 enabled: lon != "NaN" && lat != "NaN"
-                iconSource: Theme.getThemeVectorIcon("ic_view_black_24dp")
-                iconColor: enabled ? Theme.mainTextColor : Theme.mainTextDisabledColor
+                iconSource: QfTheme.getThemeVectorIcon("ic_view_black_24dp")
+                iconColor: enabled ? QfTheme.mainTextColor : QfTheme.mainTextDisabledColor
 
                 onClicked: {
-                  let point = GeometryUtils.reprojectPoint(GeometryUtils.point(lon, lat), CoordinateReferenceSystemUtils.wgs84Crs(), mapCanvas.mapSettings.destinationCrs)
-                  mapCanvas.mapSettings.center = point
+                  const point = QfGeometryUtils.reprojectPoint(QfGeometryUtils.point(lon, lat), QfCoordinateReferenceSystemUtils.wgs84Crs(), mapCanvas.mapSettings.destinationCrs);
+                  mapCanvas.mapSettings.center = point;
                 }
               }
             }
@@ -256,34 +239,52 @@ Item {
           id: messageInput
           anchors.verticalCenter: parent.verticalCenter
           width: parent.width - 58
-          font: Theme.defaultFont
+          font: QfTheme.defaultFont
           placeholderText: "Broadcast message content"
         }
 
         QfToolButton {
           round: true
           iconSource: "send.svg"
-          iconColor: Theme.mainTextColor
+          iconColor: QfTheme.mainTextColor
           bgcolor: "transparent"
 
           onClicked: {
-            let messageContent = messageInput.text.trim().replace(/\"/g, "'")
+            let messageContent = messageInput.text.trim().replace(/\"/g, "'");
             if (messageContent !== '') {
-              let message =  "{\"type\": \"message\"" +
+              const message =  "{\"type\": \"message\"" +
                   ", \"content\": \"" + messageContent + "\"" +
-                  "}"
-              ws.sendTextMessage(message)
+                  "}";
+              ws.sendTextMessage(message);
             }
           }
         }
       }
     }
 
-    standardButtons: Dialog.Ok | Dialog.Close
-    onAccepted: plugin.stopSharing()
+    onAccepted: {
+      plugin.stopSharing();
+    }
 
     Component.onCompleted: {
-      standardButton(Dialog.Ok).text = qsTr("Stop sharing")
+      header.font = QfTheme.strongFont
+      standardButton(Dialog.Ok).text = qsTr("Stop sharing");
+    }
+  }
+
+  Timer {
+    id: wsReconnectTimer
+
+    property int reconnectAttemptCount: 0
+
+    interval: 500
+    repeat: false
+
+    onTriggered: {
+      reconnectAttemptCount++;
+
+      ws.active = false;
+      ws.active = true;
     }
   }
 
@@ -296,60 +297,65 @@ Item {
     property string deviceKey: ''
 
     function sendPosition() {
-      let message = "{\"type\": \"position\"" +
+      const message = "{\"type\": \"position\"" +
           ", \"lat\": \"" + positionSource.positionInformation.latitude + "\"" +
           ", \"lon\": \"" + positionSource.positionInformation.longitude + "\"" +
           ", \"speed\": \"" + positionSource.positionInformation.speed + "\"" +
           ", \"dir\": \"" + positionSource.positionInformation.direction + "\"" +
-          "}"
-      ws.sendTextMessage(message)
+          "}";
+      ws.sendTextMessage(message);
     }
 
-    onErrorStringChanged: {
+    onErrorStringChanged: (errorString) => {
       if (errorString !== '' && plugin.sharingEnabled) {
-        mainWindow.displayToast('WebSocket error: ' + errorString)
+        iface.logMessage('LiveField WebSocket error: ' + errorString);
       }
     }
 
     onStatusChanged: (status) => {
                        if (status === WebSocket.Open) {
-                         sendTextMessage("{\"type\": \"join\", \"user\": \"" + plugin.userName + "\", \"group\": \"" + plugin.groupToken + "\"}")
-                         sendPosition()
+                         wsReconnectTimer.reconnectAttemptCount = 0;
+                         sendTextMessage("{\"type\": \"join\", \"user\": \"" + plugin.userName + "\", \"group\": \"" + plugin.groupToken + "\"}");
+                         sendPosition();
+                       } else if ((status === WebSocket.Close && ws.errorString !== "") || status === WebSocket.Error) {
+                         if (wsReconnectTimer.reconnectAttemptCount < 10) {
+                           wsReconnectTimer.start();
+                         }
                        }
                      }
 
     onTextMessageReceived: (message) => {
                              let event = JSON.parse(message);
                              if (event["type"] === "created" || event["type"] === "joined") {
-                               groupKey = event["group"]
-                               deviceKey = event["device"]
+                               groupKey = event["group"];
+                               deviceKey = event["device"];
 
                                sendPosition();
                              } else if (event["type"] === "message") {
-                               let devicesCount = devicesModel.count
+                               const devicesCount = devicesModel.count;
                                for (let i = 0; i < devicesCount; i++) {
-                                 let item = devicesModel.get(i)
+                                 const item = devicesModel.get(i);
                                  if (item.deviceKey === event["device"]) {
-                                   mainWindow.displayToast(item.userName + ": " + event["content"])
-                                   platformUtilities.vibrate(500)
+                                   mainWindow.displayToast(item.userName + ": " + event["content"]);
+                                   platformUtilities.vibrate(500);
                                  }
                                }
                              } else if (event["type"] === "positions") {
-                               let devicesHandled = []
-                               let devicesGone = 0
+                               let devicesHandled = [];
+                               let devicesGone = 0;
 
-                               let devicesCount = devicesModel.count
+                               let devicesCount = devicesModel.count;
                                for (let i = 0; i < devicesCount; i++) {
-                                 let item = devicesModel.get(i - devicesGone)
+                                 let item = devicesModel.get(i - devicesGone);
                                   if (event["devices"][item.deviceKey] !== undefined) {
-                                    devicesHandled.push(item.deviceKey)
-                                    item.lat = event["devices"][item.deviceKey]["lat"]
-                                    item.lon = event["devices"][item.deviceKey]["lon"]
-                                    item.deviceSpeed = event["devices"][item.deviceKey]["speed"]
-                                    item.deviceDirection = event["devices"][item.deviceKey]["dir"]
+                                    devicesHandled.push(item.deviceKey);
+                                    item.lat = event["devices"][item.deviceKey]["lat"];
+                                    item.lon = event["devices"][item.deviceKey]["lon"];
+                                    item.deviceSpeed = event["devices"][item.deviceKey]["speed"];
+                                    item.deviceDirection = event["devices"][item.deviceKey]["dir"];
                                   } else {
-                                    devicesModel.remove(i)
-                                    devicesGone++
+                                    devicesModel.remove(i);
+                                    devicesGone++;
                                   }
                                }
 
@@ -362,7 +368,7 @@ Item {
                                                          "lon": event["devices"][dK]["lon"],
                                                          "deviceSpeed": event["devices"][dK]["speed"],
                                                          "deviceDirection": event["devices"][dK]["dir"],
-                                                       })
+                                                       });
                                  }
                                }
                              }
@@ -372,19 +378,20 @@ Item {
   QfToolButton {
     id: pluginButton
     iconSource: 'icon.svg'
-    iconColor: ws.status == WebSocket.Open ? Theme.mainColor : "white"
-    bgcolor: Theme.darkGray
+    iconColor: ws.status == WebSocket.Open ? QfTheme.mainColor : "white"
+    bgcolor: QfTheme.darkGray
     round: true
 
     onClicked: {
       if (ws.status == WebSocket.Open) {
-        detailsDialog.open()
+        detailsDialog.open();
       } else if (!plugin.sharingEnabled) {
-        consentDialog.open()
+        consentDialog.open();
       } else {
-        plugin.tryAutoConnect()
         if (!plugin.userName || !plugin.groupToken) {
-          mainWindow.displayToast(qsTr("LiveField: waiting for QFieldCloud project to load"))
+          mainWindow.displayToast(qsTr("LiveField: waiting for QFieldCloud project to load"));
+        } else {
+          plugin.tryAutoConnect();
         }
       }
     }
