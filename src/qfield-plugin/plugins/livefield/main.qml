@@ -65,21 +65,20 @@ Item {
   }
 
   function stopSharing() {
-    liveFieldSettings.sharingEnabled = false
-    ws.active = false
-    devicesModel.clear()
+    liveFieldSettings.sharingEnabled = false;
+    ws.active = false;
+    devicesModel.clear();
   }
 
   onUserNameChanged: tryAutoConnect()
   onGroupTokenChanged: tryAutoConnect()
 
   Component.onCompleted: {
-    readProjectVariable()
+    readProjectVariable();
     if (allowedByProject) {
-      iface.addItemToPluginsToolbar(pluginButton)
+      tryAutoConnect();
     }
-    tryAutoConnect()
-    iface.addItemToPluginsToolbar(pluginButton)
+    iface.addItemToPluginsToolbar(pluginButton);
   }
 
   QfDialog {
@@ -103,15 +102,16 @@ Item {
 
     standardButtons: Dialog.Ok | Dialog.Cancel
     onAccepted: {
-      liveFieldSettings.sharingEnabled = true
-      plugin.tryAutoConnect()
+      liveFieldSettings.sharingEnabled = true;
       if (!plugin.userName || !plugin.groupToken) {
-        mainWindow.displayToast(qsTr("LiveField: waiting for QFieldCloud project to load"))
+        mainWindow.displayToast(qsTr("LiveField: waiting for QFieldCloud project to load"));
+      } else {
+        plugin.tryAutoConnect();
       }
     }
 
     Component.onCompleted: {
-      standardButton(Dialog.Ok).text = qsTr("Start sharing")
+      standardButton(Dialog.Ok).text = qsTr("Start sharing");
     }
   }
 
@@ -121,8 +121,8 @@ Item {
     property real lastPush: 0
     function onPositionInformationChanged() {
       if (plugin.sharingEnabled && ws.status == WebSocket.Open && Date.now() - lastPush > 1000) {
-        ws.sendPosition()
-        lastPush = Date.now()
+        ws.sendPosition();
+        lastPush = Date.now();
       }
     }
   }
@@ -184,7 +184,7 @@ Item {
           bgcolor: "transparent"
 
           onClicked: {
-            platformUtilities.copyTextToClipboard(ws.groupKey)
+            platformUtilities.copyTextToClipboard(ws.groupKey);
           }
         }
       }
@@ -244,8 +244,8 @@ Item {
                 iconColor: enabled ? Theme.mainTextColor : Theme.mainTextDisabledColor
 
                 onClicked: {
-                  let point = QfGeometryUtils.reprojectPoint(QfGeometryUtils.point(lon, lat), QfCoordinateReferenceSystemUtils.wgs84Crs(), mapCanvas.mapSettings.destinationCrs)
-                  mapCanvas.mapSettings.center = point
+                  const point = QfGeometryUtils.reprojectPoint(QfGeometryUtils.point(lon, lat), QfCoordinateReferenceSystemUtils.wgs84Crs(), mapCanvas.mapSettings.destinationCrs);
+                  mapCanvas.mapSettings.center = point;
                 }
               }
             }
@@ -272,12 +272,12 @@ Item {
           bgcolor: "transparent"
 
           onClicked: {
-            let messageContent = messageInput.text.trim().replace(/\"/g, "'")
+            let messageContent = messageInput.text.trim().replace(/\"/g, "'");
             if (messageContent !== '') {
-              let message =  "{\"type\": \"message\"" +
+              const message =  "{\"type\": \"message\"" +
                   ", \"content\": \"" + messageContent + "\"" +
-                  "}"
-              ws.sendTextMessage(message)
+                  "}";
+              ws.sendTextMessage(message);
             }
           }
         }
@@ -285,10 +285,12 @@ Item {
     }
 
     standardButtons: Dialog.Ok | Dialog.Close
-    onAccepted: plugin.stopSharing()
+    onAccepted: {
+      plugin.stopSharing();
+    }
 
     Component.onCompleted: {
-      standardButton(Dialog.Ok).text = qsTr("Stop sharing")
+      standardButton(Dialog.Ok).text = qsTr("Stop sharing");
     }
   }
 
@@ -317,63 +319,63 @@ Item {
     property string deviceKey: ''
 
     function sendPosition() {
-      let message = "{\"type\": \"position\"" +
+      const message = "{\"type\": \"position\"" +
           ", \"lat\": \"" + positionSource.positionInformation.latitude + "\"" +
           ", \"lon\": \"" + positionSource.positionInformation.longitude + "\"" +
           ", \"speed\": \"" + positionSource.positionInformation.speed + "\"" +
           ", \"dir\": \"" + positionSource.positionInformation.direction + "\"" +
-          "}"
-      ws.sendTextMessage(message)
+          "}";
+      ws.sendTextMessage(message);
     }
 
     onErrorStringChanged: (errorString) => {
       if (errorString !== '' && plugin.sharingEnabled) {
-        mainWindow.displayToast('WebSocket error: ' + errorString)
+        mainWindow.displayToast('WebSocket error: ' + errorString);
       }
     }
 
     onStatusChanged: (status) => {
                        if (status === WebSocket.Open) {
                          wsReconnectTimer.reconnectAttemptCount = 0;
-                         sendTextMessage("{\"type\": \"join\", \"user\": \"" + plugin.userName + "\", \"group\": \"" + plugin.groupToken + "\"}")
-                         sendPosition()
+                         sendTextMessage("{\"type\": \"join\", \"user\": \"" + plugin.userName + "\", \"group\": \"" + plugin.groupToken + "\"}");
+                         sendPosition();
                        } else if ((status === WebSocket.Close && ws.errorString !== "") || status === WebSocket.Error) {
-                         wsReconnectTimer.start()
+                         wsReconnectTimer.start();
                        }
                      }
 
     onTextMessageReceived: (message) => {
                              let event = JSON.parse(message);
                              if (event["type"] === "created" || event["type"] === "joined") {
-                               groupKey = event["group"]
-                               deviceKey = event["device"]
+                               groupKey = event["group"];
+                               deviceKey = event["device"];
 
                                sendPosition();
                              } else if (event["type"] === "message") {
-                               let devicesCount = devicesModel.count
+                               const devicesCount = devicesModel.count;
                                for (let i = 0; i < devicesCount; i++) {
-                                 let item = devicesModel.get(i)
+                                 const item = devicesModel.get(i);
                                  if (item.deviceKey === event["device"]) {
-                                   mainWindow.displayToast(item.userName + ": " + event["content"])
-                                   platformUtilities.vibrate(500)
+                                   mainWindow.displayToast(item.userName + ": " + event["content"]);
+                                   platformUtilities.vibrate(500);
                                  }
                                }
                              } else if (event["type"] === "positions") {
-                               let devicesHandled = []
-                               let devicesGone = 0
+                               let devicesHandled = [];
+                               let devicesGone = 0;
 
-                               let devicesCount = devicesModel.count
+                               let devicesCount = devicesModel.count;
                                for (let i = 0; i < devicesCount; i++) {
-                                 let item = devicesModel.get(i - devicesGone)
+                                 let item = devicesModel.get(i - devicesGone);
                                   if (event["devices"][item.deviceKey] !== undefined) {
-                                    devicesHandled.push(item.deviceKey)
-                                    item.lat = event["devices"][item.deviceKey]["lat"]
-                                    item.lon = event["devices"][item.deviceKey]["lon"]
-                                    item.deviceSpeed = event["devices"][item.deviceKey]["speed"]
-                                    item.deviceDirection = event["devices"][item.deviceKey]["dir"]
+                                    devicesHandled.push(item.deviceKey);
+                                    item.lat = event["devices"][item.deviceKey]["lat"];
+                                    item.lon = event["devices"][item.deviceKey]["lon"];
+                                    item.deviceSpeed = event["devices"][item.deviceKey]["speed"];
+                                    item.deviceDirection = event["devices"][item.deviceKey]["dir"];
                                   } else {
-                                    devicesModel.remove(i)
-                                    devicesGone++
+                                    devicesModel.remove(i);
+                                    devicesGone++;
                                   }
                                }
 
@@ -386,7 +388,7 @@ Item {
                                                          "lon": event["devices"][dK]["lon"],
                                                          "deviceSpeed": event["devices"][dK]["speed"],
                                                          "deviceDirection": event["devices"][dK]["dir"],
-                                                       })
+                                                       });
                                  }
                                }
                              }
@@ -402,13 +404,14 @@ Item {
 
     onClicked: {
       if (ws.status == WebSocket.Open) {
-        detailsDialog.open()
+        detailsDialog.open();
       } else if (!plugin.sharingEnabled) {
-        consentDialog.open()
+        consentDialog.open();
       } else {
-        plugin.tryAutoConnect()
         if (!plugin.userName || !plugin.groupToken) {
-          mainWindow.displayToast(qsTr("LiveField: waiting for QFieldCloud project to load"))
+          mainWindow.displayToast(qsTr("LiveField: waiting for QFieldCloud project to load"));
+        } else {
+          plugin.tryAutoConnect();
         }
       }
     }
